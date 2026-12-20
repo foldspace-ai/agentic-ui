@@ -344,7 +344,7 @@ describe("Chart: states and bad data", () => {
     }
   });
 
-  it("bad values count as 0, a series without a name or with one already used is skipped, more than 3 + 1 are cut", async () => {
+  it("bad values are missing, a series without a name or with one already used is skipped, more than 3 + 1 are cut", async () => {
     await captureWarnings(() => {
       const { el } = mount({ ...line(), type: "pie", labels: ["a", "b", 3], series: [
         { name: "A", values: [1, "2", NaN] }, { values: [1, 2, 3] }, { name: "A", values: [9, 9, 9] }, null, 7,
@@ -352,7 +352,7 @@ describe("Chart: states and bad data", () => {
         { name: "X", values: [1, 2, 3], compare: true }, { name: "Y", values: [1, 2, 3], compare: true },
       ], link: { label: "x", href: "javascript:alert(1)" }, headline: "big" });
       expect(all(el, ".aui-chart__key").map((k) => k.textContent)).toEqual(["A", "B", "C", "X"]);
-      expect(all(el, "table tbody tr")[1]!.textContent).toBe("b$0$0$0$2");
+      expect(all(el, "table tbody tr")[1]!.textContent).toBe("b\u2013\u2013\u2013$2");
       expect(el.innerHTML).not.toMatch(/NaN|Infinity|javascript:/);
     });
   });
@@ -382,5 +382,95 @@ describe("the chart's math", () => {
     const f = createFormat("en-US");
     expect([f.short(50000, { style: "currency" }), f.short(1250000), f.short(32.5, { style: "percent" }), f.short(2.5), f.short(1e6, { style: "currency", currency: "nope" })]).toEqual(["$50K", "1.25M", "32.5%", "2.5", "$1M"]);
     expect(createFormat("not a locale").short(1000)).toMatch(/1/);
+  });
+});
+
+describe("a value that is missing", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+  const data = (values: unknown[], more: object = {}) => ({ type: "line", title: "Sign-ups", labels: MONTHS, series: [{ name: "Sign-ups", values }], ...more });
+  const paths = (el: Element, cls: string) => [...el.querySelectorAll(cls)].map((p) => p.getAttribute("d")!);
+  const row = (el: Element, i: number) => all(el, "table tbody tr")[i]!.textContent;
+
+  it("null is valid data, and the line and the area have a gap there, not a fall to 0", () => {
+    const d = data([42, 48, null, 55, 61, 66]);
+    expect(validate("Chart", d)).toEqual([]);
+    const { el } = mount(d);
+    for (const cls of [".aui-plot__line", ".aui-plot__area"]) expect(paths(el, cls)[0]!.match(/M/g)).toHaveLength(2);
+    expect(row(el, 2)).toBe("Mar\u2013");
+    expect(el.innerHTML).not.toMatch(/NaN|Infinity|null/);
+  });
+
+  it("the axis is made of the values there are", () => {
+    const { el } = mount(data([942, 948, null, 955, 961, 966]));
+    expect(all(el, ".aui-plot__y").map((t) => t.textContent)).not.toContain("0");
+  });
+
+  it("a value alone between two gaps is a dot", () => {
+    expect(mount(data([42, null, 50, null, 61, 66])).el.querySelectorAll(".aui-plot__lone")).toHaveLength(2); // Jan and Mar
+    expect(mount(data([42, 48, 50, 55, 61, 66])).el.querySelectorAll(".aui-plot__lone")).toHaveLength(0);
+  });
+
+  it("no bar, and in a stack the others stand; the readout says it is missing", () => {
+    const { el } = mount(data([4, 5, null, 6, 7, 8], { type: "bar" }));
+    expect(el.querySelectorAll(".aui-plot__bar")).toHaveLength(5);
+    for (const k of ["Home", "ArrowRight", "ArrowRight"]) key(el, k);
+    expect(text(el, ".aui-plot__tip")).toBe("MarSign-ups\u2013");
+    const two = mount(data([], { type: "bar", stacked: true, series: [{ name: "A", values: [1, 1, null, 1, 1, 1] }, { name: "B", values: [2, 2, 2, 2, 2, 2] }] })).el;
+    expect(two.querySelectorAll(".aui-plot__bar")).toHaveLength(11);
+  });
+
+  it("a stack: the readout's total is what is drawn, and a part that is missing has no change", () => {
+    const tip = (a: unknown, b: unknown) => {
+      const { el } = mount(data([], { labels: ["Jan"], type: "bar", stacked: true, series: [{ name: "A", values: [a] }, { name: "B", values: [b] }, { name: "Last", values: [4], compare: true }] }));
+      key(el, "Home");
+      return text(el, ".aui-plot__tip")!;
+    };
+    expect(tip(5, 3)).toContain("Total8");
+    expect(tip(5, 3)).toContain("100%");
+    expect(tip(5, -3)).toContain("Total5"); // a part below 0 isn't drawn
+    expect(tip(5, null)).toContain("Total5");
+    expect(tip(5, null)).not.toContain("%");
+  });
+
+  it("the headline is the last value there is, compared only with one that is there", () => {
+    expect(headline(data([42, 48, 50, 55, 61, null]))).toBe("May: 61, up 10.9% vs Apr");
+    expect(headline(data([42, 48, 50, 55, null, 66]))).toBe("Jun: 66");
+    const cmp = { name: "2025", values: [1, 2, 3, 4, 5, null], compare: true };
+    expect(headline(data([], { series: [{ name: "2026", values: [1, 2, 3, 4, 5, 6] }, cmp] }))).toBe("Jun: 6");
+  });
+
+  it("the highest and the lowest are read from the values there are", () => {
+    const said = mount(data([null, 48, null, 55, 61, 66])).el.querySelector(".aui-plot")!.getAttribute("aria-label")!;
+    expect(said).toContain("48");
+    expect(said).not.toMatch(/\b0\b|\u2013|NaN/);
+  });
+
+  it("every value missing is no data; a real 0 stays 0", () => {
+    expect(text(mount(data([null, null, null, null, null, null])).el, ".aui-plot__none")).toBe("No data for this period.");
+    const { el } = mount(data([42, 48, 0, 55, 61, 66]));
+    expect(paths(el, ".aui-plot__line")[0]!.match(/M/g)).toHaveLength(1);
+    expect(row(el, 2)).toBe("Mar0");
+  });
+
+  it("the first series has no values at all: the headline and the agent's text are about the next one", () => {
+    const { el, handle } = mount(data([], { labels: ["Jan", "Feb", "Mar"], series: [{ name: "A", values: [null, null, null] }, { name: "B", values: [1, 2, 3] }] }));
+    expect(text(el, ".aui-chart__headline .aui-sr")).toBe("Mar: 3, up 50% vs Feb");
+    expect(handle.screen().text).toContain("Mar: 3");
+  });
+
+  it("a donut: what is missing is said as missing, not as 0", () => {
+    const { el } = mount({ type: "donut", title: "Spend", labels: ["a", "b", "c", "d"], series: [{ name: "Spend", values: [4, null, 6, 0] }], format: { style: "currency" } });
+    const said = el.querySelector(".aui-chart__ring")!.getAttribute("aria-label")!;
+    expect(said).toContain("a 40% ($4)");
+    expect(said).toContain("d 0% ($0)");
+    expect(said).not.toContain("b 0%");
+    expect(said).toContain("b \u2013");
+    expect(row(el, 1)).toBe("b\u2013\u2013");
+  });
+
+  it("a series that is all missing, hidden or beside another, breaks nothing", () => {
+    const { el } = mount(data([], { series: [{ name: "A", values: [1, 2, 3, 4, 5, 6] }, { name: "B", values: [] }] }));
+    click(all(el, ".aui-chart__key")[0]!);
+    expect(el.innerHTML).not.toMatch(/NaN|Infinity|null/);
   });
 });

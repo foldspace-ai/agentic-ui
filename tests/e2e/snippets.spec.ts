@@ -66,13 +66,19 @@ function watch(page: Page) {
 
 const rendered = (page: Page, c: any) => expect(page.locator(`.aui-${c.block}[data-state="ready"]`)).toHaveCount(1);
 
-test("every doc has the four snippets, the same as in components.json", () => {
+test("every doc has the four snippets: the ones in components.json, with the page's example named instead of repeated", () => {
   expect(components.length).toBeGreaterThan(0);
   for (const c of components) {
     const md = readFileSync(join("dist/docs", `${c.tag}.md`), "utf8");
     const fromMd = snippetsFromMd(md);
     expect(Object.keys(fromMd).sort(), c.name).toEqual(Object.values(KINDS).slice().sort());
-    for (const k of Object.values(KINDS)) expect(fromMd[k], `${c.name} ${k}`).toEqual(c.snippets[k]);
+    const example = JSON.parse(/## Example data\n[\s\S]*?```json\n([\s\S]*?)\n```/.exec(md)![1]!);
+    for (const k of Object.values(KINDS)) {
+      const { lang, code } = c.snippets[k], [before, after, ...more] = fromMd[k]!.code.split("exampleData");
+      expect([fromMd[k]!.lang, more.length, code.startsWith(before), code.endsWith(after)], `${c.name} ${k}`).toEqual([lang, 0, true, true]);
+      // What was left out is the example: so a reader who puts it in has the snippet that the tests below run.
+      expect(new Function(`return (${code.slice(before!.length, code.length - after!.length)})`)(), `${c.name} ${k}`).toEqual(example);
+    }
   }
 });
 
@@ -80,7 +86,7 @@ test("the TS, TSX and JS snippets type-check against the built package", () => {
   const dir = consumer();
   const ts: string[] = [], js: string[] = [];
   for (const c of components) {
-    const fromMd = snippetsFromMd(readFileSync(join("dist/docs", `${c.tag}.md`), "utf8"));
+    const fromMd = c.snippets; // whole: with the data in them
     writeFileSync(join(dir, `${c.id}.react.tsx`), fromMd.react!.code);
     writeFileSync(join(dir, `${c.id}.mount.js`), fromMd.jsMount!.code);
     // The CDN import's module script uses the same imports as npm: check it the same way.
@@ -131,7 +137,7 @@ test("agentic-ui-inline.mjs from llms-full.txt: its URL and hash in a CDN import
 
 for (const c of components) {
   test.describe(c.name, () => {
-    const snippets = snippetsFromMd(readFileSync(join("dist/docs", `${c.tag}.md`), "utf8"));
+    const snippets = c.snippets;
 
     test("script tag: renders from the CDN files, with their integrity hashes", async ({ page }) => {
       const problems = watch(page);

@@ -1,7 +1,7 @@
 // A field of type file, the same in FormApproval, Wizard and FormCanvas: files go to the app's onUpload as they are added, the
 // answer has references, and nothing is sent while a file is on its way. (What can be used, progress, retry: upload.test.ts.)
 import { describe, expect, it, vi } from "vitest";
-import { FormApproval, FormCanvas, validate, Wizard } from "../../src/index.ts";
+import { FileUpload, FormApproval, FormCanvas, validate, Wizard } from "../../src/index.ts";
 import { click, tick } from "./helpers.ts";
 
 const still = { theme: { motion: "none" as const }, locale: "en-GB" };
@@ -227,5 +227,22 @@ describe("a file field, what is each form's own", () => {
     expect(f.rows()).toEqual(["a.pdf: done"]);
     f.send();
     expect(onDataChange.mock.calls[0]![0].data.values).toEqual({ name: "Acme", contract: [{ id: "id-a.pdf", name: "a.pdf", size: 1000 }] });
+  });
+});
+
+describe("the app's onUpload knows which field a file is for", () => {
+  it.each(Object.keys(forms) as Name[])("%s: how.field is the field's id", (name) => {
+    const f = form(name);
+    f.add(file("msa.pdf"));
+    expect(f.onUpload.mock.calls[0]![1]).toMatchObject({ field: "contract" });
+  });
+  it("FileUpload asks for one thing only: no field", () => {
+    const onUpload = vi.fn(() => ({ id: "f" })), el = document.body.appendChild(document.createElement("div"));
+    FileUpload.mount(el, { data: { title: "Files" }, onUpload, ...still });
+    const input = el.querySelector<HTMLInputElement>("input[type=file]")!;
+    Object.defineProperty(input, "files", { configurable: true, value: [file("a.pdf")] });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onUpload).toHaveBeenCalledTimes(1);
+    expect("field" in (onUpload.mock.calls as unknown as [File, object][])[0]![1]).toBe(false);
   });
 });

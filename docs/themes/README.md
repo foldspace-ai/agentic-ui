@@ -59,7 +59,7 @@ export function App({ children }: { children: ReactNode }) {
 - **Only the light ones**: the dark ones are worked out from them.
 - **Some dark ones**: those are used as they are, and the rest is worked out.
 - **`paper` and `text` together**, and **`primary` and `onPrimary` together** (the text on a button). Then you know they read well.
-- **No `onPrimary`**: in dark it is the color that reads best on your dark `primary`. In light it is white.
+- **No `onPrimary`**: in dark it is the color that reads best on your dark `primary`. In light it is white, or dark where white is too hard to read (on yellow, for example).
 - **A color the library can't read** (`var(--brand)`, `oklch(…)`, `teal`) is used as it is, in dark too. Without an `onPrimary`, the browser picks black or white for it, in light and dark. That needs a browser from July 2024 or later, so give `onPrimary` too.
 
 ## Your app has its own dark switch

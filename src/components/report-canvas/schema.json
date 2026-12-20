@@ -142,7 +142,7 @@
         },
         "digits": {
           "type": "number",
-          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+          "description": "Most fraction digits. Default for money: its cents when it has some (\"$4.40\"), else none (\"$52,000\"). 0: never any."
         }
       },
       "description": "Number formatting for values and labels."
@@ -201,9 +201,12 @@
         "values": {
           "type": "array",
           "items": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
-          "description": "One value per label, in the same order. A missing value counts as 0."
+          "description": "One value per label, in the same order. null where there is none: a gap, not a 0."
         },
         "compare": {
           "type": "boolean",

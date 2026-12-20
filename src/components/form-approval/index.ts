@@ -4,6 +4,7 @@ import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, 
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
+import { who } from "../../core/screen.ts";
 import { uid } from "../../core/ids.ts";
 import { renderState } from "../../core/state.ts";
 import type { RenderContext } from "../../core/types.ts";
@@ -197,7 +198,8 @@ function settled(v: View, d: Clean, phase: "done" | "cancelled"): Child {
   if (phase === "cancelled") return cancelledLine((v.answered && v.message) || (d.cancelledText ?? label(v.result && !v.answered ? "cancelledAfter" : "cancelled")));
   const raw = v.answered ? v.ctx.props.answer?.values : v.saved;
   const values = raw && typeof raw === "object" ? raw : undefined;
-  const shown = d.doneFields ? d.doneFields.flatMap((id) => d.fields.filter((f) => f.id === id)) : d.fields.slice(0, 3);
+  // A sensitive value never stays in the chat, not even when the app lists its field.
+  const open = d.fields.filter((f) => !f.sensitive), shown = d.doneFields ? d.doneFields.flatMap((id) => open.filter((f) => f.id === id)) : open.slice(0, 3);
   const said = values && shown.map((f) => display(f, values[f.id], format, "")).filter(Boolean).join(" · ");
   const text = v.message ?? ((d.doneFields && said) || d.doneSubtitle || said || (v.answered ? undefined : label("receiptSubtitle"))); // a saved one may be long ago
   return doneLine(
@@ -303,7 +305,7 @@ export const FormApproval = /* @__PURE__ */ defineComponent<FormApprovalData, Fo
     const phase = savedPhase(props.answer) ?? v.phase;
     if (phase === "cancelled") return { text: `The user cancelled ${what}.` };
     const edited = editsOf(v, d.fields, (f) => typedValue(f, now(v, f)));
-    if (phase === "done") return v.partial ? { edited } : { text: `The user approved ${what}.`, selected: toldValues(v.answered ? props.answer?.values : v.saved), edited };
+    if (phase === "done") return v.partial ? { edited } : { text: v.byAgent ? `${who(v)} sent ${what}.` : `The user approved ${what}.`, selected: toldValues(v.answered ? props.answer?.values : v.saved), edited };
     if (phase !== "idle" || v.error) return { edited };
     return { text: [`The user is checking ${what}.`, ...editWords(d.fields, edited, d.fields.filter((f) => wrong(v, f)))].join(" "), edited };
   },

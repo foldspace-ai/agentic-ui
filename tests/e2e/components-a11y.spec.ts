@@ -136,8 +136,11 @@ test("an answer from the app: the focus moves with the card's, and stays where i
 
 test("in a frame the user has left for the page around it, an answer doesn't take the focus back", async ({ page }) => {
   await page.goto("/tests/fixtures/modes/");
-  await page.evaluate(() => { document.body.innerHTML = '<textarea id="chat"></textarea><iframe id="f" src="/tests/fixtures/modes/" style="width:700px;height:500px"></iframe>'; });
-  await expect.poll(() => page.frames().length).toBe(2);
+  // Until it has loaded: Playwright can lose a frame it was given while the frame was still on its empty first page.
+  await page.evaluate(() => new Promise((loaded) => {
+    document.body.innerHTML = '<textarea id="chat"></textarea><iframe id="f" src="/tests/fixtures/modes/" style="width:700px;height:500px"></iframe>';
+    document.getElementById("f")!.addEventListener("load", loaded, { once: true });
+  }).then(() => {}));
   const frame = page.frames()[1]!;
   await frame.waitForFunction(() => (window as any).ready);
   await frame.evaluate(() => {

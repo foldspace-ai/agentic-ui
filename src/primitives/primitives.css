@@ -294,6 +294,7 @@
 .aui-plot__line--cmp { stroke-width: 1.75; stroke-dasharray: 4 4; }
 .aui-plot__halo { fill: currentColor; opacity: .16; }
 .aui-plot__end { fill: currentColor; stroke: var(--k-paper); stroke-width: 2; }
+.aui-plot__lone { fill: currentColor; }
 .aui-plot__dot { fill: var(--k-paper); stroke: currentColor; stroke-width: 2.25; }
 .aui-plot__tex { fill: none; stroke: var(--k-paper); stroke-width: 1.4; opacity: .6; }
 .aui-plot__texdot { fill: var(--k-paper); opacity: .75; }
@@ -343,7 +344,7 @@
 /* Once, as it comes in: lines draw, bars grow. Not in the server's frame, and not with reduced motion (core). */
 .aui:not([data-ssr]) > * .aui-plot__bar { transform-box: fill-box; transform-origin: 50% 100%; animation: aui-plot-grow .62s var(--k-ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
 .aui:not([data-ssr]) > * .aui-plot__line--main { stroke-dasharray: 1; animation: aui-plot-draw 1.05s var(--k-ease) both; }
-.aui:not([data-ssr]) > * :is(.aui-plot__area, .aui-plot__line--cmp, .aui-plot__end, .aui-plot__halo, .aui-plot__mark, .aui-plot__markbg) { animation: aui-plot-fade .6s .4s ease-out backwards; }
+.aui:not([data-ssr]) > * :is(.aui-plot__area, .aui-plot__line--cmp, .aui-plot__end, .aui-plot__lone, .aui-plot__halo, .aui-plot__mark, .aui-plot__markbg) { animation: aui-plot-fade .6s .4s ease-out backwards; }
 @keyframes aui-plot-grow { from { transform: scaleY(0); } }
 @keyframes aui-plot-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes aui-plot-fade { from { opacity: 0; } }

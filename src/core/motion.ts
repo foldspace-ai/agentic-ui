@@ -11,6 +11,7 @@ export function countUp(el: HTMLElement, value: number, format: (v: number) => s
   }
   const id = (running.get(el) ?? 0) + 1;
   running.set(el, id);
+  const step = Number.isInteger(value) ? Math.round : (v: number) => v; // a whole amount has no cents on its way
   const start = win.performance.now();
   const tick = (now: number) => {
     if (running.get(el) !== id) return; // a newer count took over
@@ -20,7 +21,7 @@ export function countUp(el: HTMLElement, value: number, format: (v: number) => s
       return;
     }
     const t = Math.min(1, (now - start) / ms);
-    el.textContent = t === 1 ? final : format(value * (1 - Math.pow(1 - t, 3)));
+    el.textContent = t === 1 ? final : format(step(value * (1 - Math.pow(1 - t, 3))));
     if (t < 1) win.requestAnimationFrame(tick);
   };
   el.textContent = format(0);

@@ -205,6 +205,20 @@ describe("every output", () => {
     }
   });
 
+  it("a component's page has its example once, as JSON; each way to use it names that", () => {
+    for (const c of json.components) {
+      const md = read(`docs/${c.tag}.md`), [, example] = /## Example data\n[\s\S]*?```json\n([\s\S]*?)\n```/.exec(md)!;
+      expect(JSON.parse(example!), c.name).toEqual(c.example.data);
+      const used = md.slice(md.indexOf("## Use it"));
+      expect(used).toContain("`exampleData` is the JSON above");
+      for (const m of used.matchAll(/```\w+\n([\s\S]*?)\n```/g)) {
+        expect(m[1]!.split("exampleData"), c.name).toHaveLength(2);
+        expect(m[1]!.length).toBeLessThan(Math.max(...Object.values<any>(c.snippets).map((s) => s.code.length)));
+      }
+      if (c.example.data.title) expect(used).not.toContain(c.example.data.title);
+    }
+  });
+
   it("llms-full.txt and AGENTS.md: the version in the header, every component, Which one?, import rules, common mistakes", () => {
     for (const text of [read("llms-full.txt"), readFileSync(agentsFile, "utf8")]) {
       expect(text.split("\n")[0]).toBe(`# ${pkg.name} ${pkg.version}`);
@@ -250,7 +264,7 @@ describe("every output", () => {
     const llms = read("llms-full.txt");
     for (const c of json.components) {
       expect(llms).toContain(c.whenToUse);
-      expect(llms).toContain(c.snippets.react.code);
+      expect(llms).toContain(`import { ${c.name}, ThemeProvider } from "@foldspace/agentic-ui/react";`);
     }
   });
 });

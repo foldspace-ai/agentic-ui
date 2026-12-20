@@ -670,10 +670,20 @@ function componentMd(c, level = 1) {
     "",
     `${h(2)} Use it`,
     "",
+    "In each one `exampleData` is the JSON above.",
+    "",
   ];
+  // The example is on the page once: where a snippet has its data, the page has its name. (components.json has the whole snippets.)
+  const named = (code) => {
+    for (const ind of ["", "  ", "    "]) for (const as of [(s) => s, inHtml]) {
+      const at = code.split(as(lit(c.example.data, ind)));
+      if (at.length === 2) return at.join("exampleData");
+    }
+    throw new Error(`gen-docs: ${c.name}'s example data isn't in its snippet`);
+  };
   const titles = [["scriptTag", "script-tag", "Plain HTML, Vue, anything: one script tag"], ["jsMount", "js-mount", "JavaScript (npm)"], ["cdnImport", "cdn-import", "The same import from the CDN (no npm, no bundler)"], ["react", "react", "React (Next.js too)"]];
   for (const [key, marker, title] of titles) {
-    lines.push(`${h(3)} ${title}`, "", `<!-- snippet: ${marker} -->`, `\`\`\`${c.snippets[key].lang}`, c.snippets[key].code, "```", "");
+    lines.push(`${h(3)} ${title}`, "", `<!-- snippet: ${marker} -->`, `\`\`\`${c.snippets[key].lang}`, named(c.snippets[key].code), "```", "");
   }
   return lines.join("\n");
 }
@@ -825,7 +835,7 @@ function customElements(json) {
 /** One <aui-…> element's manifest entry: the props as attributes and fields, update/destroy, the events. */
 function element(c, tag, className, description, events, css) {
   const valueProps = c._props.filter((p) => !p.callback && p.name !== "className" && p.name !== "style");
-  const jsonAttr = (p) => /^(data|defaultData|theme|labels|classNames)$/.test(p.name) || (p.name === "state") || c._own.includes(p.name);
+  const jsonAttr = (p) => /^(data|defaultData|theme|labels|classNames)$/.test(p.name) || (p.name === "state") || (c._own.includes(p.name) && p.name !== "stepHeight");
   return {
     kind: "class",
     name: className,

@@ -20,8 +20,8 @@ export interface ReportKpi {
 export interface ReportSeries {
   /** The legend and readout name, e.g. "MRR". Unique; a series without a name is skipped. */
   name: string;
-  /** One value per label, in the same order. A missing value counts as 0. */
-  values: number[];
+  /** One value per label, in the same order. null where there is none: a gap, not a 0. */
+  values: (number | null)[];
   /** A comparison series (last period, a target): muted, and dashed on a line chart. At most one. */
   compare?: boolean;
 }

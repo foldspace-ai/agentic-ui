@@ -48,7 +48,7 @@ export interface WizardField {
   maxSize?: number;
   /** file: the most files. Default: any number. */
   maxFiles?: number;
-  /** Personal or secret: the value goes to onSubmit, never into a flow event (onTrack). */
+  /** Personal or secret: the value goes to onSubmit, never into a flow event (onTrack) or what the form leaves in the chat. */
   sensitive?: boolean;
 }
 
@@ -138,6 +138,12 @@ export interface WizardProps extends BaseProps<WizardData> {
    */
   answer?: { approved: boolean; values?: WizardValues };
   /**
+   * "tallest": every step is as high as the tallest one, so the buttons stay in the same place. "own": each step is as high
+   * as what is in it, so a short step has no empty space and the buttons move.
+   * @default "tallest"
+   */
+  stepHeight?: "tallest" | "own";
+  /**
    * In a browser with WebMCP, an agent outside the page can fill this card in, and the user presses the button. On by
    * default. false: off; { name, description }: your words for the tool; { submit: true }: the agent also sends it.
    */
@@ -147,7 +153,7 @@ export interface WizardProps extends BaseProps<WizardData> {
    * again: `{ id, url? }`. Needed: without it no file can be added. Call `progress` with how much is sent (0 to 1), and pass
    * `signal` to your request: it is aborted when the user takes the file away, or cancels. Rejects: the file says why, and
    * can be tried again; the form waits for it. Check the type and the size on your
-   * server too.
+   * server too. `field` is the id of the field the file is for.
    * @example
    * async (file, { signal }) => {
    *   const body = new FormData();
@@ -157,7 +163,7 @@ export interface WizardProps extends BaseProps<WizardData> {
    *   return response.json(); // { id: "file_81" }
    * }
    */
-  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
+  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal; field: string }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
   /**
    * The user checked the review and confirmed. Save everything here. Return a Promise: the card shows busy and
    * everything in it is off until it settles. Rejects: the review stays with every answer and shows the error's message.

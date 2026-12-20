@@ -191,6 +191,23 @@ describe("a card left behind on a page that closed", () => {
   });
 });
 
+describe("a card left behind while a test runner closes its page", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("its late timer throws nothing: the window is still there, but no longer shows this page", async () => {
+    const thrown = vi.fn();
+    process.on("uncaughtException", thrown);
+    const handle = List.mount(el, { data: { title: "M" } });
+    handle.update({ data: { title: "Other" } });
+    await wait(0); // the change is seen, and its timer runs
+    vi.stubGlobal("CustomEvent", class {}); // as Vitest with happy-dom leaves it: the window without its page, and events of another one
+    vi.stubGlobal("document", undefined);
+    await wait(300);
+    process.off("uncaughtException", thrown);
+    expect(thrown).not.toHaveBeenCalled();
+  });
+});
+
 describe("a saved answer that isn't simply done", () => {
   it("draws the same card again, with its check", async () => {
     const onCheck = vi.fn(() => ({ status: "failed", message: "It wasn't saved." }) as Outcome);

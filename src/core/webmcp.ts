@@ -182,8 +182,9 @@ function call(v: Asking, t: Offered, input: unknown): Reply | Promise<Reply> {
   }
   const missing = send.wrong();
   if (!missing.length) {
-    t.agent = true;
+    t.agent = v.byAgent = true;
     send.press();
+    if (v.phase === "idle") v.byAgent = false; // a step further, or nothing went out
   }
   // Nothing went out. A failure has told the agent already.
   if (t.waiting.length && !t.sent && v.phase === "idle") {

@@ -7,8 +7,8 @@ import { Icon } from "./Icon.ts";
 
 type Ctx = RenderContext<any, any, any>;
 
-/** A series as it is drawn: one finite value per label. k: its place among its kind (its color, texture and mark). */
-export interface Series { name: string; values: number[]; compare: boolean; k: number }
+/** A series as it is drawn: one finite value per label, or null where it is missing. k: its place among its kind (its color, texture and mark). */
+export interface Series { name: string; values: (number | null)[]; compare: boolean; k: number }
 
 export interface PlotInput {
   type: "line" | "bar";
@@ -51,7 +51,7 @@ const MARKS = /[\ue000\ue001]/g;
 export const cleanLabels = (raw: unknown): string[] =>
   (Array.isArray(raw) ? raw.slice(0, MAX_LABELS) : []).map((l) => (typeof l === "string" || typeof l === "number" ? String(l) : ""));
 
-/** Up to three series, then the first compare series: named, each name once, one finite value per label (else 0). */
+/** Up to three series, then the first compare series: named, each name once, one finite value per label (else null: it is missing). */
 export function cleanSeries(raw: unknown, n: number): Series[] {
   const names = new Set<string>();
   const main: Series[] = [], compare: Series[] = [];
@@ -61,16 +61,24 @@ export function cleanSeries(raw: unknown, n: number): Series[] {
     if (list.length >= (s.compare === true ? 1 : 3)) continue;
     names.add(s.name);
     const values = Array.from({ length: n }, (_, i) => {
-      const v = Array.isArray(s.values) ? s.values[i] : 0;
-      return typeof v === "number" && Math.abs(v) < 1e300 ? v : 0;
+      const v = Array.isArray(s.values) ? s.values[i] : null;
+      return typeof v === "number" && Math.abs(v) < 1e300 ? v : null;
     });
     list.push({ name: s.name, values, compare: s.compare === true, k: list.length });
   }
   return [...main, ...compare];
 }
 
-/** A change in percent, to one digit. None from 0. */
-export const changeOf = (now: number, then: number): number | undefined => (then ? Math.round(((now - then) / Math.abs(then)) * 1000) / 10 : undefined);
+/** There is a value to draw. */
+export const hasValue = (s: Series): boolean => s.values.some((v) => v !== null);
+/** The main series of one label, added up; null when all of them are missing there. */
+export const totalAt = (main: Series[], i: number): number | null => {
+  const there = main.flatMap((s) => s.values[i] ?? []);
+  return there.length ? sum(there) : null;
+};
+
+/** A change in percent, to one digit. None from 0, or where a value is missing. */
+export const changeOf = (now: number | null, then: number | null): number | undefined => (then && now !== null ? Math.round(((now - then) / Math.abs(then)) * 1000) / 10 : undefined);
 
 // ---------- the math ----------
 
@@ -85,6 +93,13 @@ export function scale(lo: number, hi: number, count: number): number[] {
   const ticks: number[] = [];
   for (let k = Math.floor(lo / step); k <= Math.ceil(hi / step); k++) ticks.push(Number((k * step).toPrecision(12)));
   return ticks;
+}
+
+/** The points in a row without a gap. */
+function runsOf(pts: ([number, number] | null)[]): [number, number][][] {
+  const runs: [number, number][][] = [];
+  pts.forEach((p, i) => { if (p) { if (i && pts[i - 1]) runs.at(-1)!.push(p); else runs.push([p]); } });
+  return runs;
 }
 
 const straightPath = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${round(x)} ${round(y)}`).join("");
@@ -160,11 +175,11 @@ function swatch(id: string, d: PlotInput, s: Series, marked: boolean): HTMLEleme
 function summary(ctx: Ctx, d: PlotInput): string {
   const { label } = ctx;
   const f = (v: number) => ctx.format.number(v, d.format);
-  const n = d.labels.length, s = d.series.find((x) => !x.compare);
+  const n = d.labels.length, s = d.series.find((x) => !x.compare && hasValue(x));
   if (!n || !s) return d.title ? label("saidNoData", { title: d.title }) : label("noData");
   const v = s.values;
-  let hi = 0, lo = 0;
-  v.forEach((x, i) => { if (x > v[hi]!) hi = i; if (x < v[lo]!) lo = i; });
+  let hi = v.findIndex((x) => x !== null), lo = hi;
+  v.forEach((x, i) => { if (x === null) return; if (x > v[hi]!) hi = i; if (x < v[lo]!) lo = i; });
   const change = n > 1 ? changeOf(v[n - 1]!, v[0]!) : undefined;
   const others = d.series.filter((x) => x !== s).map((x) => x.name);
   return [
@@ -177,6 +192,9 @@ function summary(ctx: Ctx, d: PlotInput): string {
     label("saidTable"),
   ].filter(Boolean).join(" ");
 }
+
+/** A number of the data as text; a dash where it is missing. */
+export const amount = (ctx: Ctx, v: number | null, f?: NumberFormat): string => (v === null ? "\u2013" : ctx.format.number(v, f));
 
 /** Every number, for screen readers. */
 export function numbersTable(title: string, head: string[], rows: string[][]): HTMLElement {
@@ -200,7 +218,7 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
   const shown = d.series.filter((s) => !m.off.has(s.name));
   const main = shown.filter((s) => !s.compare), cmp = shown.find((s) => s.compare);
   const stacked = bar && !!d.stacked && main.length > 1;
-  const totals = d.labels.map((_, i) => sum(main.map((s) => Math.max(0, s.values[i]!))));
+  const totals = d.labels.map((_, i) => sum(main.map((s) => Math.max(0, s.values[i] ?? 0))));
   const measure = (t: string) => {
     const text = t.replace(MARKS, "");
     if (!m.pen) return text.length * 6.4;
@@ -209,7 +227,7 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
   };
 
   // The axis: the tightest one whose lines stay 26px apart, so its numbers never touch.
-  const values = stacked ? [...totals, ...(cmp?.values ?? [])] : shown.flatMap((s) => s.values);
+  const given = (stacked ? [...totals, ...(cmp?.values ?? [])] : shown.flatMap((s) => s.values)).filter((v) => v !== null), values = given.length ? given : [0];
   let lo = Math.min(...values), hi = Math.max(...values);
   if (bar || (lo >= 0 && lo < hi * 0.5)) lo = Math.min(0, lo);
   if (bar) hi = Math.max(0, hi);
@@ -258,32 +276,37 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
     const zero = Y(Math.max(t0, Math.min(0, t1)));
     const sums = d.labels.map(() => 0);
     marks = cols.map((s, si) => h("g", { key: s.name, class: `aui-plot__series ${colorOf(s)}` }, d.labels.map((_, i) => {
-      const v = s.values[i]!, x = X(i) - group / 2;
+      const v = s.values[i] ?? null, x = X(i) - group / 2;
+      if (v === null) return null;
       let path: string;
       if (stacked) {
         if (v <= 0) return null;
         const base = Y(sums[i]!) - (sums[i] ? 1.5 : 0), end = Y((sums[i]! += v)); // a hairline of paper between two
-        const last = !cols.slice(si + 1).some((o) => o.values[i]! > 0);
+        const last = !cols.slice(si + 1).some((o) => (o.values[i] ?? 0) > 0);
         path = barPath(x, bw, base, last ? end : Math.min(end, base - 0.5), last ? r : 0);
       } else path = barPath(x + si * (bw + gap), bw, zero, Y(v), r);
       return h("path", { key: i, class: ["aui-plot__bar", dim(i)], d: path, fill: fillOf(m.id, s), style: { "--i": i } });
     })));
     // The compare series: a dashed mark over each group, with paper around it to stay legible on the bars.
     if (cmp && !d.plain) marks.push(h("g", { key: cmp.name, class: `aui-plot__series ${colorOf(cmp)}` }, cmp.values.map((v, i) => {
+      if (v === null) return null;
       const line = { x1: round(X(i) - group / 2 - 4), x2: round(X(i) + group / 2 + 4), y1: round(Y(v)), y2: round(Y(v)) };
       return [h("line", { class: "aui-plot__markbg", ...line }), h("line", { class: ["aui-plot__mark", dim(i)], ...line })];
     })));
   } else {
     // The compare line goes under the others; the first has the soft area and the halo.
     marks = [...(cmp ? [cmp] : []), ...main].map((s) => {
-      const pts = s.values.map((v, i): [number, number] => [X(i), Y(v)]);
-      const path = (d.plain ? straightPath : smoothPath)(pts), lead = s === main[0], [ex, ey] = pts[n - 1]!;
+      const runs = runsOf(s.values.map((v, i) => (v === null ? null : [X(i), Y(v)]))), end = runs.at(-1)?.at(-1);
+      const path = runs.map(d.plain ? straightPath : smoothPath), lead = s === main[0], here = on ? s.values[at] ?? null : null;
+      // One value between two gaps has no line: a dot. The last value has its mark.
+      const lone = runs.flatMap((r) => (r.length === 1 && (s.compare || r[0] !== end) ? r : []));
       return h("g", { key: s.name, class: `aui-plot__series ${colorOf(s)}` },
-        lead && n > 1 && h("path", { key: "area", class: "aui-plot__area", d: `${path}L${round(ex)} ${bottom}L${round(pts[0]![0])} ${bottom}Z`, fill: `url(#${m.id}-a)` }),
-        h("path", { key: "line", class: ["aui-plot__line", s.compare ? "aui-plot__line--cmp" : "aui-plot__line--main"], d: path, pathLength: s.compare ? null : 1 }),
-        lead && h("circle", { key: "halo", class: "aui-plot__halo", cx: round(ex), cy: round(ey), r: 7.5 }),
-        !s.compare && mark(s.k, ex, ey, lead ? 4 : 3.4, { key: `end${s.k}`, class: "aui-plot__end", "data-mark": s.k }),
-        h("circle", { key: "dot", class: "aui-plot__dot", cx: on ? round(X(at)) : 0, cy: on ? round(Y(s.values[at]!)) : 0, r: 4.25, visibility: on ? null : "hidden" }));
+        lead && n > 1 && h("path", { key: "area", class: "aui-plot__area", d: runs.map((r, i) => (r.length > 1 ? `${path[i]}L${round(r.at(-1)![0])} ${bottom}L${round(r[0]![0])} ${bottom}Z` : "")).join(""), fill: `url(#${m.id}-a)` }),
+        h("path", { key: "line", class: ["aui-plot__line", s.compare ? "aui-plot__line--cmp" : "aui-plot__line--main"], d: path.join(""), pathLength: s.compare ? null : 1 }),
+        n > 1 && lone.map(([x, y], i) => h("circle", { key: `lone${i}`, class: "aui-plot__lone", cx: round(x), cy: round(y), r: s.compare ? 1.75 : 2.5 })),
+        lead && end && h("circle", { key: "halo", class: "aui-plot__halo", cx: round(end[0]), cy: round(end[1]), r: 7.5 }),
+        !s.compare && end && mark(s.k, ...end, lead ? 4 : 3.4, { key: `end${s.k}`, class: "aui-plot__end", "data-mark": s.k }),
+        h("circle", { key: "dot", class: "aui-plot__dot", cx: here === null ? 0 : round(X(at)), cy: here === null ? 0 : round(Y(here)), r: 4.25, visibility: here === null ? "hidden" : null }));
     });
   }
 
@@ -308,14 +331,14 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
 
   let tip: Child = null, spot: Spot | undefined;
   if (on) {
-    const f = (v: number) => format.number(v, d.format);
-    const now = stacked ? totals[at]! : main[0]!.values[at]!;
-    const change = cmp && (stacked || main.length === 1) ? changeOf(now, cmp.values[at]!) : undefined;
-    spot = { x: X(at), y: Y(now), reach, top, bottom };
+    const f = (v: number | null) => amount(ctx, v, d.format);
+    const now = stacked ? (totalAt(main, at) === null ? null : totals[at]!) : main[0]!.values[at]!;
+    const change = cmp && (stacked || main.length === 1) && main.every((s) => s.values[at] !== null) ? changeOf(now, cmp.values[at]!) : undefined;
+    spot = { x: X(at), y: Y(now ?? main.find((s) => s.values[at] != null)?.values[at] ?? t0), reach, top, bottom };
     tip = h("div", { class: ["aui-plot__tip", m.tip && "aui-plot__tip--move"], "aria-hidden": "true", style: m.tip && { left: `${m.tip[0]}px`, top: `${m.tip[1]}px` } },
       h("strong", {}, d.labels[at]),
       shown.map((s) => h("span", { class: "aui-plot__row" }, swatch(m.id, d, s, main.length > 1), h("span", { class: "aui-plot__name" }, s.name), h("b", { class: "aui-num" }, f(s.values[at]!)))),
-      stacked && h("span", { class: "aui-plot__row aui-plot__row--total" }, h("span", { class: "aui-plot__name" }, label("total")), h("b", { class: "aui-num" }, f(totals[at]!))),
+      stacked && h("span", { class: "aui-plot__row aui-plot__row--total" }, h("span", { class: "aui-plot__name" }, label("total")), h("b", { class: "aui-num" }, f(now))),
       change != null && h("span", { class: "aui-plot__row" }, deltaPill(ctx, change, d.good !== false), h("span", { class: "aui-plot__name" }, label("vs", { name: cmp!.name }))));
   }
   return { svg, tip, spot, indexAt: (px) => Math.max(0, Math.min(n - 1, bar ? Math.floor((px - left) / band) : Math.round(((px - left) / pw) * (n - 1)))) };
@@ -329,7 +352,7 @@ export function plot(ctx: Ctx, d: PlotInput): Plot {
   const memory = m;
   const n = d.labels.length, main = d.series.filter((s) => !s.compare);
   const name = { class: `aui-plot ${part("plot")}`, role: "img", "aria-label": summary(ctx, d) };
-  if (!n || !main.length) return { legend: null, box: h("div", name, h("p", { class: "aui-plot__none" }, label("noData"))), table: null, live: () => () => {} };
+  if (!n || !main.some(hasValue)) return { legend: null, box: h("div", name, h("p", { class: "aui-plot__none" }, label("noData"))), table: null, live: () => () => {} };
   if (main.every((s) => memory.off.has(s.name))) memory.off.clear();
   memory.at = Math.min(memory.at, n - 1);
   // The first drawing at the size the plot will have, so it is drawn once. (live() corrects it where the page differs.)
@@ -416,7 +439,7 @@ export function plot(ctx: Ctx, d: PlotInput): Plot {
       },
     }, inside()),
     table: numbersTable(d.title, [label("period"), ...d.series.map((s) => s.name)],
-      d.labels.map((l, i) => [l, ...d.series.map((s) => ctx.format.number(s.values[i]!, d.format))])),
+      d.labels.map((l, i) => [l, ...d.series.map((s) => amount(ctx, s.values[i]!, d.format))])),
     live() {
       box = ctx.root.querySelector<HTMLElement>(".aui-plot")!;
       keys = ctx.root.querySelector<HTMLElement>(".aui-plot__legend");

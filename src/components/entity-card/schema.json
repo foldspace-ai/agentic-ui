@@ -23,7 +23,7 @@
         },
         "avatarUrl": {
           "type": "string",
-          "description": "A logo or a photo. Without it, or when it doesn't load, the card shows the name's initials, or an icon when the name has a number in it (\"Order 5531\").",
+          "description": "A logo or a photo. Without it, or when it doesn't load, the card shows the name's initials, or an icon when the name has a number by itself (\"Order 5531\", not \"3M\").",
           "format": "safe-url"
         },
         "avatarShape": {
@@ -181,7 +181,7 @@
         },
         "digits": {
           "type": "number",
-          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+          "description": "Most fraction digits. Default for money: its cents when it has some (\"$4.40\"), else none (\"$52,000\"). 0: never any."
         }
       },
       "description": "Number formatting for values and labels."

@@ -6,8 +6,8 @@ import type { chartLabels, chartParts } from "./labels.ts";
 export interface ChartSeries {
   /** The legend and readout name, e.g. "2026" or "Organic". Unique; a series without a name is skipped. */
   name: string;
-  /** One value per label, in the same order. A missing value counts as 0. */
-  values: number[];
+  /** One value per label, in the same order. null where there is none: a gap, not a 0. */
+  values: (number | null)[];
   /** A comparison series (last year, last period, a target): muted and dashed, never stacked. At most one. */
   compare?: boolean;
 }
