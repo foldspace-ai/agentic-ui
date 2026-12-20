@@ -32,8 +32,10 @@ export const isExternal = (href: string): boolean => /^(https?:)?\/\//i.test(hre
 export const linkTarget = (href: string): Record<string, string> =>
   /^(mailto|tel):/i.test(href) ? {} : isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : { target: "_top" };
 
-/** For a title with a number in it: initials are for people and companies, and "Order 5531" would be "O5". */
-export const numbered = (name: string): Child | undefined => (/\p{Nd}/u.test(name) ? Icon("doc", 18) : undefined);
+/** A number that stands by itself ("Order 5531", "INV-2041"), not one that is part of a name ("3M", "7-Eleven", "360Learning"). */
+const NUMBER = /\p{Nd}{3}(?![\p{L}\p{Nd}])|(?:^|[^\p{L}\p{Nd}])\p{Nd}+(?:\s|$)/u;
+/** For a title with such a number: initials are for people and companies, and "Order 5531" would be "O5". */
+export const numbered = (name: string): Child | undefined => (NUMBER.test(name) ? Icon("doc", 18) : undefined);
 
 /**
  * A record's picture: the photo over the initials, which stay when it doesn't load. Decorative: the name is next to it.

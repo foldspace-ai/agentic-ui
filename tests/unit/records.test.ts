@@ -1,7 +1,8 @@
 // src/core/records.ts: how the cards that show records read their data. Anything wrong is dropped, never thrown on.
 import { describe, expect, it } from "vitest";
 import { createFormat } from "../../src/core/format.ts";
-import { hrefOf, isExternal, linkTarget, list, num, obj, picture, shown, str, toneOf } from "../../src/core/records.ts";
+import { hrefOf, isExternal, linkTarget, list, num, numbered, obj, picture, shown, str, toneOf } from "../../src/core/records.ts";
+import { initials } from "../../src/primitives/Avatar.ts";
 
 const hostile = { toString: "not text" };
 
@@ -45,4 +46,11 @@ describe("links and pictures", () => {
     for (const url of ["javascript:alert(1)", "two words", "<b>", undefined, hostile]) expect(picture("Dana", url, "square", "x").querySelector("img")).toBeNull();
     expect(picture("", undefined, "circle", "x").textContent).toBe("?");
   });
+});
+
+describe("a name with a digit", () => {
+  it.each([["3M", "3M"], ["7-Eleven", "7E"], ["1Password", "1P"], ["23andMe", "23"], ["O2 Telefonica", "OT"]])("%s is a company: %s", (name, letters) => {
+    expect([numbered(name), initials(name)]).toEqual([undefined, letters]);
+  });
+  it.each(["Order 5531", "INV-2041", "#5531", "Invoice 7", "Ticket #7", "2026 report"])("%s is a number: the icon", (name) => expect(numbered(name)).toBeTruthy());
 });

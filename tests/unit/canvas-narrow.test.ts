@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import * as lib from "../../src/index.ts";
 import type { Component, ScreenState } from "../../src/index.ts";
 import { fixtures } from "../../src/testing/index.ts";
-import { click } from "./helpers.ts";
+import { click, tick } from "./helpers.ts";
 
 interface Handle { update(p: object): void; screen(): ScreenState; destroy(): void }
 type Canvas = Component<any> & { Card: Component<any> };
@@ -34,6 +34,26 @@ describe.each(NAMES)("%s", (name) => {
     expect(root.textContent).toBe(`${data.title}Open on a computer`);
     expect(root.children).toHaveLength(1);
     expect(controls(el)).toBe(0);
+  });
+
+  it("isn't counted as shown, until there is room for the canvas; then once", async () => {
+    const events: string[] = [], onTrack = (d: { event: string }) => events.push(d.event);
+    const { handle } = mount(C, { defaultData: dataOf(name), size: "compact", onTrack });
+    await tick();
+    expect(events).toEqual([]);
+    handle.update({ size: "full" });
+    await tick();
+    handle.update({ size: "compact" });
+    handle.update({ size: "full" });
+    await tick();
+    expect(events.filter((e) => e === "shown")).toHaveLength(1);
+  });
+
+  it("taken away while it only said that: no \"left\" either", async () => {
+    const events: string[] = [], { handle } = mount(C, { defaultData: dataOf(name), size: "compact", onTrack: (d: { event: string }) => events.push(d.event) });
+    await tick();
+    handle.destroy();
+    expect(events).toEqual([]);
   });
 
   it("the line is a label", () => {

@@ -4,6 +4,7 @@ import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, 
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
+import { who } from "../../core/screen.ts";
 import { uid } from "../../core/ids.ts";
 import { renderState } from "../../core/state.ts";
 import type { RenderContext } from "../../core/types.ts";
@@ -296,7 +297,7 @@ function card(v: View, d: Clean): HTMLElement {
         cancelling ? Spinner() : Icon("x", 16))),
     h("div", { class: part("progress"), "aria-hidden": "true" },
       h("span", { class: part("bar") }, Array.from({ length: last + 1 }, (_, i) => h("span", { class: part("seg"), "data-state": i < v.at ? "done" : i === v.at ? "current" : "todo" })))),
-    h("div", { class: part("stage"), "data-dir": v.back === undefined ? null : v.back ? "back" : "on" },
+    h("div", { class: part("stage"), "data-height": v.ctx.props.stepHeight === "own" ? "own" : null, "data-dir": v.back === undefined ? null : v.back ? "back" : "on" },
       d.steps.map((s, i) => panel(v, i, `s-${s.id}`, s.title, s.description,
         h("div", { class: part("fields") }, s.fields.map((f, j) => field(v, f, `${v.id}-${i}-${j}-${f.id.replace(/[^\w-]/g, "_")}`)), more(v, s.cut)))),
       panel(v, last, "review", d.reviewTitle ?? label("review"), d.reviewText ?? label("reviewText"),
@@ -323,7 +324,8 @@ function settled(v: View, d: Clean, phase: "done" | "cancelled"): Child {
   if (phase === "cancelled") return cancelledLine((v.answered && v.message) || (d.cancelledText ?? label(v.result && !v.answered ? "cancelledAfter" : "cancelled")));
   const raw = v.answered ? v.ctx.props.answer?.values : v.saved;
   const values = raw && typeof raw === "object" ? raw : undefined;
-  const shown = d.doneFields ? d.doneFields.flatMap((id) => d.fields.filter((f) => f.id === id)) : d.fields.slice(0, 3);
+  // A sensitive value never stays in the chat, not even when the app lists its field.
+  const open = d.fields.filter((f) => !f.sensitive), shown = d.doneFields ? d.doneFields.flatMap((id) => open.filter((f) => f.id === id)) : open.slice(0, 3);
   const said = values && shown.map((f) => words(v.ctx, f, values[f.id])).filter(Boolean).join(" · ");
   const text = v.message ?? ((d.doneFields && said) || d.doneSubtitle || said || (v.answered ? undefined : label("receiptSubtitle"))); // a saved one may be long ago
   return doneLine(
@@ -424,7 +426,7 @@ export const Wizard = /* @__PURE__ */ defineComponent<WizardData, WizardResult, 
     { from: "onSubmit", means: "submitted", result: "The user confirmed the setup: pass on { approved: true, values }, the answer the agent waits for." },
     { from: "onCancel", means: "cancelled", result: "The user cancelled: tell the waiting agent, so it stops waiting." },
   ],
-  props: ["answer", "webmcp"],
+  props: ["answer", "webmcp", "stepHeight"],
   webmcp: true,
   answered: (props) => !!savedPhase(props.answer),
   describe({ data, props, root, view }) {
@@ -434,7 +436,7 @@ export const Wizard = /* @__PURE__ */ defineComponent<WizardData, WizardResult, 
     const phase = savedPhase(props.answer) ?? v.phase;
     if (phase === "cancelled") return { text: `The user cancelled ${what}.` };
     const edited = editsOf(v, d.fields, (f) => typed(v, f));
-    if (phase === "done") return v.partial ? { edited } : { text: `The user approved ${what}.`, selected: toldValues(v.answered ? props.answer?.values : v.saved), edited };
+    if (phase === "done") return v.partial ? { edited } : { text: v.byAgent ? `${who(v)} sent ${what}.` : `The user approved ${what}.`, selected: toldValues(v.answered ? props.answer?.values : v.saved), edited };
     const step = d.steps[v.at], shown = { step: step?.id ?? "review" };
     if (phase !== "idle" || v.error) return { shown, edited };
     const where = step ? `on step ${v.at + 1} of ${d.steps.length + 1}, "${step.title}", of ${what}` : `checking every answer of ${what} before it is sent`;

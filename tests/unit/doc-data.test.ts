@@ -22,8 +22,11 @@ interface Sample { from: string; lang: string; code: string }
 const samples = new Map<string, Sample>();
 for (const file of SOURCES) {
   const md = readFileSync(file, "utf8");
+  let example = ""; // a component's page has its data once, as JSON; `exampleData` in the samples after it is that
   for (const m of md.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)) {
-    if (!samples.has(m[2]!)) samples.set(m[2]!, { from: `${file}:${md.slice(0, m.index).split("\n").length}`, lang: m[1]!, code: m[2]! });
+    if (m[1] === "json") example = m[2]!;
+    const code = m[2]!.replace("exampleData", () => example);
+    if (!samples.has(code)) samples.set(code, { from: `${file}:${md.slice(0, m.index).split("\n").length}`, lang: m[1]!, code });
   }
 }
 

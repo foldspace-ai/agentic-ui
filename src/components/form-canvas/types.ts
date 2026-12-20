@@ -42,7 +42,7 @@ export interface FormCanvasField {
   maxSize?: number;
   /** file: the most files. Default: any number. */
   maxFiles?: number;
-  /** Personal or secret: the value goes to onDataChange and onSubmit, never into a flow event (onTrack). */
+  /** Personal or secret: the value goes to onDataChange and onSubmit, never into a flow event (onTrack) or what the form leaves in the chat. */
   sensitive?: boolean;
 }
 
@@ -130,7 +130,7 @@ export interface FormCanvasProps extends BaseProps<FormCanvasData> {
    * again: `{ id, url? }`. Needed: without it no file can be added. Call `progress` with how much is sent (0 to 1), and pass
    * `signal` to your request: it is aborted when the user takes the file away or the form is removed. Rejects: the file says why, and
    * can be tried again; the form waits for it. Check the type and the size on your
-   * server too.
+   * server too. `field` is the id of the field the file is for.
    * @example
    * async (file, { signal }) => {
    *   const body = new FormData();
@@ -140,7 +140,7 @@ export interface FormCanvasProps extends BaseProps<FormCanvasData> {
    *   return response.json(); // { id: "file_81" }
    * }
    */
-  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
+  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal; field: string }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
   /**
    * The user pressed submit and everything in the form is right. Save it here. Return a Promise: the form is busy until
    * it settles. Rejects: the form stays with every answer and shows the error's message. Resolves (or returns nothing):

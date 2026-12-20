@@ -2,7 +2,7 @@
 // ring) can be picked; under the pointer or in focus it shows in the middle.
 import { h, patch, type Child } from "../../core/dom.ts";
 import type { NumberFormat, RenderContext } from "../../core/types.ts";
-import { numbersTable, type Series } from "../../primitives/plot.ts";
+import { amount, numbersTable, type Series } from "../../primitives/plot.ts";
 
 /** The most slices drawn; with more, the last one is the sum of the rest. */
 const MAX = 5;
@@ -19,7 +19,7 @@ export interface Donut {
 export function donut(ctx: RenderContext<any, any, any>, d: { title: string; labels: string[]; series?: Series; format?: NumberFormat }): Donut {
   const { label, part, format } = ctx;
   const f = (v: number) => format.number(v, d.format);
-  const all = d.labels.map((name, i) => ({ name, value: Math.max(0, d.series?.values[i] ?? 0) }));
+  const all = d.labels.map((name, i) => ({ name, value: Math.max(0, d.series?.values[i] ?? 0), missing: d.series?.values[i] == null }));
   const total = all.reduce((a, s) => a + s.value, 0);
   const share = (v: number) => format.number(total ? Math.round((v / total) * 100) : 0, { style: "percent", digits: 0 });
   if (!total) {
@@ -27,7 +27,7 @@ export function donut(ctx: RenderContext<any, any, any>, d: { title: string; lab
     return { box: h("div", { class: part("donut"), role: "img", "aria-label": said }, h("p", { class: "aui-plot__none" }, label("noData"))), table: null, live() {} };
   }
 
-  let slices = all.filter((s) => s.value > 0);
+  let slices: { name: string; value: number }[] = all.filter((s) => s.value > 0);
   if (slices.length > MAX) slices = [...slices.slice(0, MAX - 1), { name: label("other"), value: slices.slice(MAX - 1).reduce((a, s) => a + s.value, 0) }];
   const lead = slices.reduce((best, s) => (s.value > best.value ? s : best));
   const picked = () => slices.findIndex((s) => s.name === picks.get(ctx.root));
@@ -49,7 +49,7 @@ export function donut(ctx: RenderContext<any, any, any>, d: { title: string; lab
   };
   function inside(): Child[] {
     const pick = picked(), on = over >= 0 ? over : pick, mid = slices[on] ?? lead;
-    const said = label("saidDonut", { kind: label("donutChart"), title: d.title, slices: all.map((s) => label("saidSlice", { name: s.name, percent: share(s.value), value: f(s.value) })).join(", ") });
+    const said = label("saidDonut", { kind: label("donutChart"), title: d.title, slices: all.map((s) => (s.missing ? `${s.name} \u2013` : label("saidSlice", { name: s.name, percent: share(s.value), value: f(s.value) }))).join(", ") });
     let start = 0;
     return [
       h("div", { class: part("ring"), role: "img", "aria-label": said, "data-on": on >= 0 },
@@ -79,7 +79,7 @@ export function donut(ctx: RenderContext<any, any, any>, d: { title: string; lab
 
   return {
     box: h("div", { class: part("donut") }, inside()),
-    table: numbersTable(d.title, [label("slice"), label("value"), label("share")], all.map((s, i) => [s.name, f(d.series!.values[i]!), share(s.value)])),
+    table: numbersTable(d.title, [label("slice"), label("value"), label("share")], all.map((s, i) => [s.name, amount(ctx, d.series!.values[i]!, d.format), s.missing ? "\u2013" : share(s.value)])),
     live() { box = ctx.root.querySelector<HTMLElement>(".aui-chart__donut"); },
   };
 }

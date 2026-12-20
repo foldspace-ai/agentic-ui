@@ -10,7 +10,7 @@ export interface NumberFormat {
   style?: "currency" | "percent" | "compact" | "number";
   /** ISO 4217 code. Default: USD. */
   currency?: string;
-  /** Most fraction digits. 0: none, so "$52,000" without cents. */
+  /** Most fraction digits. Default for money: its cents when it has some ("$4.40"), else none ("$52,000"). 0: never any. */
   digits?: number;
 }
 

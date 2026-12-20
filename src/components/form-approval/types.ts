@@ -45,7 +45,7 @@ export interface FormField {
   maxSize?: number;
   /** file: the most files. Default: any number. */
   maxFiles?: number;
-  /** Personal or secret: the value goes to onSubmit, never into a flow event (onTrack). */
+  /** Personal or secret: the value goes to onSubmit, never into a flow event (onTrack) or what the form leaves in the chat. */
   sensitive?: boolean;
 }
 
@@ -127,7 +127,7 @@ export interface FormApprovalProps extends BaseProps<FormApprovalData> {
    * again: `{ id, url? }`. Needed: without it no file can be added. Call `progress` with how much is sent (0 to 1), and pass
    * `signal` to your request: it is aborted when the user takes the file away, or cancels. Rejects: the file says why, and
    * can be tried again; the form waits for it. Check the type and the size on your
-   * server too.
+   * server too. `field` is the id of the field the file is for.
    * @example
    * async (file, { signal }) => {
    *   const body = new FormData();
@@ -137,7 +137,7 @@ export interface FormApprovalProps extends BaseProps<FormApprovalData> {
    *   return response.json(); // { id: "file_81" }
    * }
    */
-  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
+  onUpload?(file: File, how: { progress(part: number): void; signal: AbortSignal; field: string }): Promise<{ id: string; url?: string }> | { id: string; url?: string };
   /**
    * The user approved. Write the record here. Return a Promise: the card shows busy and everything in it is off until it
    * settles. Rejects: the form stays open with every answer and shows the error's message. Resolves (or returns

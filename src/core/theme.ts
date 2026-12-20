@@ -127,6 +127,12 @@ function onColor(color: string): string {
   return contrastRgb(white, rgb) >= contrastRgb(ink, rgb) ? "#ffffff" : DARK.onPrimary;
 }
 
+/** The text on a light theme's primary: white, unless it is too hard to read there (under 3:1). */
+function onLight(primary: string): string {
+  const rgb = parse(primary);
+  return rgb && contrastRgb([255, 255, 255], rgb) >= 3 ? "#ffffff" : onColor(primary);
+}
+
 /** The colors of one mode: the exact dark one, else what the light one gives, else (full) the default. */
 function palette(theme: Theme, mode: "light" | "dark", full: boolean): Partial<Record<ColorKey, string>> {
   const out: Partial<Record<ColorKey, string>> = {};
@@ -140,7 +146,7 @@ function palette(theme: Theme, mode: "light" | "dark", full: boolean): Partial<R
   if (primary == null || own.onPrimary != null) return out;
   // A color we can't read is the same in both modes (an app's variable changes by itself), so its onPrimary stays with it.
   const same = !parse(primary) && own.primary == null;
-  if (isDark ? !(same && theme.onPrimary != null) : same && theme.onPrimary == null) out.onPrimary = onColor(primary);
+  if (isDark ? !(same && theme.onPrimary != null) : theme.primary != null && theme.onPrimary == null) out.onPrimary = isDark ? onColor(primary) : onLight(primary);
   return out;
 }
 

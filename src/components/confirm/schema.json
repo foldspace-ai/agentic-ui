@@ -219,7 +219,7 @@
         },
         "digits": {
           "type": "number",
-          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+          "description": "Most fraction digits. Default for money: its cents when it has some (\"$4.40\"), else none (\"$52,000\"). 0: never any."
         }
       },
       "description": "Number formatting for values and labels."

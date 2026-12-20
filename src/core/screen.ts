@@ -11,7 +11,10 @@ export interface AnswerState {
   phase: ScreenState["phase"];
   error?: string | null;
   partial?: { done: number; total: number; failed: FailedItem[] };
+  byAgent?: boolean;
 }
+/** Who answered a card, for the agent of the app: its user, or another agent that is allowed to (WebMCP). */
+export const who = (v: { byAgent?: boolean }): string => (v.byAgent ? "An agent in the browser" : "The user");
 const answers = new WeakMap<HTMLElement, () => AnswerState>();
 export const tellAnswer = (root: HTMLElement, read: () => AnswerState): void => void answers.set(root, read);
 
@@ -26,13 +29,13 @@ function short(v: unknown, depth = 0): unknown {
 const filled = (v: unknown) => v != null && (typeof v !== "object" || Object.keys(v).length > 0);
 
 /** The plain sentence of each phase. English: it is for the agent, not for the user. */
-function sentence(name: string, { phase, error, partial }: AnswerState): string {
+function sentence(name: string, { phase, error, partial, byAgent }: AnswerState): string {
   switch (phase) {
     case "loading": return `${name} is loading.`;
     case "empty": return `${name} has nothing to show.`;
     case "error": return `${name} couldn't load.`;
-    case "busy": return `The user answered ${name} and it is being sent.`;
-    case "done": return `The user answered ${name}.`;
+    case "busy": return `${who({ byAgent })} answered ${name} and it is being sent.`;
+    case "done": return `${who({ byAgent })} answered ${name}.`;
     case "cancelled": return `The user cancelled ${name}.`;
     case "unknown": return `The answer to ${name} was sent, and it isn't known if it went through.`;
     case "partial": {
@@ -90,7 +93,8 @@ export function watchScreen(root: HTMLElement, read: () => ScreenState, tell: (s
   let last = keyOf(read());
   const check = () => {
     timer = undefined;
-    if (!root.ownerDocument.defaultView) return; // the page closed before the timer ran: nobody is left to tell
+    // The page closed before the timer ran: nobody is left to tell. (A test runner leaves a window without its page.)
+    if (root.ownerDocument.defaultView?.document !== root.ownerDocument) return;
     const now = read(), key = keyOf(now);
     if (key === last) return;
     last = key;

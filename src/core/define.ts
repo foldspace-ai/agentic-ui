@@ -212,7 +212,8 @@ export function defineComponent<D, R, P extends BaseProps<D>>(def: ComponentDef<
         setData, emit, track, label, part, screen, format: formatCache.api,
       };
       // The first ready draw with data: flow events the render fires wait for shown (after this task), so shown comes first.
-      const showing = kind === "ready" && !shownArmed && currentData() !== undefined && !answered();
+      // A canvas with no room only says "Open on a computer": it is shown once it has room.
+      const showing = kind === "ready" && !(def.kind === "canvas" && size() === "compact") && !shownArmed && currentData() !== undefined && !answered();
       if (showing) {
         shownArmed = true;
         tracker.arm();

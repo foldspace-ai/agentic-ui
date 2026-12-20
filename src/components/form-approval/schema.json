@@ -219,7 +219,7 @@
         },
         "sensitive": {
           "type": "boolean",
-          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack)."
+          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack) or what the form leaves in the chat."
         }
       },
       "required": [
@@ -286,7 +286,7 @@
         },
         "digits": {
           "type": "number",
-          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+          "description": "Most fraction digits. Default for money: its cents when it has some (\"$4.40\"), else none (\"$52,000\"). 0: never any."
         }
       },
       "description": "Number formatting for values and labels."

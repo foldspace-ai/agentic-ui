@@ -169,7 +169,7 @@ export function createElementClass<P extends BaseProps<unknown>>(C: Component<P>
     #fromAttribute(name: string, raw: string | null) {
       const key = camel(name);
       let value: unknown = raw ?? undefined;
-      if (raw != null && (JSON_ATTRS.has(key) || own.includes(key) || (key === "state" && /^\s*\{/.test(raw)))) {
+      if (raw != null && (JSON_ATTRS.has(key) || (own.includes(key) && key !== "stepHeight") || (key === "state" && /^\s*\{/.test(raw)))) {
         try {
           value = raw === "" && key === "open" ? true : JSON.parse(raw); // `open` alone, as HTML writes a yes
         } catch {

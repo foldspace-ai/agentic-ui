@@ -53,3 +53,19 @@ describe("format", () => {
     expect(he.relative(now - 3 * 60_000)).toBe(new Intl.RelativeTimeFormat("he-IL", { numeric: "auto" }).format(-3, "minute"));
   });
 });
+
+describe("money without digits", () => {
+  const f = createFormat("en-US"), usd = (v: number, more: object = {}) => f.number(v, { style: "currency", ...more });
+  it("shows the cents when there are some, and none when there aren't", () => {
+    expect([4.25, 4.4, 52000, 52340.55, 0, -4.5, 3.999, 0.004].map((v) => usd(v))).toEqual(["$4.25", "$4.40", "$52,000", "$52,340.55", "$0", "-$4.50", "$4", "$0"]);
+  });
+  it("digits decides when it is given", () => {
+    expect([usd(52340.55, { digits: 0 }), usd(4, { digits: 2 })]).toEqual(["$52,341", "$4.00"]);
+  });
+  it("each currency has its own cents", () => {
+    expect([usd(1500.5, { currency: "JPY" }), usd(1.5, { currency: "KWD" })].map((t) => t.replace(/\s/g, " "))).toEqual(["\u00a51,501", "KWD 1.500"]);
+  });
+  it("other numbers stay as they were", () => {
+    expect([f.number(4.4, undefined), f.number(4.46, { style: "percent" })]).toEqual(["4", "4.5%"]);
+  });
+});

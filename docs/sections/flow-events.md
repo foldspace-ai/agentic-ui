@@ -9,7 +9,7 @@ console.log(detail);
 ```
 
 - `flowId`: one per mounted component; the same across `update()` and changes of size.
-- `msSinceShown`: milliseconds since `shown` (the component's first "ready" draw). On `confirmed` / `cancelled` it is the time the user took to decide.
+- `msSinceShown`: milliseconds since `shown` (the component's first "ready" draw; a canvas with no room, which only says "Open on a computer", isn't shown yet: it counts once it has room). On `confirmed` / `cancelled` it is the time the user took to decide.
 - `surface`: `"canvas" | "card"`, where it happened. A canvas is `"canvas"`; every card, a canvas's `.Card`, and a canvas that has no room (under 520 px), is `"card"`. `.Card` reports under the canvas's name (`component: "OnboardingCanvas"`), so both are one funnel.
 - `step`: the step's id, on step events; `stepIndex`: its position, from 0. Step events fire once per step.
 - `outcome`: on the event that ends the flow (`confirmed`, `cancelled`, `finished`, `left`). `left` fires when a component is removed before its flow ended; when its element is already detached, the event goes to its document.

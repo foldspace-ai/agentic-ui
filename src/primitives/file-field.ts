@@ -33,7 +33,7 @@ function uploadsOf(v: FilesView, field: Field, changed: () => void): Held {
   known?.up.stop();
   const made: Held = {
     field, value, folder: false,
-    up: createUploads(() => ({ ...rules(made.field), onUpload: v.ctx.props.onUpload as OnUpload | undefined }), () => {
+    up: createUploads(() => ({ ...rules(made.field), field: made.field.id, onUpload: v.ctx.props.onUpload as OnUpload | undefined }), () => {
       const { up } = made;
       v.values[field.id] = made.value = encodeFiles(up.files());
       if (up.busy() || up.items().some((x) => x.problem === "failed")) v.bad.add(field.id);

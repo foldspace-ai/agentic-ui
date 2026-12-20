@@ -15,6 +15,9 @@ export function createFormat(locale: string, timeZone?: string): FormatApi {
     if (!f) made.set(key, (f = new Intl.NumberFormat(loc, opts)));
     return f;
   };
+  /** Money with no cents once it is rounded to the currency's own. Without `digits` it is "$52,000", and the rest "$4.40". */
+  const whole = (value: number, currency: string) => Number.isInteger(value)
+    || Number.isInteger(Number(value.toFixed(formatter({ style: "currency", currency }).resolvedOptions().maximumFractionDigits)));
   const number = (value: number, format: NumberFormat | undefined, short: boolean): string => {
     if (typeof value !== "number" || Number.isNaN(value)) return String(value ?? "–");
     // The format comes from data: anything wrong in it is dropped (Intl throws on a bad digits or currency).
@@ -22,7 +25,7 @@ export function createFormat(locale: string, timeZone?: string): FormatApi {
     const style = typeof f.style === "string" && STYLES.has(f.style) ? f.style : "number";
     const currency = typeof f.currency === "string" && /^[a-z]{3}$/i.test(f.currency) ? f.currency : "USD";
     const digits = short ? 3 : Number.isInteger(f.digits) && (f.digits as number) >= 0 && (f.digits as number) <= 20 ? (f.digits as number) : undefined;
-    const opts: Intl.NumberFormatOptions = style === "currency" ? { style: "currency", currency, maximumFractionDigits: digits ?? 0 }
+    const opts: Intl.NumberFormatOptions = style === "currency" ? { style: "currency", currency, ...(digits !== undefined ? { maximumFractionDigits: digits } : whole(value, currency) && { maximumFractionDigits: 0 }) }
       : style === "percent" ? { style: "percent", maximumFractionDigits: digits ?? 1 }
       : style === "compact" ? { notation: "compact", maximumFractionDigits: digits ?? 1 }
       : { maximumFractionDigits: digits ?? 0 };

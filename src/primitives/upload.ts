@@ -15,8 +15,8 @@ export interface UploadRef { id: string; url?: string }
 /** A file that is uploaded, as the app and the agent get it. Never its content. */
 export interface UploadedFile extends UploadRef { name: string; size?: number }
 
-/** Sends one file. progress: how much of it is sent, 0 to 1. signal: aborted when the user cancels; pass it to your request. */
-export type OnUpload = (file: File, how: { progress(part: number): void; signal: AbortSignal }) => Promise<UploadRef> | UploadRef;
+/** Sends one file. progress: how much of it is sent, 0 to 1. signal: aborted when the user cancels; pass it to your request. field: the id of the form's field the file is for (not in FileUpload). */
+export type OnUpload = (file: File, how: { progress(part: number): void; signal: AbortSignal; field?: string }) => Promise<UploadRef> | UploadRef;
 
 export interface UploadRules {
   /** As on a file input: ".pdf,image/*". Default: everything. */
@@ -25,7 +25,11 @@ export interface UploadRules {
   maxSize?: number;
   maxFiles?: number;
 }
-export interface UploadOptions extends UploadRules { onUpload?: OnUpload }
+export interface UploadOptions extends UploadRules {
+  onUpload?: OnUpload;
+  /** The form field the files are for. */
+  field?: string;
+}
 
 /** Why a file isn't there. "failed": the upload itself, which can be tried again. */
 export type UploadProblem = "type" | "size" | "empty" | "duplicate" | "count" | "failed";
@@ -126,7 +130,7 @@ export function createUploads(options: () => UploadOptions, onChange: () => void
   };
 
   async function send(e: Entry): Promise<void> {
-    const request = (e.request = new AbortController()), { onUpload } = options();
+    const request = (e.request = new AbortController()), { onUpload, field } = options();
     /** False once it was cancelled, or tried again: what this request still says doesn't count. */
     const mine = () => !stopped && e.request === request && all.includes(e);
     set(e, "uploading");
@@ -138,6 +142,7 @@ export function createUploads(options: () => UploadOptions, onChange: () => void
       }
       const ref = (await onUpload(e.file!, {
         signal: request.signal,
+        ...(field !== undefined && { field }),
         progress(part) {
           if (!mine() || e.item.status !== "uploading" || typeof part !== "number" || Number.isNaN(part)) return;
           e.item = { ...e.item, progress: Math.min(1, Math.max(0, part)) };

@@ -11,7 +11,7 @@ export interface ListRecord {
   title: string;
   /** One line under the title, e.g. "Acme Logistics · closes Nov 28". */
   meta?: string;
-  /** The person or company whose initials lead the row. Default: the title, or an icon when the title has a number in it. */
+  /** The person or company whose initials lead the row. Default: the title, or an icon when the title has a number by itself ("Order 5531", not "3M"). */
   avatar?: string;
   /**
    * A logo or a photo in place of the initials. They stay when it doesn't load.

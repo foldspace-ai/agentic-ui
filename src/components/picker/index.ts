@@ -4,6 +4,7 @@ import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, 
 import { h, patch, type Child } from "../../core/dom.ts";
 import { focusIn, focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
+import { who } from "../../core/screen.ts";
 import { list, num, obj, picture, str } from "../../core/records.ts";
 import { renderState } from "../../core/state.ts";
 import type { IconName, RenderContext, ScreenState } from "../../core/types.ts";
@@ -323,11 +324,11 @@ function describe(ctx: Ctx): Partial<ScreenState> {
   const { d, options, n, multiple, max, chosen, term, rows, count, writing } = read(v);
   const where = str(d.title) ? ` in "${d.title}"` : "";
   const result = saved(ctx.props)?.result ?? (v.phase === "done" ? v.result : undefined);
-  if (result?.other) return { text: `The user wrote their own answer${where}.` };
+  if (result?.other) return { text: `${who(v)} wrote ${v.byAgent ? "its" : "their"} own answer${where}.` };
   if (result) {
     const names = result.selected.map((id, i) => options.find((o) => o.id === id)?.label ?? str(result.labels[i]) ?? id);
     const not = v.phase === "done" ? v.partial?.failed.map((f) => f.id) ?? [] : [];
-    return { text: `The user chose ${listed("en", names)}${where}.`, selected: result.selected.filter((id) => !not.includes(id)) };
+    return { text: `${who(v)} chose ${listed("en", names)}${where}.`, selected: result.selected.filter((id) => !not.includes(id)) };
   }
   const selected = !writing && chosen.length ? { selected: chosen.map((o) => o.id) } : {};
   if (ctx.view !== "ready" || v.phase !== "idle" || v.error) return selected;

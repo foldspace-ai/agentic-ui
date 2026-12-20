@@ -61,7 +61,7 @@ export interface EntityCardData {
   subtitle?: string;
   /**
    * A logo or a photo. Without it, or when it doesn't load, the card shows the name's initials, or an icon when the name has a
-   * number in it ("Order 5531").
+   * number by itself ("Order 5531", not "3M").
    * @format safe-url
    */
   avatarUrl?: string;
