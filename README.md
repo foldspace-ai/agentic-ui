@@ -53,9 +53,9 @@ Or from the CDN, with this exact version and its integrity hashes (the same file
 | File | URL | Integrity |
 |---|---|---|
 | Styles | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.css` | `sha384-T9wThFoG/d7wySTXFr0gLdQ9q1rYaidpcr/4NECSMouO2rGl5WywyaejyIyIsHrr` |
-| Script (registers the `<aui-…>` tags) | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.js` | `sha384-n1ZiV+4iLzs7+J0tJJvPJYvdSE7dZfbYdBhXarLyM0OwGv8acjWoAgyF36cQxk29` |
-| ES module | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.mjs` | `sha384-7v0kQtm+Qh+n6YD/HRBwRpH9EeOwbedW6O95MC5WwNCbnQuJ2tGT8aWPX5uTqVy3` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui-inline.mjs` | `sha384-3J3HmsxfsIewQxHEFh5/by4AmbWaX4HkOHkjZJsd7o9pZFN8q/jp6ZCjXq3vKqBb` |
+| Script (registers the `<aui-…>` tags) | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.js` | `sha384-fB2LUHXa0v0jOZvQyCdxodu8pkMiqJjdqmHdtuJpPMI9wvPZRs6wuvKf97Sub1U/` |
+| ES module | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.mjs` | `sha384-YMTjcMfZL81g11k8zWJrDE1aQOAJXASByYAdTrDPDofmnZp5eiElQumHGyqXbc3K` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui-inline.mjs` | `sha384-maCdojJKS+eMCUwqo0PhP3TmJfGELAqUZNZpQV7YGrPQpkiaOL70+OttAARPzhfx` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or unreachable CDN then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -68,7 +68,7 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.css" integrity="sha384-T9wThFoG/d7wySTXFr0gLdQ9q1rYaidpcr/4NECSMouO2rGl5WywyaejyIyIsHrr" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.js" integrity="sha384-n1ZiV+4iLzs7+J0tJJvPJYvdSE7dZfbYdBhXarLyM0OwGv8acjWoAgyF36cQxk29" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.js" integrity="sha384-fB2LUHXa0v0jOZvQyCdxodu8pkMiqJjdqmHdtuJpPMI9wvPZRs6wuvKf97Sub1U/" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -165,7 +165,7 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 <script type="importmap">
   {
     "imports": { "@foldspace/agentic-ui": "https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.mjs" },
-    "integrity": { "https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.mjs": "sha384-7v0kQtm+Qh+n6YD/HRBwRpH9EeOwbedW6O95MC5WwNCbnQuJ2tGT8aWPX5uTqVy3" }
+    "integrity": { "https://cdn.jsdelivr.net/npm/@foldspace/agentic-ui@0.1.0/cdn/agentic-ui.mjs": "sha384-YMTjcMfZL81g11k8zWJrDE1aQOAJXASByYAdTrDPDofmnZp5eiElQumHGyqXbc3K" }
   }
 </script>
 
