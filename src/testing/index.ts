@@ -1,8 +1,8 @@
-// @foldspace/agentic-ui/testing: example props for every component, for your own tests, stories and fixtures.
+// @foldspace_npm/agentic-ui/testing: example props for every component, for your own tests, stories and fixtures.
 // Each component has default, empty, error, loading and bad. They are plain JSON (no functions, so a server component
 // or a snapshot can use them) and importing this file has no side effects.
 //
-//   import { fixtures } from "@foldspace/agentic-ui/testing";
+//   import { fixtures } from "@foldspace_npm/agentic-ui/testing";
 //   KpiTiles.mount(el, { ...fixtures.KpiTiles.loading, locale: "en-US", theme: { motion: "none" } });
 import type { ViewState } from "../core/types.ts";
 import type { ConfirmData } from "../components/confirm/types.ts";

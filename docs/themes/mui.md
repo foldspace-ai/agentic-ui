@@ -6,8 +6,8 @@ Read the colors from the MUI theme your app has. This works for a theme with one
 
 ```tsx
 "use client";
-import { ThemeProvider } from "@foldspace/agentic-ui/react";
-import type { Theme } from "@foldspace/agentic-ui";
+import { ThemeProvider } from "@foldspace_npm/agentic-ui/react";
+import type { Theme } from "@foldspace_npm/agentic-ui";
 import { useColorScheme, useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 
@@ -67,7 +67,7 @@ When your app calls MUI's `setMode`, or the user's system changes, the component
 **Another look for one component**: give it its own `theme`, for example with another color of your palette.
 
 ```tsx
-import { Confirm } from "@foldspace/agentic-ui/react";
+import { Confirm } from "@foldspace_npm/agentic-ui/react";
 import { useTheme } from "@mui/material/styles";
 
 export function DeleteCard() {

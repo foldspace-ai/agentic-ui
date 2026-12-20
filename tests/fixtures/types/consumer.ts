@@ -1,15 +1,15 @@
 // Type-checks the published declarations the way an app sees them (through the package's "exports").
-import { Confirm, KpiTiles, OnboardingCanvas, applyTheme, validate, type ConfirmData, type KpiTilesData, type OnboardingCanvasData, type Theme } from "@foldspace/agentic-ui";
+import { Confirm, KpiTiles, OnboardingCanvas, applyTheme, validate, type ConfirmData, type KpiTilesData, type OnboardingCanvasData, type Theme } from "@foldspace_npm/agentic-ui";
 // The primitives are public too.
-import { Button, Card, Icon, Skeleton, Sparkline, Toggle, type ButtonProps, type CardProps, type IconName } from "@foldspace/agentic-ui";
-import { defineElements } from "@foldspace/agentic-ui/elements";
-import { KpiTiles as ReactKpiTiles, OnboardingCanvas as ReactOnboardingCanvas, OnboardingCanvasCard as ReactOnboardingCanvasCard, Confirm as ReactConfirm, ThemeProvider, type ThemeProviderProps } from "@foldspace/agentic-ui/react";
-import * as inline from "@foldspace/agentic-ui/inline";
+import { Button, Card, Icon, Skeleton, Sparkline, Toggle, type ButtonProps, type CardProps, type IconName } from "@foldspace_npm/agentic-ui";
+import { defineElements } from "@foldspace_npm/agentic-ui/elements";
+import { KpiTiles as ReactKpiTiles, OnboardingCanvas as ReactOnboardingCanvas, OnboardingCanvasCard as ReactOnboardingCanvasCard, Confirm as ReactConfirm, ThemeProvider, type ThemeProviderProps } from "@foldspace_npm/agentic-ui/react";
+import * as inline from "@foldspace_npm/agentic-ui/inline";
 // Example props for every component, for the app's own tests.
-import { fixtures, kpiTilesFixtures, type Fixtures } from "@foldspace/agentic-ui/testing";
+import { fixtures, kpiTilesFixtures, type Fixtures } from "@foldspace_npm/agentic-ui/testing";
 // The opt-in JSX / Vue typings for <aui-…>, through the package's exports.
-import type {} from "@foldspace/agentic-ui/elements/jsx";
-import type {} from "@foldspace/agentic-ui/elements/vue";
+import type {} from "@foldspace_npm/agentic-ui/elements/jsx";
+import type {} from "@foldspace_npm/agentic-ui/elements/vue";
 
 const data: KpiTilesData = { title: "MRR", metrics: [{ label: "MRR", value: 1200, format: { style: "currency" }, delta: { value: 3 } }] };
 const theme: Theme = { mode: "auto", primary: "#7c3aed", radius: 12 };
@@ -37,7 +37,7 @@ KpiTiles.mount(el, { data, nonce: "abc" });
 void [sameHelper, inlineData];
 
 // What a host reads from a component's definition: how each callback counts, and what a canvas is.
-import type { CanvasRole, ReportDoc } from "@foldspace/agentic-ui";
+import type { CanvasRole, ReportDoc } from "@foldspace_npm/agentic-ui";
 const reports: ReportDoc[] = Confirm.def.reports;
 const means: "displayed" | "submitted" | "cancelled" | "changed" | undefined = reports[0]?.means;
 const role: CanvasRole | undefined = OnboardingCanvas.def.canvas?.role;
@@ -68,8 +68,8 @@ OnboardingCanvas.Card.mount(el, { data: guideData });
 // The small card: Open in the chat, "Opened" once the app shows the canvas.
 const smallCard = OnboardingCanvas.Card.mount(el, { data: guideData, onOpen: () => smallCard.update({ open: true }) });
 // A canvas's card has open and onOpen; the canvas itself has neither.
-import { FormCanvas, TableCanvas, type FormCanvasData, type TableCanvasData } from "@foldspace/agentic-ui";
-import { FormCanvasCard, TableCanvasCard } from "@foldspace/agentic-ui/react";
+import { FormCanvas, TableCanvas, type FormCanvasData, type TableCanvasData } from "@foldspace_npm/agentic-ui";
+import { FormCanvasCard, TableCanvasCard } from "@foldspace_npm/agentic-ui/react";
 const formData: FormCanvasData = { title: "Vendor", sections: [{ id: "a", title: "Company", fields: [{ id: "doc", label: "Contract", type: "file", accept: ".pdf" }] }], values: { doc: [{ id: "file_1", name: "msa.pdf" }] } };
 const tableData: TableCanvasData = { title: "Contacts", columns: [{ id: "name", label: "Name" }], rows: [{ id: "r1", name: "Dana" }] };
 FormCanvas.Card.mount(el, { data: formData, open: false, onOpen: () => {} }).update({ open: true });
@@ -119,8 +119,8 @@ const onboardingData: OnboardingCanvasData = fixtures.OnboardingCanvas.error.dat
 void [kpiExamples, confirmExample, onboardingData];
 
 // Flow events: onTrack and redact on every component, the aui-track detail type, and the opt-in reporter.
-import type { TrackDetail } from "@foldspace/agentic-ui";
-import { createReporter, type Reporter } from "@foldspace/agentic-ui/reporter";
+import type { TrackDetail } from "@foldspace_npm/agentic-ui";
+import { createReporter, type Reporter } from "@foldspace_npm/agentic-ui/reporter";
 const onTrack = (d: TrackDetail) => void [d.component, d.flowId, d.event, d.at, d.msSinceShown, d.step, d.outcome, d.values];
 Confirm.mount(el, { data: confirmData, onTrack, redact: (d) => (d.event === "shown" ? null : { ...d, values: undefined }) });
 OnboardingCanvas.mount(el, { data: guideData, onTrack });
@@ -131,7 +131,7 @@ createReporter({ apiKey: "k" });
 reporter.stop();
 
 // The cards of ArticleCanvas, CodeCanvas and CustomCanvas take `open` and `onOpen`, which their canvas doesn't have.
-import { ArticleCanvas, CodeCanvas, CustomCanvas } from "@foldspace/agentic-ui";
+import { ArticleCanvas, CodeCanvas, CustomCanvas } from "@foldspace_npm/agentic-ui";
 const article = { title: "T", blocks: [] }, code = { title: "T", language: "sql" as const, code: "SELECT 1" }, custom = { title: "T", blocks: [] };
 ArticleCanvas.Card.mount(el, { data: article }).update({ open: true });
 CodeCanvas.Card.mount(el, { data: code }).update({ open: true });

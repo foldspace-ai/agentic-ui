@@ -1,5 +1,5 @@
 // Typings for <aui-…> in React 19 JSX. Opt in (only if you use the web components inside React; React apps normally
-// use @foldspace/agentic-ui/react): add `import type {} from "@foldspace/agentic-ui/elements/jsx"`.
+// use @foldspace_npm/agentic-ui/react): add `import type {} from "@foldspace_npm/agentic-ui/elements/jsx"`.
 import type { HTMLAttributes, DetailedHTMLProps } from "react";
 import type { KpiTilesProps } from "../components/kpi-tiles/types.ts";
 import type { ConfirmProps } from "../components/confirm/types.ts";

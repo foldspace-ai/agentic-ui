@@ -1,6 +1,6 @@
 "use client";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { useChat } from "@ai-sdk/react";
 import { lastAssistantMessageIsCompleteWithToolCalls } from "ai";
 import type { ChatMessage } from "./api/chat/route";

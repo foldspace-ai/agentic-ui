@@ -31,9 +31,9 @@ One React component: it shows a tool call and hands back the answer. Turn your m
 
 <!-- code: examples/react/tool-card.tsx -->
 ```tsx
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { KpiTilesData } from "@foldspace/agentic-ui";
-import { Confirm, KpiTiles } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
+import { Confirm, KpiTiles } from "@foldspace_npm/agentic-ui/react";
 import { useEffect, useRef } from "react";
 
 /** A tool call, as your agent's API describes it. The input of add_seats is what the model wrote: check it. */

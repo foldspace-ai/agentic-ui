@@ -1,8 +1,8 @@
 "use client";
 import "@copilotkit/react-core/v2/styles.css";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { OnboardingCanvasData } from "@foldspace/agentic-ui";
-import { OnboardingCanvas } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { OnboardingCanvasData } from "@foldspace_npm/agentic-ui";
+import { OnboardingCanvas } from "@foldspace_npm/agentic-ui/react";
 import { CopilotChat, CopilotKitProvider, useAgentContext, useFrontendTool } from "@copilotkit/react-core/v2";
 import { useState } from "react";
 import { z } from "zod";

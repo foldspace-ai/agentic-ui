@@ -1,5 +1,5 @@
 // Confirm with long names and values, and a word to type.
-import { Confirm } from "@foldspace/agentic-ui/react";
+import { Confirm } from "@foldspace_npm/agentic-ui/react";
 import { long } from "../confirm-long/data.js";
 import "../fixture.css";
 

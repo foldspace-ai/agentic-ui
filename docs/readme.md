@@ -169,9 +169,9 @@ Claude Code, Cursor, Codex and others don't look for a guide inside a package by
 `AGENTS.md` or `CLAUDE.md`:
 
 ```md
-For chat UI (cards, forms, approvals, canvases) use @foldspace/agentic-ui.
-Read node_modules/@foldspace/agentic-ui/AGENTS.md first,
-then the page of each component you use in node_modules/@foldspace/agentic-ui/docs/.
+For chat UI (cards, forms, approvals, canvases) use @foldspace_npm/agentic-ui.
+Read node_modules/@foldspace_npm/agentic-ui/AGENTS.md first,
+then the page of each component you use in node_modules/@foldspace_npm/agentic-ui/docs/.
 ```
 
 The guide is for this exact version. In the package's folder (`node_modules/{{name}}/`):

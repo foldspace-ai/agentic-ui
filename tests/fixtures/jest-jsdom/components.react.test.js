@@ -2,8 +2,8 @@
 import { jest } from "@jest/globals";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { Confirm, OnboardingCanvas } from "@foldspace/agentic-ui/react";
-import { fixtures } from "@foldspace/agentic-ui/testing";
+import { Confirm, OnboardingCanvas } from "@foldspace_npm/agentic-ui/react";
+import { fixtures } from "@foldspace_npm/agentic-ui/testing";
 
 const still = { locale: "en-US", theme: { motion: "none" } };
 

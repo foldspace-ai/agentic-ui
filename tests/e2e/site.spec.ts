@@ -294,8 +294,8 @@ const look = (frame: Frame) => frame.evaluate(async () => {
 /** An app's folder: node_modules links to the packed package and to React. */
 function consumer() {
   const dir = mkdtempSync(join(tmpdir(), "aui-site-code-"));
-  mkdirSync(join(dir, "node_modules/@foldspace"), { recursive: true });
-  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace/agentic-ui"), "dir");
+  mkdirSync(join(dir, "node_modules/@foldspace_npm"), { recursive: true });
+  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace_npm/agentic-ui"), "dir");
   for (const m of ["react", "react-dom", "@types"]) symlinkSync(join(root, "node_modules", m), join(dir, "node_modules", m), "dir");
   return dir;
 }

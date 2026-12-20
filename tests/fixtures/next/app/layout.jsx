@@ -1,5 +1,5 @@
 // app/layout.jsx
-import "@foldspace/agentic-ui/agentic-ui.css";
+import "@foldspace_npm/agentic-ui/agentic-ui.css";
 
 // Before the first paint: the user's saved mode ("light" or "dark"), else "auto" (the OS setting).
 // Read it from wherever your app keeps the choice; "aui-mode" in localStorage is only an example.

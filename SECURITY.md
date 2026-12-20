@@ -18,7 +18,7 @@ Report it privately through GitHub: **Security** tab → **Report a vulnerabilit
 
 Helpful to include:
 
-- the version (from `npm ls @foldspace/agentic-ui`, or the CDN URL),
+- the version (from `npm ls @foldspace_npm/agentic-ui`, or the CDN URL),
 - which form you use (script tag, JS mount, CDN import, React),
 - the steps or a minimal page that shows the problem, and what an attacker gains.
 

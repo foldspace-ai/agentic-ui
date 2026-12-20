@@ -26,7 +26,7 @@ Without it, the tool tells the agent not to press the button, and waits. That is
 **Your own name and words**, or off:
 
 ```js
-import { FormApproval } from "@foldspace/agentic-ui";
+import { FormApproval } from "@foldspace_npm/agentic-ui";
 
 FormApproval.mount(document.body.appendChild(document.createElement("div")), {
   data: { title: "New deal", fields: [{ id: "amount", label: "Amount", type: "number" }] },

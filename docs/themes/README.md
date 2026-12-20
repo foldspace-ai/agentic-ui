@@ -14,7 +14,7 @@ Set it once, on the element around everything. Every component below it follows,
 The colors at the top are for light. The ones in `dark` are for dark, used exactly as you give them. `mode: "auto"` follows the user's system.
 
 ```js
-import { applyTheme } from "@foldspace/agentic-ui";
+import { applyTheme } from "@foldspace_npm/agentic-ui";
 
 applyTheme(document.body, {
   mode: "auto",
@@ -39,8 +39,8 @@ applyTheme(document.body, {
 **In React**, put `ThemeProvider` around your app:
 
 ```tsx
-import { ThemeProvider } from "@foldspace/agentic-ui/react";
-import type { Theme } from "@foldspace/agentic-ui";
+import { ThemeProvider } from "@foldspace_npm/agentic-ui/react";
+import type { Theme } from "@foldspace_npm/agentic-ui";
 import type { ReactNode } from "react";
 
 const theme: Theme = {
@@ -67,7 +67,7 @@ export function App({ children }: { children: ReactNode }) {
 Then don't use `"auto"`: it follows the system, not your switch. Give the mode your app is in, and set the theme again when it changes. Here the switch puts the class `dark` on `<html>`:
 
 ```js
-import { applyTheme } from "@foldspace/agentic-ui";
+import { applyTheme } from "@foldspace_npm/agentic-ui";
 
 const html = document.documentElement;
 let remove = () => {};
@@ -92,7 +92,7 @@ In React, pass `ThemeProvider` the `mode` from where your app keeps it.
 Its own `theme` wins, and changes only what you give:
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 const el = document.body.appendChild(document.createElement("div"));
 Confirm.mount(el, {

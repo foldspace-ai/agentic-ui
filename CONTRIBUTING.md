@@ -111,13 +111,13 @@ first release, `0.1.0`, is what `README.md`, `llms.txt` and the CDN URLs and has
 
 **Snapshots.** The `release: snapshot` label on a PR publishes a test build of it to npm on the `snapshot` tag
 (version `<next>-snapshot-pr<number>-<commit>`), so it can be tried in an app before merging:
-`npm install @foldspace/agentic-ui@snapshot`.
+`npm install @foldspace_npm/agentic-ui@snapshot`.
 
 **What the workflows need** (repository settings, set by a maintainer):
 
 | Secret or variable | Used by | Without it |
 |---|---|---|
-| `NPM_TOKEN` (secret): an npm automation token that can publish `@foldspace/agentic-ui` | release, snapshot | The release workflow still keeps the version PR up to date but publishes nothing; the snapshot workflow skips. |
+| `NPM_TOKEN` (secret): an npm automation token that can publish `@foldspace_npm/agentic-ui` | release, snapshot | The release workflow still keeps the version PR up to date but publishes nothing; the snapshot workflow skips. |
 | `CDN_UPLOAD_TOKEN` (secret): the credential for our own CDN, later | release | The CDN step is skipped. The upload itself is not written yet: `scripts/cdn-upload.mjs` stops with a clear message until that CDN exists. |
 | `ANTHROPIC_API_KEY` (secret) | Claude review | The review is skipped. |
 

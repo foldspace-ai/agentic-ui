@@ -1,10 +1,10 @@
 // An app's own tests of a page that asks the user to confirm a change (Confirm). Testing Library finds every
 // control by role and name, the confirm click submits once, and with motion "none" the snapshot is the same every run.
-// The data is the package's own example data (@foldspace/agentic-ui/testing).
+// The data is the package's own example data (@foldspace_npm/agentic-ui/testing).
 import { jest } from "@jest/globals";
 import { fireEvent, screen, within } from "@testing-library/dom";
-import { Confirm } from "@foldspace/agentic-ui";
-import { fixtures } from "@foldspace/agentic-ui/testing";
+import { Confirm } from "@foldspace_npm/agentic-ui";
+import { fixtures } from "@foldspace_npm/agentic-ui/testing";
 
 const still = { locale: "en-US", theme: { motion: "none" } };
 

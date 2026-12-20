@@ -26,8 +26,8 @@ const block = (page: string, lang: string, text: string) => {
 /** An app: the packed library, React, MUI and these files. */
 function app(files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), "aui-theme-guides-"));
-  mkdirSync(join(dir, "node_modules/@foldspace"), { recursive: true });
-  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace/agentic-ui"), "dir");
+  mkdirSync(join(dir, "node_modules/@foldspace_npm"), { recursive: true });
+  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace_npm/agentic-ui"), "dir");
   for (const m of ["@mui", "@emotion"]) symlinkSync(join(MUI, m), join(dir, "node_modules", m), "dir");
   for (const m of ["react", "react-dom", "@types"]) symlinkSync(join(root, "node_modules", m), join(dir, "node_modules", m), "dir");
   for (const [name, code] of Object.entries(files)) writeFileSync(join(dir, name), code);
@@ -36,11 +36,11 @@ function app(files: Record<string, string>) {
 
 const CARD = `{ title: "Add 5 seats", summary: "From 20 to 25 seats.", confirmLabel: "Add 5 seats" }`;
 /** The card that has the page's theme, for a page in plain JavaScript. */
-const PLAIN = `import { Confirm as Plain } from "@foldspace/agentic-ui";
+const PLAIN = `import { Confirm as Plain } from "@foldspace_npm/agentic-ui";
 Plain.mount(document.getElementById("plain"), { data: ${CARD} });`;
 /** The same for a React page: an app around it, and the page's own DeleteCard when it has one. */
 const reactPage = (imports: string, open: string, close: string, own = "") => `import { createRoot } from "react-dom/client";
-import { Confirm } from "@foldspace/agentic-ui/react";
+import { Confirm } from "@foldspace_npm/agentic-ui/react";
 ${imports}
 createRoot(document.getElementById("plain")!).render(${open}<Confirm data={${CARD}} />${own}${close});`;
 
@@ -320,7 +320,7 @@ test.describe("your own CSS variables (css-variables.md)", () => {
 });
 
 test("a primary the library can't read, without onPrimary: the browser picks a text color that reads well, in light, dark and auto", async ({ page }) => {
-  await open(page, { "main.tsx": `import { applyTheme } from "@foldspace/agentic-ui";\nimport { Confirm as Plain } from "@foldspace/agentic-ui";\nwindow.applyTheme = applyTheme;\nPlain.mount(document.getElementById("plain"), { data: ${CARD} });` });
+  await open(page, { "main.tsx": `import { applyTheme } from "@foldspace_npm/agentic-ui";\nimport { Confirm as Plain } from "@foldspace_npm/agentic-ui";\nwindow.applyTheme = applyTheme;\nPlain.mount(document.getElementById("plain"), { data: ${CARD} });` });
   const worst = await page.evaluate(async () => {
     const draw = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
     const luminance = (c: string) => {

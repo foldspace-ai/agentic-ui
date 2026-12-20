@@ -24,7 +24,7 @@ The user presses the button, your app makes the change, `respond({ confirmed: tr
 In a Next.js project (App Router), with every path from the project's root:
 
 ```sh
-npm install @foldspace/agentic-ui next react react-dom @copilotkit/react-core @copilotkit/runtime zod
+npm install @foldspace_npm/agentic-ui next react react-dom @copilotkit/react-core @copilotkit/runtime zod
 ```
 
 Set `OPENAI_API_KEY`. Only `show_pipeline` is here, with CopilotKit's built-in agent.
@@ -34,7 +34,7 @@ Set `OPENAI_API_KEY`. Only `show_pipeline` is here, with CopilotKit's built-in a
 <!-- code: examples/copilotkit/app/api/copilotkit/[[...slug]]/route.ts -->
 ```ts
 import { BuiltInAgent, CopilotRuntime, createCopilotRuntimeHandler, defineTool } from "@copilotkit/runtime/v2";
-import type { KpiTilesData } from "@foldspace/agentic-ui";
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { z } from "zod";
 
 // Runs here. What it returns is the card's data, and what the model reads. A throw reaches both as "Error: …": keep secrets out of it.
@@ -105,9 +105,9 @@ async function save(add: number, confirmed: boolean) {
 ```tsx
 "use client";
 import "@copilotkit/react-core/v2/styles.css";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { KpiTilesData } from "@foldspace/agentic-ui";
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { CopilotChat, CopilotChatInput, CopilotKitProvider, ToolCallStatus, useCopilotKit, useHumanInTheLoop, useRenderTool } from "@copilotkit/react-core/v2";
 import type { CopilotChatInputProps, ReactHumanInTheLoop } from "@copilotkit/react-core/v2";
 import type { ComponentProps } from "react";
@@ -228,9 +228,9 @@ A setup guide the user and the agent both work on, at `/guide`. It is on this pa
 ```tsx
 "use client";
 import "@copilotkit/react-core/v2/styles.css";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { OnboardingCanvasData } from "@foldspace/agentic-ui";
-import { OnboardingCanvas } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { OnboardingCanvasData } from "@foldspace_npm/agentic-ui";
+import { OnboardingCanvas } from "@foldspace_npm/agentic-ui/react";
 import { CopilotChat, CopilotKitProvider, useAgentContext, useFrontendTool } from "@copilotkit/react-core/v2";
 import { useState } from "react";
 import { z } from "zod";

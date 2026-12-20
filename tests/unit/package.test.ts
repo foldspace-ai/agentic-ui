@@ -36,7 +36,7 @@ describe("the npm package (packed from dist/)", () => {
   it("ships the consumer AGENTS.md, generated for this version", () => {
     const agents = readFileSync(join(pkgDir, "AGENTS.md"), "utf8");
     expect(agents.split("\n")[0]).toBe(`# ${root.name} ${root.version}`);
-    expect(agents).toContain("This guide is in the package (`node_modules/@foldspace/agentic-ui/AGENTS.md`)");
+    expect(agents).toContain("This guide is in the package (`node_modules/@foldspace_npm/agentic-ui/AGENTS.md`)");
   });
 
   it("not the contributor AGENTS.md from the repo root", () => {

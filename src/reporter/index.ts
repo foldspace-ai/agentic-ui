@@ -1,7 +1,7 @@
-// @foldspace/agentic-ui/reporter: an opt-in helper that sends the components' flow events (aui-track) to your endpoint.
+// @foldspace_npm/agentic-ui/reporter: an opt-in helper that sends the components' flow events (aui-track) to your endpoint.
 // Nothing else in the library sends anything. One line in the app:
 //
-//   import { createReporter } from "@foldspace/agentic-ui/reporter";
+//   import { createReporter } from "@foldspace_npm/agentic-ui/reporter";
 //   createReporter({ endpoint: "https://…", apiKey: "…" });
 //
 // It listens on a root (default: the document), batches the events and sends each batch as one POST with a JSON body,

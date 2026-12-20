@@ -1,8 +1,8 @@
 "use client";
 import "@copilotkit/react-core/v2/styles.css";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { KpiTilesData } from "@foldspace/agentic-ui";
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { CopilotChat, CopilotChatInput, CopilotKitProvider, ToolCallStatus, useCopilotKit, useHumanInTheLoop, useRenderTool } from "@copilotkit/react-core/v2";
 import type { CopilotChatInputProps, ReactHumanInTheLoop } from "@copilotkit/react-core/v2";
 import type { ComponentProps } from "react";

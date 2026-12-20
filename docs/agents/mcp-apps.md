@@ -26,7 +26,7 @@ Unlike the other stacks, the agent's tool call is over before the user answers: 
 Four files in one folder, with `"type": "module"` in its `package.json`. Node 22.18 or newer runs the `.ts` file as it is.
 
 ```sh
-npm install @foldspace/agentic-ui @modelcontextprotocol/ext-apps @modelcontextprotocol/client @modelcontextprotocol/server @modelcontextprotocol/node esbuild zod
+npm install @foldspace_npm/agentic-ui @modelcontextprotocol/ext-apps @modelcontextprotocol/client @modelcontextprotocol/server @modelcontextprotocol/node esbuild zod
 node build.mjs
 API_URL=https://app.example.com/api node server.ts
 ```
@@ -42,7 +42,7 @@ Four tools: one shows KpiTiles and one shows Confirm. The other two are the card
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
-import type { ConfirmData, KpiTilesData } from "@foldspace/agentic-ui";
+import type { ConfirmData, KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -158,13 +158,13 @@ Keep the answers in your database: the `Map` here is gone when the server restar
 
 ## On the client
 
-A card is an HTML file in a sandboxed iframe, where a stylesheet can't load: import from `@foldspace/agentic-ui/inline`, which has the styles inside. The host's light or dark theme comes with `getHostContext()`.
+A card is an HTML file in a sandboxed iframe, where a stylesheet can't load: import from `@foldspace_npm/agentic-ui/inline`, which has the styles inside. The host's light or dark theme comes with `getHostContext()`.
 
 KpiTiles, `pipeline.ts`:
 
 <!-- code: examples/mcp-apps/pipeline.ts -->
 ```ts
-import { applyTheme, KpiTiles, type KpiTilesData } from "@foldspace/agentic-ui/inline"; // the styles are inside
+import { applyTheme, KpiTiles, type KpiTilesData } from "@foldspace_npm/agentic-ui/inline"; // the styles are inside
 import { App } from "@modelcontextprotocol/ext-apps";
 
 const app = new App({ name: "pipeline", version: "1.0.0" });
@@ -184,7 +184,7 @@ Confirm, `seats.ts`:
 
 <!-- code: examples/mcp-apps/seats.ts -->
 ```ts
-import { applyTheme, Confirm, type ConfirmData } from "@foldspace/agentic-ui/inline"; // the styles are inside
+import { applyTheme, Confirm, type ConfirmData } from "@foldspace_npm/agentic-ui/inline"; // the styles are inside
 import { App } from "@modelcontextprotocol/ext-apps";
 
 const app = new App({ name: "seats", version: "1.0.0" });

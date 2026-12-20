@@ -3,14 +3,14 @@
 <html lang="en"><head><meta charset="utf-8"><title>CDN import map: Confirm and OnboardingCanvas</title>
 <link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
 <script src="/tests/fixtures/.build/components-data.js"></script>
-<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<script type="importmap">{ "imports": { "@foldspace_npm/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
 </head><body>
 <aui-onboarding-canvas id="tag" size="full" theme='{"motion":"none"}'></aui-onboarding-canvas>
 <div id="js"></div>
 <aui-confirm id="ctag" locale="en-US"></aui-confirm>
 <div id="cjs"></div>
 <script type="module">
-  import { OnboardingCanvas, Confirm, applyTheme, validate } from "@foldspace/agentic-ui";
+  import { OnboardingCanvas, Confirm, applyTheme, validate } from "@foldspace_npm/agentic-ui";
   window.events = [];
   window.callbacks = [];
   window.submitEvents = [];

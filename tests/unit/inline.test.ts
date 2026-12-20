@@ -1,4 +1,4 @@
-// "@foldspace/agentic-ui/inline": the same exports as ".", for places a stylesheet can't load (a sandboxed frame, a
+// "@foldspace_npm/agentic-ui/inline": the same exports as ".", for places a stylesheet can't load (a sandboxed frame, a
 // single-file app). A component adds the whole stylesheet once to its root node (the document or its shadow root) when
 // it mounts, with the same marker as injectStyles, so two ways never double it. Nothing happens on import.
 // The real stylesheet, the same look as the CSS file, and a CSP nonce: tests/e2e/inline.spec.ts.

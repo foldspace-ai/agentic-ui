@@ -1,7 +1,7 @@
 /* The default (neutral) theme CSS of shadcn/ui, from its theming page, for docs/themes/shadcn-tailwind.md. */
 @layer theme, base, agentic-ui, components, utilities;
 @import "tailwindcss";
-@import "@foldspace/agentic-ui/agentic-ui.css";
+@import "@foldspace_npm/agentic-ui/agentic-ui.css";
 
 @custom-variant dark (&:is(.dark *));
 

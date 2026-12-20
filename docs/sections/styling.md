@@ -19,12 +19,12 @@ Go down this list only as far as you need:
 
 It puts the library's layer after Tailwind's `theme` and `base` (so the preflight reset doesn't undo the library's look) and before `components` and `utilities` (so your utilities win: `font-bold` through `classNames`).
 
-The first `@layer` the browser sees fixes the order, so the line must load before the library's stylesheet. Either import your CSS before `@foldspace/agentic-ui/agentic-ui.css`, or import the library's CSS in the same file, after the line:
+The first `@layer` the browser sees fixes the order, so the line must load before the library's stylesheet. Either import your CSS before `@foldspace_npm/agentic-ui/agentic-ui.css`, or import the library's CSS in the same file, after the line:
 
 ```css
 @layer theme, base, agentic-ui, components, utilities;
 @import "tailwindcss";
-@import "@foldspace/agentic-ui/agentic-ui.css";
+@import "@foldspace_npm/agentic-ui/agentic-ui.css";
 ```
 
 **What still reaches inside a component.** Two kinds of page CSS get past that reset:

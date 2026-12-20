@@ -1,4 +1,4 @@
-// createReporter({ endpoint, apiKey?, headers? }) (@foldspace/agentic-ui/reporter): the opt-in helper that sends flow
+// createReporter({ endpoint, apiKey?, headers? }) (@foldspace_npm/agentic-ui/reporter): the opt-in helper that sends flow
 // events (aui-track) to your endpoint, batched, with sendBeacon (fetch keepalive when there is none or it refuses).
 // apiKey goes in the body. headers can't go with a beacon (the browser has no way to set them), so with headers every
 // batch goes with fetch keepalive.

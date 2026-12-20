@@ -14,7 +14,7 @@ Pick one of two ways.
 Use the variables as colors. They change by themselves; `mode` is for the colors you don't give.
 
 ```js
-import { applyTheme } from "@foldspace/agentic-ui";
+import { applyTheme } from "@foldspace_npm/agentic-ui";
 
 const html = document.documentElement;
 let remove = () => {};
@@ -69,7 +69,7 @@ Keep the rule outside any `@layer`, and put `data-aui-mode` on the same element,
 Its own `theme` wins, with your variables or without:
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 const el = document.body.appendChild(document.createElement("div"));
 Confirm.mount(el, {

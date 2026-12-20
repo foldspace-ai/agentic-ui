@@ -12,7 +12,7 @@ Every component picks its size from the width it gets, not from the screen's. Th
 **The chat box is optional.** Many chats have a box of their own for a canvas that is open beside them. If yours has none, each canvas has one: `X.Card` shows the title, one line of state and an Open button (no button without `onOpen`).
 
 ```js
-import { OnboardingCanvas } from "@foldspace/agentic-ui";
+import { OnboardingCanvas } from "@foldspace_npm/agentic-ui";
 
 const data = {
   title: "Set up your workspace",

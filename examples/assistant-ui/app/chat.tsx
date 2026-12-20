@@ -1,7 +1,7 @@
 "use client";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { KpiTilesData } from "@foldspace/agentic-ui";
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { useChatRuntime } from "@assistant-ui/ai-sdk";
 import { AssistantRuntimeProvider, AuiConfig, ComposerPrimitive, defineToolkit, MessagePrimitive, ThreadPrimitive, Tools, useAuiState } from "@assistant-ui/react";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";

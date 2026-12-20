@@ -1,4 +1,4 @@
-// "@foldspace/agentic-ui/inline" and cdn/agentic-ui-inline.mjs: components that bring their stylesheet, for places one
+// "@foldspace_npm/agentic-ui/inline" and cdn/agentic-ui-inline.mjs: components that bring their stylesheet, for places one
 // can't load. Every component and the Card in a sandbox="allow-scripts" srcdoc frame with no stylesheet: each element
 // computes to the same style as with the CSS file, and the main action works. Then a nonce-only CSP, injectStyles
 // beside it, and a shadow root. (What happens on import, once per root, detached elements: tests/unit/inline.test.ts.)

@@ -16,11 +16,11 @@ const FROM = `/tests/fixtures/.build/dev-warnings-${process.env.TEST_PARALLEL_IN
 const APP = resolve(`.${FROM}`);
 const PROPS = '{ data: { title: "T", metrics: "not a list" }, labels: { nope: "x" } }';
 const CODE = {
-  js: `import { KpiTiles } from "@foldspace/agentic-ui";
+  js: `import { KpiTiles } from "@foldspace_npm/agentic-ui";
 KpiTiles.mount(document.getElementById("app"), ${PROPS});`,
   react: `import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { KpiTiles } from "@foldspace/agentic-ui/react";
+import { KpiTiles } from "@foldspace_npm/agentic-ui/react";
 createRoot(document.getElementById("app")).render(createElement(KpiTiles, ${PROPS}));`,
 };
 const KINDS = ["js", "react"] as const;
@@ -44,13 +44,13 @@ test.beforeAll(async () => {
   rmSync(APP, { recursive: true, force: true });
   mkdirSync(APP, { recursive: true });
   // The packed package in node_modules, like an app's install (so Vite pre-bundles it); React comes from the repo root.
-  cpSync("tests/fixtures/.build/package", join(APP, "node_modules/@foldspace/agentic-ui"), { recursive: true });
+  cpSync("tests/fixtures/.build/package", join(APP, "node_modules/@foldspace_npm/agentic-ui"), { recursive: true });
   writeFileSync(join(APP, "package.json"), '{ "name": "app", "private": true, "type": "module" }');
   for (const k of KINDS) {
     writeFileSync(join(APP, `${k}.js`), CODE[k]);
     writeFileSync(join(APP, `${k}.html`), html(`<script type="module" src="/${k}.js"></script>`));
   }
-  writeFileSync(join(APP, "import-map.html"), html(`<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "${FROM}/node_modules/@foldspace/agentic-ui/index.js" } }</script><script type="module" src="${FROM}/js.js"></script>`));
+  writeFileSync(join(APP, "import-map.html"), html(`<script type="importmap">{ "imports": { "@foldspace_npm/agentic-ui": "${FROM}/node_modules/@foldspace_npm/agentic-ui/index.js" } }</script><script type="module" src="${FROM}/js.js"></script>`));
   const port = await freePort();
   origin = `http://127.0.0.1:${port}`;
   // No file watching: the other tests write into the same folder. React is outside it (fs.strict).

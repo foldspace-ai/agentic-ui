@@ -1,4 +1,4 @@
-// "@foldspace/agentic-ui/testing": example props for every component (default, empty, error, loading, bad), typed,
+// "@foldspace_npm/agentic-ui/testing": example props for every component (default, empty, error, loading, bad), typed,
 // plain JSON, side-effect free; listed in package.json "exports"; named in the generated docs.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";

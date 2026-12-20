@@ -230,7 +230,7 @@ describe("every output", () => {
       expect(text).toContain("## Which one?");
       expect(text).toContain("## Import rules");
       expect(text).toContain("## Common mistakes");
-      for (const phrase of ["@foldspace/agentic-ui/react", "/elements", "agentic-ui.css", "functions", "detail", "defaultData", "exact version", "## Inside your agent", "@foldspace/agentic-ui/inline", "agentic-ui-inline.mjs", "@foldspace/agentic-ui/testing"]) {
+      for (const phrase of ["@foldspace_npm/agentic-ui/react", "/elements", "agentic-ui.css", "functions", "detail", "defaultData", "exact version", "## Inside your agent", "@foldspace_npm/agentic-ui/inline", "agentic-ui-inline.mjs", "@foldspace_npm/agentic-ui/testing"]) {
         expect(text).toContain(phrase);
       }
       expect(text).toContain("@layer theme, base, agentic-ui, components, utilities;");
@@ -264,7 +264,7 @@ describe("every output", () => {
     const llms = read("llms-full.txt");
     for (const c of json.components) {
       expect(llms).toContain(c.whenToUse);
-      expect(llms).toContain(`import { ${c.name}, ThemeProvider } from "@foldspace/agentic-ui/react";`);
+      expect(llms).toContain(`import { ${c.name}, ThemeProvider } from "@foldspace_npm/agentic-ui/react";`);
     }
   });
 });
@@ -305,7 +305,7 @@ describe("flow events in the AI files", () => {
   it("the shared section says how to listen, what is never sent, that nothing is sent by default, and the reporter", () => {
     for (const text of [read("llms-full.txt"), readFileSync(agentsFile, "utf8")]) {
       expect(text).toContain("## Flow events");
-      for (const phrase of ["aui-track", "onTrack", "redact", "stepIndex", "surface", "\"canvas\" | \"card\"", "data-sensitive", "one-time-code", "show password", "https", "127.0.0.1", "redact returns null", "sensitive: true", "type=\"password\"", "@foldspace/agentic-ui/reporter", "createReporter", "endpoint", "apiKey", "headers", "sendBeacon", "keepalive", "preflight", "sends nothing"]) {
+      for (const phrase of ["aui-track", "onTrack", "redact", "stepIndex", "surface", "\"canvas\" | \"card\"", "data-sensitive", "one-time-code", "show password", "https", "127.0.0.1", "redact returns null", "sensitive: true", "type=\"password\"", "@foldspace_npm/agentic-ui/reporter", "createReporter", "endpoint", "apiKey", "headers", "sendBeacon", "keepalive", "preflight", "sends nothing"]) {
         expect(text, phrase).toContain(phrase);
       }
     }

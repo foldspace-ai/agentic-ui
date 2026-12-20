@@ -17,7 +17,7 @@ function hits(paths: string[], re: RegExp, allowed: RegExp[] = []): string[] {
 }
 
 /** The package's own name: the one way "foldspace" may appear in the source. */
-const PACKAGE = /@foldspace\/agentic-ui/g;
+const PACKAGE = /@foldspace_npm\/agentic-ui/g;
 /** The names an agent platform's SDK gives its APIs, events and theme variables. */
 const SDK_NAMES = /--fs-|data-fs-|\bfs-card-root\b|ctx\.(?:show|card|canvas|agent|callback|readyState)\b|FUNCTION_TOOL|_BY_USER\b|agent_widget_interaction|trackUiEvent|custom_event|waitsForUser|renderCanvas|renderComponent|\bEDIT_MODE\b|\bREAD_MODE\b|setAgentContext|agentGets/;
 

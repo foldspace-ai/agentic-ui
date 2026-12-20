@@ -1,4 +1,4 @@
-import { applyTheme, Confirm, type ConfirmData } from "@foldspace/agentic-ui/inline"; // the styles are inside
+import { applyTheme, Confirm, type ConfirmData } from "@foldspace_npm/agentic-ui/inline"; // the styles are inside
 import { App } from "@modelcontextprotocol/ext-apps";
 
 const app = new App({ name: "seats", version: "1.0.0" });

@@ -1,10 +1,10 @@
 Every control has a role and a name from `labels`, so Testing Library (and an agent's UI driver) finds it: the card is a `region` named by its title, each KPI tile a `group` named "{label}: {value}", each sparkline an `img` named "{label} trend", links and buttons by their text (`"Try again"` in the error state). Rename them through `labels`.
 
-**Example data.** `@foldspace/agentic-ui/testing` has example props for every component: `default`, `empty`, `error`, `loading` and `bad` (wrong types, missing fields, too many items, markup and a `javascript:` link; it renders without throwing). They are plain JSON, typed, with no side effects, and spread straight into a component:
+**Example data.** `@foldspace_npm/agentic-ui/testing` has example props for every component: `default`, `empty`, `error`, `loading` and `bad` (wrong types, missing fields, too many items, markup and a `javascript:` link; it renders without throwing). They are plain JSON, typed, with no side effects, and spread straight into a component:
 
 ```js
-import { KpiTiles } from "@foldspace/agentic-ui";
-import { fixtures } from "@foldspace/agentic-ui/testing";
+import { KpiTiles } from "@foldspace_npm/agentic-ui";
+import { fixtures } from "@foldspace_npm/agentic-ui/testing";
 
 const el = document.body.appendChild(document.createElement("div"));
 KpiTiles.mount(el, { ...fixtures.KpiTiles.error, locale: "en-US", theme: { motion: "none" } });

@@ -24,7 +24,7 @@ The user presses the button, your app makes the change, `addToolOutput` gives th
 In a Next.js project (App Router), with every path from the project's root:
 
 ```sh
-npm install @foldspace/agentic-ui next react react-dom ai @ai-sdk/react zod
+npm install @foldspace_npm/agentic-ui next react react-dom ai @ai-sdk/react zod
 ```
 
 Set `AI_GATEWAY_API_KEY`: a model given as a string goes through the AI Gateway.
@@ -37,7 +37,7 @@ Set `AI_GATEWAY_API_KEY`: a model given as a string goes through the AI Gateway.
 ```ts
 import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, streamText, tool, toUIMessageStream } from "ai";
 import type { InferUITools, UIDataTypes, UIMessage } from "ai";
-import type { KpiTilesData } from "@foldspace/agentic-ui";
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { z } from "zod";
 
 /** An error in words you wrote for the user. */
@@ -128,8 +128,8 @@ async function save(add: number, confirmed: boolean) {
 <!-- code: examples/ai-sdk/app/chat.tsx -->
 ```tsx
 "use client";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { useChat } from "@ai-sdk/react";
 import { lastAssistantMessageIsCompleteWithToolCalls } from "ai";
 import type { ChatMessage } from "./api/chat/route";

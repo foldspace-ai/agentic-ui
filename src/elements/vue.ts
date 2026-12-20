@@ -1,5 +1,5 @@
 // Typings for <aui-…> in Vue templates (GlobalComponents). Opt in:
-// add `import type {} from "@foldspace/agentic-ui/elements/vue"` (or list it in tsconfig "types").
+// add `import type {} from "@foldspace_npm/agentic-ui/elements/vue"` (or list it in tsconfig "types").
 import type { DefineComponent } from "vue";
 import type { KpiTilesProps } from "../components/kpi-tiles/types.ts";
 import type { ConfirmProps } from "../components/confirm/types.ts";

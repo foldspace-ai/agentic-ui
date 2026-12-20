@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain .mjs script
 import { bump, nextVersion, releaseVersion } from "../../scripts/version.mjs";
 
-const NAME = "@foldspace/agentic-ui";
+const NAME = "@foldspace_npm/agentic-ui";
 const cs = (body: string) => `---\n${body}\n---\n\nSomething changed.\n`;
 
 describe("nextVersion", () => {

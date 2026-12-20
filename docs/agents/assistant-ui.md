@@ -24,7 +24,7 @@ The user presses the button, your app makes the change, `addResult({ confirmed: 
 In a Next.js project (App Router), with every path from the project's root:
 
 ```sh
-npm install @foldspace/agentic-ui next react react-dom @assistant-ui/react @assistant-ui/ai-sdk ai zod
+npm install @foldspace_npm/agentic-ui next react react-dom @assistant-ui/react @assistant-ui/ai-sdk ai zod
 ```
 
 Set `AI_GATEWAY_API_KEY`: a model given as a string goes through the AI Gateway.
@@ -37,7 +37,7 @@ Both tools are defined here, so the route checks every input the model writes. `
 ```ts
 import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, streamText, tool, toUIMessageStream } from "ai";
 import type { UIMessage } from "ai";
-import type { KpiTilesData } from "@foldspace/agentic-ui";
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { z } from "zod";
 
 /** An error in words you wrote for the user. */
@@ -126,9 +126,9 @@ async function save(add: number, confirmed: boolean) {
 <!-- code: examples/assistant-ui/app/chat.tsx -->
 ```tsx
 "use client";
-import "@foldspace/agentic-ui/agentic-ui.css"; // once, in your app's entry
-import type { KpiTilesData } from "@foldspace/agentic-ui";
-import { Confirm, KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import "@foldspace_npm/agentic-ui/agentic-ui.css"; // once, in your app's entry
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
+import { Confirm, KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 import { useChatRuntime } from "@assistant-ui/ai-sdk";
 import { AssistantRuntimeProvider, AuiConfig, ComposerPrimitive, defineToolkit, MessagePrimitive, ThreadPrimitive, Tools, useAuiState } from "@assistant-ui/react";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
