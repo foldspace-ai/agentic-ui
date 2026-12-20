@@ -41,6 +41,9 @@ const mode = (page: Page, value: string) => page.addInitScript((m) => { if (!loc
 /** Every live component on the page, drawn. They load when they come near the screen, so each is scrolled to. */
 async function drawn(page: Page): Promise<Frame[]> {
   const frames: Frame[] = [];
+  // After a click on a link the page can still be on its way: its HTML has the places, and its script (site.js) puts the frames in them.
+  await page.waitForLoadState("domcontentloaded");
+  await expect(page.locator(".live:not(:has(iframe))")).toHaveCount(0);
   for (const el of await page.locator(".live iframe").all()) {
     await el.scrollIntoViewIfNeeded();
     const frame = (await (await el.elementHandle())!.contentFrame())!;
@@ -380,6 +383,14 @@ for (const [name, path] of [["the overview", ""], ["Install and use", "start/"],
     });
   }
 }
+
+test("a page whose script is slow: its examples are waited for, not counted as none", async ({ page }) => {
+  const c = components[0];
+  await page.route("**/site.js*", async (route) => { await new Promise((later) => setTimeout(later, 1000)); await route.continue(); });
+  await page.goto(address(c), { waitUntil: "commit" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.name);
+  expect(await drawn(page)).toHaveLength(examplesOf(c).length);
+});
 
 for (const base of ["/", "/agentic-ui/"]) {
   test(`served at ${base}: the pages, their links and the live components`, async ({ page }) => {
