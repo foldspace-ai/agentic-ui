@@ -61,10 +61,10 @@ describe("this repo before its first release", () => {
     expect(JSON.parse(readFileSync("dist/package.json", "utf8")).version).toBe("0.1.0");
   });
 
-  it("the CDN URLs name 0.1.0 and their integrity hashes are those of the files the release publishes", () => {
+  it("the script-tag URLs name 0.1.0 and their integrity hashes are those of the files the release publishes", () => {
     const json = JSON.parse(readFileSync("dist/components.json", "utf8"));
     expect(json.version).toBe("0.1.0");
-    expect(json.cdn.base).toBe(`https://cdn.jsdelivr.net/npm/${NAME}@0.1.0/cdn/`);
+    expect(json.cdn.base).toBe("/agentic-ui/0.1.0/");
     const readme = readFileSync("README.md", "utf8");
     for (const [file, sri] of Object.entries<string>(json.cdn.integrity)) {
       expect(sri, file).toBe(`sha384-${createHash("sha384").update(readFileSync(join("dist/cdn", file))).digest("base64")}`);

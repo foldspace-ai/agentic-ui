@@ -9,7 +9,7 @@ Works with [WebMCP](https://developer.chrome.com/docs/ai/webmcp): an agent in th
 Agentic-UI is a set of UI components an AI agent shows to a user: chat cards (a few numbers, a change to approve) and
 canvases beside the chat (a setup guide). Each component takes plain JSON `data` with a JSON Schema, so an agent can
 fill it, and draws its own loading, empty and error states. One contract, four ways to use it: a script tag, a JS
-call, a CDN import, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
+call, an import map, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
 and no inline styles (it runs under a strict Content-Security-Policy).
 
 This README describes version 0.1.0. Components in it:
@@ -40,7 +40,7 @@ This README describes version 0.1.0. Components in it:
 
 ## Install
 
-> **Coming soon.** Version 0.1.0 isn't on npm or the CDN yet, so the commands and links below don't work yet.
+> **Coming soon.** Version 0.1.0 isn't on npm yet, so the commands below don't work yet.
 
 With npm:
 
@@ -48,17 +48,19 @@ With npm:
 npm install @foldspace_npm/agentic-ui
 ```
 
-Or from the CDN, with this exact version and its integrity hashes (the same files and hashes as in the snippets below):
+Without a bundler, serve the files of the package's `cdn/` folder from your own server. No other domain is involved, so your Content-Security-Policy stays as it is. Copy
+`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.1.0/`, or wherever your app keeps static files. The snippets
+below load them from `/agentic-ui/0.1.0/`, with these integrity hashes (change the path if yours is another):
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.css` | `sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb` |
-| Script (registers the `<aui-…>` tags) | `https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.js` | `sha384-9/X94MbC47Y295kUYTjDK3ZUngRCaqmDVKbRucaNGnAyrMMxJgdBH2xbkq1/Onif` |
-| ES module | `https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.mjs` | `sha384-tBqZUDp8P75iS9+fORCwaEWQPnihT+LeIqXo8lwrDBYZIqVwyH76/A0YzAK3ZBKX` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui-inline.mjs` | `sha384-oDVgxnOmZBU2wDs6k91bP929nlJJSBBsrt2qqDpxoZ94A6FsCW0QBffWmJ0f4hEH` |
+| Styles | `/agentic-ui/0.1.0/agentic-ui.css` | `sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.1.0/agentic-ui.js` | `sha384-9/X94MbC47Y295kUYTjDK3ZUngRCaqmDVKbRucaNGnAyrMMxJgdBH2xbkq1/Onif` |
+| ES module | `/agentic-ui/0.1.0/agentic-ui.mjs` | `sha384-tBqZUDp8P75iS9+fORCwaEWQPnihT+LeIqXo8lwrDBYZIqVwyH76/A0YzAK3ZBKX` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.1.0/agentic-ui-inline.mjs` | `sha384-oDVgxnOmZBU2wDs6k91bP929nlJJSBBsrt2qqDpxoZ94A6FsCW0QBffWmJ0f4hEH` |
 
-Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you.
-Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or unreachable CDN then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
+Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
+Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
 
 ## Four ways to use a component
 
@@ -67,8 +69,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.css" integrity="sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.js" integrity="sha384-9/X94MbC47Y295kUYTjDK3ZUngRCaqmDVKbRucaNGnAyrMMxJgdBH2xbkq1/Onif" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.1.0/agentic-ui.css" integrity="sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.1.0/agentic-ui.js" integrity="sha384-9/X94MbC47Y295kUYTjDK3ZUngRCaqmDVKbRucaNGnAyrMMxJgdBH2xbkq1/Onif" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -158,14 +160,14 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 // kpiTiles.update({ data }) replaces the data (other props are kept); kpiTiles.destroy() removes it.
 ```
 
-**3. CDN import**: the npm imports, from the CDN through an import map.
+**3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.css" integrity="sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.1.0/agentic-ui.css" integrity="sha384-L0GmD3gWzSylRQbHN7sqcpkiPkBepSZBrwccouunh4yUVEVErsQFC0f7KnxJ7nRb" crossorigin="anonymous">
 <script type="importmap">
   {
-    "imports": { "@foldspace_npm/agentic-ui": "https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.mjs" },
-    "integrity": { "https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui.mjs": "sha384-tBqZUDp8P75iS9+fORCwaEWQPnihT+LeIqXo8lwrDBYZIqVwyH76/A0YzAK3ZBKX" }
+    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.1.0/agentic-ui.mjs" },
+    "integrity": { "/agentic-ui/0.1.0/agentic-ui.mjs": "sha384-tBqZUDp8P75iS9+fORCwaEWQPnihT+LeIqXo8lwrDBYZIqVwyH76/A0YzAK3ZBKX" }
   }
 </script>
 
@@ -320,8 +322,8 @@ an answer that never came: [Say what really happened](https://github.com/foldspa
 A read-only card (KpiTiles) has no answer: let the agent go on. Each component's page says what its callbacks mean and
 what to pass on.
 
-Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline`, or from its one
-CDN file, `https://cdn.jsdelivr.net/npm/@foldspace_npm/agentic-ui@0.1.0/cdn/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
+Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline`, or, without a
+bundler, from the one file `/agentic-ui/0.1.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
 `mount` your `nonce` if your Content-Security-Policy needs one).
 
 **Building a Foldspace agent?** These components have built-in support in the Foldspace SDK; you don't need this section.
@@ -398,7 +400,7 @@ For tests, `@foldspace_npm/agentic-ui/testing` has example props for every compo
 - **0.x** (now): only the latest release gets fixes. Any 0.x release may change how a component looks.
 - **1.x** (from 1.0): the latest 1.x by default, or pin an exact version. Patch and minor releases never change how
   anything looks; 2.x only when you choose it.
-- On your own pages, pin: npm pins through your lockfile, and the CDN snippets above use an exact version with its
+- On your own pages, pin: npm pins through your lockfile, and the script-tag snippets above use an exact version with its
   integrity hash.
 
 ## Contributing

@@ -1,6 +1,6 @@
 # Agentic-UI: working on this repo
 
-`@foldspace_npm/agentic-ui` is a set of UI components an AI agent shows to a user (chat cards and canvases), in four forms: script tag, JS mount, CDN import and React. It is neutral: no code for one agent platform, only metadata any host can read (`Component.def`). This file is for people and agents changing the repo. The package ships its own `AGENTS.md` (generated, for apps using it); never confuse the two. `CONTRIBUTING.md` has the full process.
+`@foldspace_npm/agentic-ui` is a set of UI components an AI agent shows to a user (chat cards and canvases), in four forms: script tag, JS mount, import map and React. It is neutral: no code for one agent platform, only metadata any host can read (`Component.def`). This file is for people and agents changing the repo. The package ships its own `AGENTS.md` (generated, for apps using it); never confuse the two. `CONTRIBUTING.md` has the full process.
 
 ## Commands
 

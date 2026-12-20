@@ -313,18 +313,19 @@ async function bundle(dir: string, c: any, code: { react: string; js: string }, 
   return { html: `<link rel="stylesheet" href="/out.css">\n<div id="${c.id}"></div>\n<script type="module" src="/out.js"></script>`, js: file(".js"), css: file(".css") };
 }
 
-/** The code on a page of its own, as wide as the example; the CDN's files come from dist/cdn. */
+/** The code on a page of its own, as wide as the example; the package's cdn/ files come from dist/cdn. */
 async function serve(page: Page, files: { html: string; js?: string; css?: string }, width: number) {
   const ORIGIN = "http://app.test";
-  await page.route(`${json.cdn.base}**`, (route) => {
-    const file = route.request().url().slice(json.cdn.base.length);
-    return route.fulfill({ body: readFileSync(join(root, "dist/cdn", file)), headers: { "content-type": file.endsWith(".css") ? "text/css" : "text/javascript", "access-control-allow-origin": "*" } });
-  });
   await page.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/out.js") return route.fulfill({ body: files.js, contentType: "text/javascript" });
     if (path === "/out.css") return route.fulfill({ body: files.css, contentType: "text/css" });
     return route.fulfill({ contentType: "text/html", body: `<!doctype html>\n<html lang="en-US"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>An app</title></head><body style="margin:0"><div style="width:${width}px">\n${files.html}\n</div></body></html>` });
+  });
+  // After the page's route: the last one added answers first.
+  await page.route(`${ORIGIN}${json.cdn.base}**`, (route) => {
+    const file = new URL(route.request().url()).pathname.slice(json.cdn.base.length);
+    return route.fulfill({ body: readFileSync(join(root, "dist/cdn", file)), headers: { "content-type": file.endsWith(".css") ? "text/css" : "text/javascript", "access-control-allow-origin": "*" } });
   });
   await page.goto(`${ORIGIN}/`);
 }

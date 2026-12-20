@@ -18,8 +18,8 @@ Report it privately through GitHub: **Security** tab → **Report a vulnerabilit
 
 Helpful to include:
 
-- the version (from `npm ls @foldspace_npm/agentic-ui`, or the CDN URL),
-- which form you use (script tag, JS mount, CDN import, React),
+- the version (from `npm ls @foldspace_npm/agentic-ui`, or the version in your script tag's path),
+- which form you use (script tag, JS mount, import map, React),
 - the steps or a minimal page that shows the problem, and what an attacker gains.
 
 What to expect: we acknowledge the report, agree the details with you in the private advisory, fix it, publish the
@@ -27,7 +27,7 @@ release, and then publish the advisory, crediting you unless you ask us not to.
 
 ## Scope
 
-In scope: the code in this repository and what it publishes (the npm package and the CDN files). For example, data
+In scope: the code in this repository and what it publishes (the npm package). For example, data
 that escapes the "text as text" rule, an unsafe URL that isn't dropped, a way around the Content-Security-Policy
 rules (no inline styles, no HTML strings), or anything that lets one component's data reach another page.
 

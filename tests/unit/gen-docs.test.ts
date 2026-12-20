@@ -241,7 +241,7 @@ describe("every output", () => {
 
   it("the files components.json and AGENTS.md name are paths in the installed package (its root is dist/)", () => {
     expect(json.files).toEqual({ llms: "llms.txt", llmsFull: "llms-full.txt", docs: "docs/<tag>.md", customElements: "custom-elements.json", css: "agentic-ui.css", agents: "AGENTS.md" });
-    expect(json.cdn.base).toBe(`https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/cdn/`);
+    expect(json.cdn.base).toBe(`/agentic-ui/${pkg.version}/`); // on the app's own server
     const agents = readFileSync(agentsFile, "utf8");
     expect(agents).not.toMatch(/`dist\//);
     for (const f of ["`llms-full.txt`", "`components.json`", "`docs/<tag>.md`", "`custom-elements.json`"]) expect(agents).toContain(f);

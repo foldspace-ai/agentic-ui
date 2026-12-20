@@ -35,7 +35,7 @@
       "type": "object",
       "required": ["base", "files", "integrity"],
       "properties": {
-        "base": { "type": "string", "description": "The URL the CDN files are under, for this exact version. agentic-ui-inline.mjs is imports.inline as one file: the stylesheet is inside it." },
+        "base": { "type": "string", "description": "The path the snippets load the package's cdn/ files from, for this exact version: serve them there, from your own server. agentic-ui-inline.mjs is imports.inline as one file: the stylesheet is inside it." },
         "files": { "type": "object", "required": ["agentic-ui.js", "agentic-ui.mjs", "agentic-ui.css", "agentic-ui-inline.mjs"], "properties": { "agentic-ui.js": { "type": "string" }, "agentic-ui.mjs": { "type": "string" }, "agentic-ui.css": { "type": "string" }, "agentic-ui-inline.mjs": { "type": "string" } } },
         "integrity": { "type": "object", "required": ["agentic-ui.js", "agentic-ui.mjs", "agentic-ui.css", "agentic-ui-inline.mjs"], "properties": { "agentic-ui.js": { "type": "string" }, "agentic-ui.mjs": { "type": "string" }, "agentic-ui.css": { "type": "string" }, "agentic-ui-inline.mjs": { "type": "string" } } }
       }

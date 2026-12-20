@@ -64,7 +64,7 @@ ${body}
 }
 
 /** Next to the install commands, until the first release. */
-const soon = (site) => (site.released ? "" : `<p class="soon"><b>Coming soon.</b> Version ${esc(site.version)} isn't on npm or the CDN yet, so the install commands and links don't work yet.</p>\n`);
+const soon = (site) => (site.released ? "" : `<p class="soon"><b>Coming soon.</b> Version ${esc(site.version)} isn't on npm yet, so the install commands don't work yet.</p>\n`);
 
 /** Where site.js puts the frame with the live component. `title` is the frame's name for a screen reader. */
 const live = (c, e, title = `${c.name}, live: ${e.title}`) => `<div class="live" data-component="${c.id}" data-example="${e.id}" data-title="${esc(title)}"></div>`;

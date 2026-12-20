@@ -95,16 +95,16 @@ checked on desktop and mobile, light and dark, left-to-right and right-to-left.
 ## Releasing
 
 Maintainers only. Releases come from changesets, through one pull request. The npm release works today (with
-`NPM_TOKEN`, below). Our own CDN comes later: until then the CDN URLs in the docs are the public npm CDN's,
-which serves every npm release.
+`NPM_TOKEN`, below). Our own CDN comes later: until then the docs say to serve the package's
+`cdn/` files from the app's own server, so nobody has to allow another domain.
 
 `package.json` holds the last released version (`0.0.0` before the first release). The build and the docs always name
 the version the next release publishes: that version moved by the pending changesets (`scripts/version.mjs`), so the
-first release, `0.1.0`, is what `README.md`, `llms.txt` and the CDN URLs and hashes already describe.
+first release, `0.1.0`, is what `README.md`, `llms.txt` and the script-tag paths and hashes already describe.
 
 1. As changesets land on `main`, the release workflow (`.github/workflows/release.yml`) keeps one PR open, titled
    `chore(repo): version packages`. It shows the next version and its changelog, and it rebuilds the README for
-   that version (the CDN URLs and integrity hashes follow it).
+   that version (the script-tag paths and integrity hashes follow it).
 2. Merging that PR is the release: the workflow builds `dist/`, publishes it to npm on the `latest` tag, tags the
    commit and writes the GitHub release.
 3. Later, once our own CDN exists, the same run uploads `dist/cdn/` for that exact version.
