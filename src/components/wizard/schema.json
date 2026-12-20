@@ -256,7 +256,7 @@
         },
         "sensitive": {
           "type": "boolean",
-          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack)."
+          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack) or what the form leaves in the chat."
         }
       },
       "required": [

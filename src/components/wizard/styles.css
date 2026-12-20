@@ -16,7 +16,7 @@ aui-wizard { display: block; width: 100%; width: -webkit-fill-available; width: 
 .aui-wizard__stage { display: grid; margin-inline: calc(-1 * var(--k-pad)); padding: 11px var(--k-pad) 14px; overflow-x: clip; }
 .aui-wizard__step { grid-area: 1 / 1; min-width: 0; }
 .aui-wizard__step[data-active="false"] { visibility: hidden; }
-.aui-wizard__step[data-active="false"]:last-child { display: none; }
+.aui-wizard__step[data-active="false"]:last-child, .aui-wizard__stage[data-height="own"] > .aui-wizard__step[data-active="false"] { display: none; }
 .aui-wizard__stage[data-dir] > .aui-wizard__step[data-active="true"] { animation: aui-wizard-on .26s var(--k-ease) both; --from: 10px; }
 .aui-wizard__stage[data-dir="back"] > .aui-wizard__step[data-active="true"] { --from: -10px; }
 .aui-wizard__stage[data-dir] > .aui-wizard__step[data-active="true"]:dir(rtl) { --from: -10px; }

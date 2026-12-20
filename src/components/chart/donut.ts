@@ -2,7 +2,7 @@
 // ring) can be picked; under the pointer or in focus it shows in the middle.
 import { h, patch, type Child } from "../../core/dom.ts";
 import type { NumberFormat, RenderContext } from "../../core/types.ts";
-import { numbersTable, type Series } from "../../primitives/plot.ts";
+import { amount, numbersTable, type Series } from "../../primitives/plot.ts";
 
 /** The most slices drawn; with more, the last one is the sum of the rest. */
 const MAX = 5;
@@ -79,7 +79,7 @@ export function donut(ctx: RenderContext<any, any, any>, d: { title: string; lab
 
   return {
     box: h("div", { class: part("donut") }, inside()),
-    table: numbersTable(d.title, [label("slice"), label("value"), label("share")], all.map((s, i) => [s.name, f(d.series!.values[i]!), share(s.value)])),
+    table: numbersTable(d.title, [label("slice"), label("value"), label("share")], all.map((s, i) => [s.name, amount(ctx, d.series!.values[i]!, d.format), d.series!.values[i] === null ? "\u2013" : share(s.value)])),
     live() { box = ctx.root.querySelector<HTMLElement>(".aui-chart__donut"); },
   };
 }

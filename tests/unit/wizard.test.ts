@@ -430,3 +430,23 @@ describe("Wizard: what the agent is told", () => {
     expect(c.handle.screen()).toMatchObject({ phase: "done", text: 'The user approved "New webhook".' });
   });
 });
+
+describe("Wizard: the height of a step", () => {
+  const height = (props: Partial<WizardProps> = {}) => mount(props).q(".aui-wizard__stage").getAttribute("data-height");
+  it("the same for all by default, so the buttons stay in place; stepHeight \"own\" gives each its own; anything else is the default", () => {
+    expect([height(), height({ stepHeight: "tallest" }), height({ stepHeight: "own" }), height({ stepHeight: "x" as never })]).toEqual([null, null, "own", null]);
+  });
+  it("can be changed while it is open, and keeps what was typed", () => {
+    const w = mount();
+    w.type("url", URL_);
+    w.handle.update({ stepHeight: "own" });
+    expect([w.q(".aui-wizard__stage").getAttribute("data-height"), w.control("url").value]).toEqual(["own", URL_]);
+  });
+  it("on the tag it is a plain word: step-height=\"own\"", async () => {
+    await import("../../src/elements/index.ts");
+    const el = document.createElement("aui-wizard") as HTMLElement & { props: WizardProps };
+    el.setAttribute("step-height", "own");
+    document.body.append(el);
+    expect(el.props.stepHeight).toBe("own");
+  });
+});

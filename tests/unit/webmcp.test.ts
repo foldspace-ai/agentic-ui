@@ -701,3 +701,47 @@ describe("what an agent could try", () => {
     await vi.waitFor(() => expect(tools()).toHaveLength(0));
   });
 });
+
+describe("your own agent is told who sent it", () => {
+  const plan = { title: "Choose a plan", options: [{ id: "a", label: "Team" }, { id: "b", label: "Business" }] };
+  const go = { webmcp: { submit: true }, ...still };
+  const filled = Object.fromEntries(form.default.fields.map((f: Any) => [f.id, f.type === "date" ? "2026-12-31" : undefined]).filter(([, v]) => v));
+
+  it("an agent in the browser pressed the button: not the user", async () => {
+    const handle = FormApproval.mount(host(), { data: form.default, ...go });
+    await call(tool(), filled);
+    expect(handle.screen()).toMatchObject({ phase: "done", text: `An agent in the browser sent "${form.default.title}".` });
+  });
+
+  it("the same in the Wizard, and in a Picker", async () => {
+    const setup = { title: "New webhook", steps: [{ id: "one", title: "Name", fields: [{ id: "n", label: "Name", type: "text", required: true }] }] } as const;
+    const wiz = Wizard.mount(host(), { data: setup as Any, ...go });
+    void call(tool(), { n: "Orders" }); // to the review
+    await tick();
+    if (wiz.screen().phase !== "done") { void call(tool(), {}); await tick(); }
+    expect(wiz.screen().text).toBe('An agent in the browser sent "New webhook".');
+    wiz.destroy();
+    const pick = Picker.mount(host(), { data: plan, ...go });
+    await tick();
+    await call(tool(), { choice: "b" });
+    expect(pick.screen().text).toBe('An agent in the browser chose Business in "Choose a plan".');
+  });
+
+  it("the user pressed it, also after an agent filled it in or tried and failed: the user", async () => {
+    const button = (el: Element) => click(el.querySelector(".aui-form__submit"));
+    const a = host(), one = FormApproval.mount(a, { data: form.default, ...still });
+    void call(tool(), filled);
+    button(a);
+    await tick();
+    expect(one.screen().text).toBe(`The user approved "${form.default.title}".`);
+    one.destroy();
+    await tick();
+    const b = host(), onSubmit = vi.fn().mockRejectedValueOnce(new Error("No.")).mockResolvedValue(undefined);
+    const two = FormApproval.mount(b, { data: form.default, onSubmit, ...go });
+    await call(tool(), filled);
+    expect(two.screen().phase).toBe("failed");
+    button(b);
+    await tick();
+    expect(two.screen().text).toBe(`The user approved "${form.default.title}".`);
+  });
+});

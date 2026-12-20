@@ -91,6 +91,22 @@ test("in a chat: every step and the review is 450 px high at most; with 8 steps 
   await expect(page.locator(".aui-wizard__submit")).toBeInViewport();
 });
 
+test("stepHeight: by default the buttons stay in one place; \"own\" makes a short step short", async ({ page }) => {
+  const field = (id: string) => `{ id: '${id}', label: 'Field ${id}', value: 'v' }`;
+  const data = `{ title: 'Setup', steps: [{ id: 'one', title: 'Short', fields: [${field("a")}] }, { id: 'two', title: 'Long', fields: [${["b", "c", "d"].map(field).join(", ")}] }] }`;
+  const y = () => page.locator(".aui-wizard__next").evaluate((el) => Math.round(el.getBoundingClientRect().y));
+  const move = async (props: string) => {
+    await open(page, { name: "Wizard", data, props });
+    const first = await y();
+    expect(await cutOff(page)).toEqual([]);
+    await page.locator(".aui-wizard__next").click();
+    await expect(page.locator("[data-active=true] > .aui-wizard__stepTitle")).toHaveText("Long");
+    return (await y()) - first;
+  };
+  expect(await move("{ theme: { motion: 'none' } }")).toBe(0);
+  expect(await move("{ theme: { motion: 'none' }, stepHeight: 'own' }")).toBeGreaterThan(80);
+});
+
 test("right to left: Next is on the left", async ({ page }) => {
   await open(page, { ...WIZARD, dir: "rtl" });
   await url(page).fill("https://api.acme.example");

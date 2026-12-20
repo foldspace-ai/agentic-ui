@@ -19,7 +19,7 @@ Never offered to the agent: a field marked `sensitive: true`, a password, a file
 | The whole page, or a part of it | `data-aui-webmcp="submit"` on `<body>` or any element around the cards, before they are drawn |
 | Not this card, on such a page | `webmcp: { submit: false }` |
 
-Then one call fills the card in, checks it and runs `onSubmit`. With something missing or wrong nothing is sent, and the agent is told what. **Confirm is always the user's to answer**: its whole point is that a person says yes.
+Then one call fills the card in, checks it and runs `onSubmit`. With something missing or wrong nothing is sent, and the agent is told what. Your own agent hears who it was: `screen()` says `An agent in the browser sent "New deal".`, not `The user approved "New deal".` **Confirm is always the user's to answer**: its whole point is that a person says yes.
 
 Without it, the tool tells the agent not to press the button, and waits. That is what the tool does, not a lock: an agent that controls the browser can click on any page. Check on your server what must not happen by mistake.
 

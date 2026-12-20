@@ -248,3 +248,21 @@ describe("an app's own CSS variables as colors", () => {
     expect(on({ ...pair, dark: { primary: "var(--night)", onPrimary: "var(--on-night)" } })).toBe("var(--on-night)");
   });
 });
+
+describe("the text on a light brand color", () => {
+  const on = (theme: object) => themeVars(theme as never).vars["--aui-on-primary"];
+  it("is dark where white can't be read (under 3:1), and stays white on an ordinary brand color", () => {
+    for (const primary of ["#ffeb3b", "#22c55e", "#f97316", "#ffffff"]) expect(on({ primary }), primary).toBe("#0b1020");
+    for (const primary of ["#3248f2", "#0f766e", "#3b82f6", "#dc2626", "#000000"]) expect(on({ primary }), primary).toBe("#ffffff");
+  });
+  it("the one you give wins", () => expect(on({ primary: "#ffeb3b", onPrimary: "#ffffff" })).toBe("#ffffff"));
+  it("in auto mode too, in the light half", () => expect(themeVars({ mode: "auto", primary: "#ffeb3b" }).vars["--aui-l-on-primary"]).toBe("#0b1020"));
+  it("a dark color inside a light one has its own white text", () => {
+    const [outer, inner] = [document.createElement("div"), document.createElement("div")];
+    document.body.append(outer);
+    outer.append(inner);
+    applyTheme(outer, { primary: "#ffeb3b" });
+    applyTheme(inner, { primary: "#0f766e" });
+    expect(inner.style.getPropertyValue("--aui-on-primary")).toBe("#ffffff");
+  });
+});

@@ -47,6 +47,8 @@ export interface Asking<C extends AnyCtx = AnyCtx, R = any> {
   settledAt: number;
   /** The last draw showed the app's saved answer. */
   answered: boolean;
+  /** An agent in the browser pressed the button (webmcp.ts), not the user. */
+  byAgent?: boolean;
   /** What had the focus when the user answered: a busy card is off, which takes the focus away. */
   from: HTMLElement | null;
   /** The message or the answer's line took the focus, which reads it out: its live region is off, or it would be read twice. */
@@ -137,7 +139,7 @@ const tell = (v: Asking): void => tellAnswer(v.ctx.root, () => {
   const { answer } = v.ctx.props as { answer?: unknown };
   const { phase, error, partial } = v;
   return {
-    error, partial,
+    error, partial, byAgent: v.byAgent,
     phase: v.answered ? savedPhase(answer) ?? (isCancelled(answer) ? "cancelled" : "done")
       : phase === "idle" ? (error ? "failed" : "ready")
         : phase === "cancelling" ? "busy" : phase === "checking" ? "unknown" : phase === "done" && partial ? "partial" : phase,
@@ -194,6 +196,7 @@ function run(v: Asking, kind: "submit" | "cancel" | "check", paint: () => void, 
     if (kind === "check" && err) return unknown(); // the check itself failed: nothing is known yet
     v.error = message ?? reasonOf(err, v.ctx.label("failed"));
     v.fields = messages(fields ?? (err as { fields?: unknown } | null)?.fields);
+    if (!before) v.byAgent = false; // the next try is the user's, unless the agent presses again
     v.partial = before; // a second try of some of them: the list, and what is already done, stay
     ask(before ? "partial" : "idle");
     // Not why: the reason can hold personal data. Answered by the app meanwhile: nothing failed for the user.

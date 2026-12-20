@@ -8,7 +8,7 @@ import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { donut } from "./donut.ts";
-import { changeOf, cleanLabels, cleanSeries, deltaPill, plot, saidDelta, type Series } from "../../primitives/plot.ts";
+import { changeOf, cleanLabels, cleanSeries, deltaPill, plot, saidDelta, totalAt, type Series } from "../../primitives/plot.ts";
 import { chartLabels, chartParts } from "./labels.ts";
 import { schema } from "./schema.gen.ts";
 import type { ChartData, ChartHeadline, ChartProps } from "./types.ts";
@@ -23,14 +23,18 @@ function headlineOf(ctx: RenderContext<ChartData, never, ChartProps>, d: Partial
   const given = (d.headline && typeof d.headline === "object" ? d.headline : {}) as ChartHeadline;
   const main = series.filter((s) => !s.compare), compare = series.find((s) => s.compare), n = labels.length;
   if (!n || !main.length) return null;
-  const at = (i: number) => (type === "bar" && d.stacked ? main.reduce((sum, s) => sum + s.values[i]!, 0) : main[0]!.values[i]!);
-  let value = at(n - 1), name = labels[n - 1]!, delta: number | undefined, vs: string | undefined;
+  const stack = type === "bar" && d.stacked ? main : main.slice(0, 1), whole = (i: number) => stack.every((s) => s.values[i] !== null);
+  let last = n - 1, value = totalAt(stack, last), delta: number | undefined, vs: string | undefined;
+  while (value === null && last > 0) value = totalAt(stack, --last); // the last one there is
+  let name = labels[last]!;
   if (type === "donut") {
-    value = main[0]!.values.reduce((sum, v) => sum + Math.max(0, v), 0);
+    value = main[0]!.values.reduce<number>((sum, v) => sum + Math.max(0, v ?? 0), 0);
     name = ctx.label("total");
-  } else if (compare || n > 1) {
-    delta = changeOf(value, compare ? compare.values[n - 1]! : at(n - 2));
-    if (delta != null || given.delta != null) vs = ctx.label("vs", { name: compare ? compare.name : labels[n - 2] });
+  } else if (value === null) return null;
+  else if (compare || last > 0) {
+    // Only against what is there: a stack with a part missing is not the same thing.
+    if (whole(last) && (compare || whole(last - 1))) delta = changeOf(value, compare ? compare.values[last]! : totalAt(stack, last - 1));
+    if (delta != null || given.delta != null) vs = ctx.label("vs", { name: compare ? compare.name : labels[last - 1] });
   }
   const shows = typeof given.value === "string" || Number.isFinite(given.value) ? given.value! : value;
   return {

@@ -443,7 +443,8 @@ function drawDone(v: View, d: Clean): void {
   if (!v.wasDone) v.focused = !!focusIn(root) || (!!v.from && unfocused());
   const first = !v.wasDone, left = v.partial; // some of it was left out
   v.from = null;
-  const shown = d.receiptFields ? d.receiptFields.flatMap((id) => d.fields.filter((f) => f.id === id)) : d.fields.filter((f) => f.required).slice(0, 3);
+  // A sensitive value is never on the last screen, not even when the app lists its field.
+  const open = d.fields.filter((f) => !f.sensitive), shown = d.receiptFields ? d.receiptFields.flatMap((id) => open.filter((f) => f.id === id)) : open.filter((f) => f.required).slice(0, 3);
   const link = receiptLink(v, v.receipt?.url ?? d.submitted?.url, label("openRecord"), "ghost");
   patch(root, h("div", { class: part("page") }, h("div", { class: part("finished"), role: "status", "aria-live": v.focused ? "off" : null },
     h("span", { class: "aui-form-canvas__big", "aria-hidden": "true" }, Icon("check", 28)),
