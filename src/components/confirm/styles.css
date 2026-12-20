@@ -1,0 +1,47 @@
+/* Confirm. Logical properties only, so RTL mirrors. The rows and the button bar: primitives/form-fields.css. */
+aui-confirm { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-confirm[data-tone="destructive"] .aui-confirm__icon { background: color-mix(in srgb, var(--k-error) 12%, var(--k-paper)); color: var(--k-error); }
+.aui-confirm__summary { margin: 0 0 12px; }
+.aui-confirm__alert { display: flex; gap: 6px; align-items: flex-start; margin: -4px 0 12px; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-confirm__alert strong { font-weight: 500; }
+:is(.aui-confirm__alert, .aui-confirm__impact) .aui-icon { margin-block-start: 2px; }
+
+/* The name beside its values, or above them where both don't fit. */
+.aui-confirm__row { flex-wrap: wrap; gap: 2px 16px; align-content: center; }
+.aui-confirm__field { flex: 1 1 7em; max-width: 100%; color: var(--k-text-2); overflow-wrap: break-word; }
+.aui-confirm__row:is([data-change="removed"], [data-change="added"]) .aui-confirm__field { color: var(--k-text); font-weight: 500; }
+.aui-confirm__values { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; min-width: 0; overflow-wrap: anywhere; }
+.aui-confirm__values > .aui-icon { color: var(--k-text-2); }
+.aui-confirm del { color: var(--k-text-2); text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--k-text-2) 80%, transparent); }
+.aui-confirm ins { text-decoration: none; font-weight: 600; color: var(--k-text); }
+.aui-confirm__tag { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-weight: 500; color: var(--k-text-2); }
+.aui-confirm__tag[data-tone="error"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-confirm__impact { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding-block: 10px; font-size: .96em; color: var(--k-text-2); }
+/* The rows end in a line; without rows the line is its own. */
+.aui-formcard > :not(.aui-formrows) + .aui-confirm__impact { margin: 12px calc(-1 * var(--k-pad)) 0; padding-inline: var(--k-pad); border-block-start: 1px solid var(--k-divider); }
+
+.aui-confirm__type { display: grid; gap: 5px; padding-block: 10px 12px; }
+.aui-formrows + .aui-confirm__impact + .aui-confirm__type { margin: 0 calc(-1 * var(--k-pad)); padding-inline: var(--k-pad); border-block-start: 1px solid var(--k-divider); }
+.aui-confirm__type label { font-weight: 500; }
+.aui-confirm__type code { font-family: var(--k-mono); font-weight: 500; padding: 1px 5px; border-radius: var(--k-r); background: var(--k-sunken); }
+.aui-confirm__wrap { position: relative; }
+.aui-confirm__input { padding-inline-end: 34px; }
+.aui-confirm__input:focus-visible { border-color: var(--k-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-error) 20%, transparent); }
+.aui-confirm__match {
+  position: absolute; inset-inline-end: 11px; top: 50%; translate: 0 -50%; scale: .6; opacity: 0; color: var(--k-success);
+  transition: opacity .15s, scale .2s var(--k-ease);
+}
+.aui-confirm__type[data-match] .aui-confirm__match { opacity: 1; scale: 1; }
+.aui-confirm__hint { font-size: .96em; color: var(--k-text-2); }
+/* Destructive: the error color, a trash icon and explicit wording, so it stands out even on a red brand. */
+.aui-confirm .aui-btn--danger:focus-visible { outline: 2px solid var(--k-error); outline-offset: 2px; }
+
+/* Narrow card: every row stacks. */
+@container (max-width: 320px) { .aui-confirm__field { flex-basis: 100%; } }
+
+/* States: the summary, the rows and the buttons in bones. */
+.aui-confirm__sk-sum { display: grid; gap: 8px; padding-block: 2px 14px; }
+.aui-confirm__sk-row { justify-content: space-between; }
+.aui-confirm__actions > .aui-bone { height: var(--k-target); min-width: 72px; }
+.aui-confirm__actions > .aui-bone + .aui-bone { min-width: 120px; }
+.aui-confirm .aui-state--error .aui-card__head { margin-block-end: 14px; }

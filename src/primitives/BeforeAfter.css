@@ -1,0 +1,15 @@
+/* BeforeAfter */
+.aui-changes { list-style: none; margin: 0; padding: 0; border: 1px solid var(--k-muted-border); border-radius: var(--k-r-md); overflow: hidden; }
+.aui-changes[hidden] { display: none; }
+/* The name beside its values, or above them where both don't fit. */
+.aui-changes__row { display: flex; flex-wrap: wrap; gap: 3px 14px; align-items: center; align-content: center; min-height: 38px; padding: 7px 11px; }
+.aui-changes__row + .aui-changes__row { border-block-start: 1px solid var(--k-muted-border); }
+.aui-changes__label { flex: 1 1 7em; max-width: 100%; color: var(--k-text-2); overflow-wrap: break-word; }
+.aui-changes__row:not([data-change="changed"]) .aui-changes__label { color: var(--k-text); font-weight: 500; }
+.aui-changes__values { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; min-width: 0; overflow-wrap: anywhere; }
+.aui-changes__values > .aui-icon { color: var(--k-text-2); }
+.aui-changes__values > .aui-icon:dir(rtl) { scale: -1 1; }
+.aui-changes del { color: var(--k-text-2); text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--k-text-2) 80%, transparent); }
+.aui-changes ins { text-decoration: none; font-weight: 600; color: var(--k-text); padding: 1px 7px; border-radius: var(--k-r); background: var(--k-tint); }
+.aui-changes__tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: var(--k-r); font-size: .86em; font-weight: 600; white-space: nowrap; color: var(--k-text-2); background: var(--k-hover); }
+.aui-changes__tag[data-tone="error"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-error) 10%, var(--k-paper)); }

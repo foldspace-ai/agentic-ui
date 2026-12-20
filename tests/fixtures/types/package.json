@@ -1,0 +1,5 @@
+{
+  "name": "agentic-ui-fixture-types",
+  "private": true,
+  "description": "Type-checks the packed package (tests/fixtures/.build/package, copied into node_modules) the way an app sees it, through its exports."
+}

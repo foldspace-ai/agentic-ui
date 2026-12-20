@@ -1,0 +1,725 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`snapshots with motion off: confirm 1`] = `
+<div>
+  <div
+    class="aui-host"
+  >
+    <div
+      class="aui aui-confirm"
+      data-aui-motion="none"
+      data-size="full"
+      data-state="ready"
+      data-tone="default"
+      lang="en-US"
+    >
+      <section
+        aria-busy="false"
+        aria-describedby="aui-confirm-1-sum"
+        aria-labelledby="aui-confirm-1-title"
+        class="aui-card aui-formcard aui-confirm__card"
+        data-phase="idle"
+      >
+        <header
+          class="aui-card__head aui-confirm__header"
+        >
+          <span
+            aria-hidden="true"
+            class="aui-card__chip aui-confirm__icon"
+          >
+            <svg
+              aria-hidden="true"
+              class="aui-icon"
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              />
+              <path
+                d="M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"
+              />
+              <path
+                d="M22 21v-2a4 4 0 0 0-3-3.9"
+              />
+              <path
+                d="M16 3.1a4 4 0 0 1 0 7.8"
+              />
+            </svg>
+          </span>
+          <div
+            class="aui-card__heading"
+          >
+            <h3
+              class="aui-card__title aui-confirm__title"
+              id="aui-confirm-1-title"
+            >
+              Add 5 seats
+            </h3>
+            <p
+              class="aui-card__sub aui-confirm__subtitle"
+            >
+              Team plan · billed monthly
+            </p>
+          </div>
+        </header>
+        <p
+          class="aui-confirm__summary"
+          id="aui-confirm-1-sum"
+        >
+          Your plan goes from 20 to 25 seats today, and the 5 people waiting for access get in.
+        </p>
+        <div
+          class="aui-formrows"
+        >
+          <div
+            class="aui-more"
+          >
+            <div
+              class="aui-more__list"
+              id="aui-more-2"
+            >
+              <ul
+                aria-label="What changes"
+                class="aui-confirm__changes"
+              >
+                <li
+                  class="aui-formrow aui-confirm__row"
+                  data-change="changed"
+                >
+                  <span
+                    class="aui-confirm__field"
+                  >
+                    Seats
+                  </span>
+                  <span
+                    class="aui-confirm__values aui-num"
+                  >
+                    <del>
+                      <span
+                        class="aui-sr"
+                      >
+                        from 
+                      </span>
+                      20
+                    </del>
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon aui-icon--dir"
+                      fill="none"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                    >
+                      <path
+                        d="M5 12h14"
+                      />
+                      <path
+                        d="M12 5l7 7-7 7"
+                      />
+                    </svg>
+                    <ins>
+                      <span
+                        class="aui-sr"
+                      >
+                        to 
+                      </span>
+                      25
+                    </ins>
+                  </span>
+                </li>
+                <li
+                  class="aui-formrow aui-confirm__row"
+                  data-change="changed"
+                >
+                  <span
+                    class="aui-confirm__field"
+                  >
+                    Monthly price
+                  </span>
+                  <span
+                    class="aui-confirm__values aui-num"
+                  >
+                    <del>
+                      <span
+                        class="aui-sr"
+                      >
+                        from 
+                      </span>
+                      $1,580
+                    </del>
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon aui-icon--dir"
+                      fill="none"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                    >
+                      <path
+                        d="M5 12h14"
+                      />
+                      <path
+                        d="M12 5l7 7-7 7"
+                      />
+                    </svg>
+                    <ins>
+                      <span
+                        class="aui-sr"
+                      >
+                        to 
+                      </span>
+                      $1,975
+                    </ins>
+                  </span>
+                </li>
+                <li
+                  class="aui-formrow aui-confirm__row"
+                  data-change="changed"
+                >
+                  <span
+                    class="aui-confirm__field"
+                  >
+                    Waiting for a seat
+                  </span>
+                  <span
+                    class="aui-confirm__values aui-num"
+                  >
+                    <del>
+                      <span
+                        class="aui-sr"
+                      >
+                        from 
+                      </span>
+                      5 people
+                    </del>
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon aui-icon--dir"
+                      fill="none"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                    >
+                      <path
+                        d="M5 12h14"
+                      />
+                      <path
+                        d="M12 5l7 7-7 7"
+                      />
+                    </svg>
+                    <ins>
+                      <span
+                        class="aui-sr"
+                      >
+                        to 
+                      </span>
+                      None
+                    </ins>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p
+          class="aui-confirm__impact"
+        >
+          <svg
+            aria-hidden="true"
+            class="aui-icon"
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="14"
+          >
+            <path
+              d="M12 1v22"
+            />
+            <path
+              d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+            />
+          </svg>
+          <span>
+            You're charged $65.83 today for the rest of November. The new price starts on your Dec 1 invoice.
+          </span>
+        </p>
+        
+        <div
+          class="aui-failed aui-confirm__error"
+          data-error=""
+          hidden=""
+          role="alert"
+        />
+        <div
+          class="aui-formbar aui-confirm__actions"
+        >
+          <button
+            class="aui-btn aui-btn--ghost aui-confirm__cancel"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            class="aui-btn aui-btn--primary aui-confirm__confirm"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="aui-icon"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            Add 5 seats
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`snapshots with motion off: guide 1`] = `
+<div>
+  <div
+    class="aui-host"
+  >
+    <div
+      class="aui aui-onboarding"
+      data-aui-motion="none"
+      data-canvas=""
+      data-size="full"
+      data-state="ready"
+      lang="en-US"
+    >
+      <div
+        class="aui-onboarding__page"
+      >
+        <div
+          class="aui-onboarding__inner"
+        >
+          <span
+            class="aui-badge aui-onboarding__eyebrow"
+          >
+            <svg
+              aria-hidden="true"
+              class="aui-icon"
+              fill="none"
+              height="12"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="12"
+            >
+              <path
+                d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
+              />
+              <path
+                d="M4 22v-7"
+              />
+            </svg>
+            Setup guide
+          </span>
+          <h2
+            class="aui-onboarding__title"
+          >
+            Set up your workspace
+          </h2>
+          <p
+            class="aui-onboarding__intro"
+          >
+            Five short steps to get your team's first project live. I'll explain each one as you go, and you can stop any time.
+          </p>
+          <div
+            aria-label="Setup progress"
+            aria-valuemax="5"
+            aria-valuemin="0"
+            aria-valuenow="2"
+            aria-valuetext="2 of 5 done"
+            class="aui-progress aui-progress--segments aui-onboarding__progress"
+            role="progressbar"
+          >
+            <span
+              class="aui-progress__seg"
+              data-state="done"
+            />
+            <span
+              class="aui-progress__seg"
+              data-state="done"
+            />
+            <span
+              class="aui-progress__seg"
+              data-state="current"
+            />
+            <span
+              class="aui-progress__seg"
+              data-state="todo"
+            />
+            <span
+              class="aui-progress__seg"
+              data-state="todo"
+            />
+          </div>
+          <div
+            class="aui-onboarding__progressLabel"
+          >
+            <span
+              class="aui-onboarding__count"
+            >
+              2 of 5 done
+            </span>
+            <span
+              class="aui-onboarding__left"
+            >
+              About 6 min left
+            </span>
+          </div>
+          <ol
+            class="aui-onboarding__steps"
+          >
+            <li
+              class="aui-onboarding__step"
+              data-state="done"
+              data-step="profile"
+            >
+              <span
+                aria-hidden="true"
+                class="aui-onboarding__dot"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="aui-icon"
+                  fill="none"
+                  height="14"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="14"
+                >
+                  <path
+                    d="M20 6 9 17l-5-5"
+                  />
+                </svg>
+              </span>
+              <div
+                class="aui-onboarding__main"
+              >
+                <button
+                  aria-expanded="false"
+                  class="aui-onboarding__toggle"
+                  type="button"
+                >
+                  <span
+                    class="aui-onboarding__stepTitle"
+                  >
+                    Complete your profile
+                  </span>
+                  <span
+                    class="aui-onboarding__meta"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="12"
+                    >
+                      <path
+                        d="M20 6 9 17l-5-5"
+                      />
+                    </svg>
+                    Done
+                  </span>
+                </button>
+              </div>
+            </li>
+            <li
+              class="aui-onboarding__step"
+              data-state="done"
+              data-step="invite"
+            >
+              <span
+                aria-hidden="true"
+                class="aui-onboarding__dot"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="aui-icon"
+                  fill="none"
+                  height="14"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="14"
+                >
+                  <path
+                    d="M20 6 9 17l-5-5"
+                  />
+                </svg>
+              </span>
+              <div
+                class="aui-onboarding__main"
+              >
+                <button
+                  aria-expanded="false"
+                  class="aui-onboarding__toggle"
+                  type="button"
+                >
+                  <span
+                    class="aui-onboarding__stepTitle"
+                  >
+                    Invite your team
+                  </span>
+                  <span
+                    class="aui-onboarding__meta"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="12"
+                    >
+                      <path
+                        d="M20 6 9 17l-5-5"
+                      />
+                    </svg>
+                    Done
+                  </span>
+                </button>
+              </div>
+            </li>
+            <li
+              class="aui-onboarding__step"
+              data-current=""
+              data-open=""
+              data-state="todo"
+              data-step="calendar"
+            >
+              <span
+                aria-hidden="true"
+                class="aui-onboarding__dot"
+              >
+                3
+              </span>
+              <div
+                class="aui-onboarding__main"
+              >
+                <button
+                  aria-controls="aui-onb-3-s2"
+                  aria-expanded="true"
+                  class="aui-onboarding__toggle"
+                  type="button"
+                >
+                  <span
+                    class="aui-onboarding__stepTitle"
+                  >
+                    Connect your calendar
+                  </span>
+                  <span
+                    class="aui-onboarding__meta"
+                  >
+                    Up next
+                  </span>
+                </button>
+                <div
+                  class="aui-onboarding__body"
+                  id="aui-onb-3-s2"
+                >
+                  <p
+                    class="aui-onboarding__detail"
+                  >
+                    Sync Google or Outlook so deadlines and meetings show up next to your tasks. You'll need to approve access once.
+                  </p>
+                  <div
+                    class="aui-onboarding__actions"
+                  >
+                    <button
+                      class="aui-btn aui-btn--primary aui-onboarding__cta"
+                      data-primary=""
+                      type="button"
+                    >
+                      Open integrations
+                      <svg
+                        aria-hidden="true"
+                        class="aui-icon aui-icon--dir"
+                        fill="none"
+                        height="14"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="14"
+                      >
+                        <path
+                          d="m9 18 6-6-6-6"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <p
+                    class="aui-onboarding__auto"
+                  >
+                    Checks off by itself when you finish it
+                  </p>
+                </div>
+              </div>
+            </li>
+            <li
+              class="aui-onboarding__step"
+              data-state="todo"
+              data-step="project"
+            >
+              <span
+                aria-hidden="true"
+                class="aui-onboarding__dot"
+              >
+                4
+              </span>
+              <div
+                class="aui-onboarding__main"
+              >
+                <button
+                  aria-expanded="false"
+                  class="aui-onboarding__toggle"
+                  type="button"
+                >
+                  <span
+                    class="aui-onboarding__stepTitle"
+                  >
+                    Create your first project
+                  </span>
+                  <span
+                    class="aui-onboarding__meta"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="12"
+                    >
+                      <path
+                        d="M12 6v6l4 2"
+                      />
+                      <path
+                        d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"
+                      />
+                    </svg>
+                    3 min
+                  </span>
+                </button>
+              </div>
+            </li>
+            <li
+              class="aui-onboarding__step"
+              data-state="todo"
+              data-step="notify"
+            >
+              <span
+                aria-hidden="true"
+                class="aui-onboarding__dot"
+              >
+                5
+              </span>
+              <div
+                class="aui-onboarding__main"
+              >
+                <button
+                  aria-expanded="false"
+                  class="aui-onboarding__toggle"
+                  type="button"
+                >
+                  <span
+                    class="aui-onboarding__stepTitle"
+                  >
+                    Choose your notifications
+                  </span>
+                  <span
+                    class="aui-onboarding__meta"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="12"
+                    >
+                      <path
+                        d="M12 6v6l4 2"
+                      />
+                      <path
+                        d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"
+                      />
+                    </svg>
+                    1 min
+                  </span>
+                </button>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

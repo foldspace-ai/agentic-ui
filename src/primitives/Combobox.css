@@ -1,0 +1,25 @@
+/* Combobox */
+.aui-combo__box { position: relative; }
+.aui-combo__input { padding-inline-end: 30px; text-overflow: ellipsis; }
+.aui-combo__input:disabled { opacity: .55; cursor: default; }
+.aui-combo__box > .aui-icon { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; rotate: 90deg; color: var(--k-text-2); pointer-events: none; }
+/* In the page under its field; where the browser can, above everything (a popover, placed by the code). */
+.aui-combo__pop {
+  display: none; position: static; inset: auto; width: auto; max-width: none; height: auto; max-height: 264px; margin: 4px 0 0; padding: 4px; overflow: hidden;
+  border: 1px solid var(--k-border); border-radius: var(--k-r-md); background: var(--k-paper); color: var(--k-text);
+  box-shadow: 0 8px 28px -8px color-mix(in srgb, var(--k-text) 28%, transparent), 0 1px 3px color-mix(in srgb, var(--k-text) 8%, transparent); font: inherit; text-align: start;
+}
+.aui-combo__pop[data-open] { display: flex; flex-direction: column; }
+.aui-combo__pop:popover-open { position: fixed; margin: 0; animation: aui-in .12s var(--k-ease); }
+.aui-combo__list { min-height: 0; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
+.aui-combo__option { display: flex; align-items: center; gap: 10px; min-height: max(32px, var(--k-target)); padding: 5px 8px; border-radius: var(--k-r); cursor: pointer; }
+.aui-combo__option:hover { background: var(--k-hover); }
+.aui-combo__option[data-active] { background: var(--k-tint); }
+.aui-combo__option[aria-selected="true"] { font-weight: 600; }
+.aui-combo__option > .aui-icon { color: var(--k-primary); }
+.aui-combo__option[aria-disabled="true"] { opacity: .55; background: none; cursor: default; }
+.aui-combo__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aui-combo__text small { display: block; font-size: .93em; font-weight: 400; color: var(--k-text-2); }
+.aui-combo__none, .aui-combo__more { flex: none; margin: 0; padding: 7px 8px; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-combo__more { font-size: .93em; border-block-start: 1px solid var(--k-divider); }
+@media (forced-colors: active) { .aui-combo__option[data-active] { outline: 2px solid; outline-offset: -2px; } }

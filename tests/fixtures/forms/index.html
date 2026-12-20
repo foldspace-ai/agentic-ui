@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Every component in every form</title>
+<link rel="stylesheet" href="/dist/agentic-ui.css"><link rel="stylesheet" href="forms.css"></head>
+<body><div id="box"></div><script type="module">
+const v = new URLSearchParams(location.search).get("react") ?? "19";
+await import(`/tests/fixtures/.build/forms-react${v}.js`);
+</script></body></html>

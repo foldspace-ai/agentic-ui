@@ -1,0 +1,108 @@
+/* Wizard. Logical properties only, so RTL mirrors. The fields and the button bar: primitives.css. */
+aui-wizard { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-wizard__header { align-items: center; }
+.aui-wizard__count { flex: none; align-self: flex-start; margin-block-start: 1px; font-size: .96em; color: var(--k-text-2); white-space: nowrap; }
+.aui-wizard__close { align-self: flex-start; margin-block: calc((20px - var(--k-target)) / 2); margin-inline-end: -8px; }
+/* The line under the header is how far the user is. */
+.aui-wizard__progress { margin-inline: calc(-1 * var(--k-pad)); }
+.aui-wizard__bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.aui-wizard__seg { position: relative; height: 3px; overflow: hidden; background: color-mix(in srgb, var(--k-text) 10%, var(--k-paper)); }
+.aui-wizard__seg::after { content: ""; position: absolute; inset: 0; background: var(--k-primary); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--k-ease); }
+.aui-wizard__seg:dir(rtl)::after { transform-origin: right; }
+.aui-wizard__seg:is([data-state="done"], [data-state="current"])::after { transform: none; }
+
+/* Every step sits in the same grid cell, so the card is as tall as the tallest step and doesn't jump. Only the review, which can be longer, adds to it. */
+/* From edge to edge, and cut there: a step that slides in never makes a narrow page scroll sideways. */
+.aui-wizard__stage { display: grid; margin-inline: calc(-1 * var(--k-pad)); padding: 11px var(--k-pad) 14px; overflow-x: clip; }
+.aui-wizard__step { grid-area: 1 / 1; min-width: 0; }
+.aui-wizard__step[data-active="false"] { visibility: hidden; }
+.aui-wizard__step[data-active="false"]:last-child { display: none; }
+.aui-wizard__stage[data-dir] > .aui-wizard__step[data-active="true"] { animation: aui-wizard-on .26s var(--k-ease) both; --from: 10px; }
+.aui-wizard__stage[data-dir="back"] > .aui-wizard__step[data-active="true"] { --from: -10px; }
+.aui-wizard__stage[data-dir] > .aui-wizard__step[data-active="true"]:dir(rtl) { --from: -10px; }
+.aui-wizard__stage[data-dir="back"] > .aui-wizard__step[data-active="true"]:dir(rtl) { --from: 10px; }
+@keyframes aui-wizard-on { from { opacity: 0; translate: var(--from) 0; } }
+.aui-wizard__stepTitle { margin: 0; font-size: 1em; font-weight: 600; letter-spacing: -0.005em; }
+.aui-wizard__stepTitle:focus { outline: none; }
+.aui-wizard__stepDescription { margin: 1px 0 0; font-size: .96em; color: var(--k-text-2); }
+.aui-wizard__fields { display: flex; flex-direction: column; gap: 12px; margin-block-start: 10px; }
+.aui-wizard__field { margin: 0; padding: 0; border: 0; }
+.aui-wizard__field > legend { float: inline-start; width: 100%; padding: 0; }
+.aui-wizard__field > legend + * { clear: both; }
+
+/* Option cards: checks, and a choice with descriptions. */
+.aui-wizard__cards { display: grid; gap: 8px; }
+.aui-wizard__cards[data-columns="2"] { grid-template-columns: 1fr 1fr; }
+.aui-wizard__cards > .aui-wizard__option {
+  display: flex; align-items: flex-start; gap: 10px; min-width: 0; min-height: max(40px, var(--k-target)); padding: 7px 10px; cursor: pointer; user-select: none; position: relative;
+  border: 1px solid var(--k-border); border-radius: var(--k-r-md); background: var(--k-paper); transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.aui-wizard__cards > .aui-wizard__option:hover { border-color: color-mix(in srgb, var(--k-text) 28%, var(--k-border)); }
+.aui-wizard__option:has(input:focus-visible) { outline: 2px solid var(--k-primary); outline-offset: 2px; }
+.aui-field--invalid .aui-wizard__cards > .aui-wizard__option { border-color: color-mix(in srgb, var(--k-error) 55%, var(--k-border)); }
+.aui-wizard__cards > .aui-wizard__option[data-on] { border-color: var(--k-primary); background: color-mix(in srgb, var(--k-primary) 5%, var(--k-paper)); box-shadow: inset 0 0 0 1px var(--k-primary); }
+.aui-wizard__mark {
+  flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-block-start: 1px;
+  border: 1.5px solid color-mix(in srgb, var(--k-text) 32%, var(--k-border)); border-radius: min(var(--k-r), 5px);
+  background: var(--k-paper); color: var(--k-on-primary); transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.aui-wizard__mark[data-round] { border-radius: 50%; }
+.aui-wizard__mark .aui-icon { opacity: 0; scale: .5; transition: opacity .15s, scale .2s var(--k-ease); }
+[data-on] > .aui-wizard__mark { background: var(--k-primary); border-color: var(--k-primary); }
+[data-on] > .aui-wizard__mark .aui-icon { opacity: 1; scale: 1; }
+[data-on] > .aui-wizard__mark[data-round] { box-shadow: inset 0 0 0 3px var(--k-paper); }
+.aui-wizard__otext { display: flex; flex-direction: column; min-width: 0; }
+.aui-wizard__olabel { font-weight: 500; overflow-wrap: anywhere; }
+.aui-wizard__odesc { font-size: .96em; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-wizard__odesc--mono { font-family: var(--k-mono); }
+
+/* One choice of short options: one row. */
+.aui-wizard__segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: var(--k-r-md); background: var(--k-sunken); border: 1px solid var(--k-muted-border); }
+.aui-wizard__segments > .aui-wizard__option {
+  display: grid; place-items: center; position: relative; min-width: 0; min-height: max(28px, var(--k-target) - 4px); padding: 3px 10px; cursor: pointer; text-align: center; overflow-wrap: anywhere;
+  border-radius: max(0px, calc(var(--k-r-md) - 3px)); color: var(--k-text-2); transition: background .15s, color .15s, box-shadow .15s;
+}
+.aui-wizard__segments > .aui-wizard__option:hover { color: var(--k-text); }
+.aui-wizard__segments > .aui-wizard__option[data-on] { background: var(--k-paper); color: var(--k-text); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--k-text) 14%, transparent), 0 0 0 1px var(--k-muted-border); }
+.aui-wizard__field[disabled] .aui-wizard__option { opacity: .55; cursor: default; }
+
+/* The switch at the end of its line. */
+.aui-wizard__toggle { flex-direction: row-reverse; justify-content: space-between; padding: 0; }
+.aui-wizard__toggle .aui-toggle__hint { font-size: .96em; }
+
+/* The review: flat groups from edge to edge. In a chat a long one scrolls in itself, so the buttons stay in view. */
+.aui-wizard__review { margin: 10px calc(-1 * var(--k-pad)) -14px; border-block-start: 1px solid var(--k-divider); }
+.aui-wizard[data-size="compact"] .aui-wizard__review { max-height: 272px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.aui-wizard__group { padding: 6px var(--k-pad) 8px; }
+.aui-wizard__group + .aui-wizard__group { border-block-start: 1px solid var(--k-divider); }
+.aui-wizard__ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aui-wizard__groupTitle { margin: 0; font-size: 1em; font-weight: 600; overflow-wrap: anywhere; }
+.aui-wizard__edit { flex: none; gap: 4px; min-height: max(24px, var(--k-target) * 3 - 88px); min-width: max(24px, var(--k-target)); margin-inline-end: -4px; }
+.aui-wizard__values { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3px 12px; margin: 1px 0 0; }
+.aui-wizard__values dt { color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-wizard__values dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; white-space: pre-line; }
+.aui-wizard__values dd[data-empty] { color: var(--k-text-2); font-weight: 400; }
+.aui-wizard__values .aui-wizard__fieldError { display: flex; align-items: center; gap: 4px; font-weight: 400; }
+.aui-wizard__back { margin-inline-end: auto; }
+
+/* Narrow: option cards and review rows in one column. */
+@container (max-width: 340px) {
+  .aui-wizard__cards[data-columns="2"] { grid-template-columns: minmax(0, 1fr); }
+  .aui-wizard__values { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .aui-wizard__values dd { margin-block-end: 6px; }
+}
+@container (width >= 500px) { .aui-wizard__cards[data-columns="2"] { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+
+/* States: the step bar, the first step and the button in bones. */
+.aui-wizard__sk-step { display: flex; flex-direction: column; gap: 7px; margin-block-start: 14px; }
+.aui-wizard__sk-input { width: 100%; height: max(34px, var(--k-target)); }
+.aui-wizard .aui-state--loading .aui-wizard__fields { margin-block-end: 14px; }
+.aui-wizard__sk-next { width: 92px; height: var(--k-target); }
+
+/* Forced colors drop every background: the progress and what is chosen keep theirs. */
+@media (forced-colors: active) {
+  .aui-wizard__seg { background: GrayText; forced-color-adjust: none; }
+  .aui-wizard__seg::after { background: Highlight; }
+  .aui-wizard__segments > .aui-wizard__option[data-on] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .aui-wizard__option[data-on] > .aui-wizard__mark { background: Highlight; border-color: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

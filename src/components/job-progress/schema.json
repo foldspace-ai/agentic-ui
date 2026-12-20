@@ -1,0 +1,262 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/JobProgressData",
+  "definitions": {
+    "JobProgressData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name the job as it runs, \"Importing contacts\"; send a new title when it ends, \"Contacts imported\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"contacts-november.csv · to the Q4 webinar list\"."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "An icon before the title, where there is room (from 640 px)."
+        },
+        "status": {
+          "$ref": "#/definitions/JobStatus"
+        },
+        "done": {
+          "type": "number",
+          "description": "Items handled so far, the failed ones too.",
+          "minimum": 0
+        },
+        "total": {
+          "type": "number",
+          "description": "All the items of the job.",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "description": "What is counted, plural: \"rows\", \"files\". Default: \"items\"."
+        },
+        "failed": {
+          "type": "number",
+          "description": "Items that failed. With status \"partial\" they are what Retry sends again.",
+          "minimum": 0
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JobStep"
+          },
+          "description": "The job's steps, in order.",
+          "maxItems": 50
+        },
+        "startedAt": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "When the job started (ISO string or ms). Default: when the card first showed it running."
+        },
+        "finishedAt": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "When it ended. Default: when the card saw it end."
+        },
+        "etaSeconds": {
+          "type": "number",
+          "description": "Seconds left, when your job knows. Otherwise the card estimates it from the pace so far.",
+          "minimum": 0
+        },
+        "summary": {
+          "type": "string",
+          "description": "The outcome in a sentence, under the result's title: what happened, what failed and why."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "Where the result is, e.g. \"Open contacts\". Shown when the job is done or partly done. Unsafe URLs (javascript:, …) are dropped."
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FailedItem"
+          },
+          "description": "What failed and why, when the job failed or partly failed: one item each (\"Row 118\", \"No email address\") or one reason each (\"12 rows\", \"No email address\"). A chat shows the first 3 and a button for the rest.",
+          "maxItems": 200
+        },
+        "reportHref": {
+          "type": "string",
+          "description": "A file with the failed items and why (CSV; a data: URL works too). Shows \"Download error report\" when the job failed or partly failed."
+        },
+        "error": {
+          "type": "string",
+          "description": "status \"failed\": what went wrong, in the user's words, and whether anything changed."
+        },
+        "notice": {
+          "type": "string",
+          "description": "A passing problem while it runs, e.g. \"Can't reach the import service. Retrying…\"."
+        },
+        "cancelable": {
+          "type": "boolean",
+          "description": "Show Cancel while it runs. Default: when onCancel is set. Set it when you listen to aui-cancel instead."
+        },
+        "jobNoun": {
+          "type": "string",
+          "description": "The noun in buttons and in the stop question, e.g. \"import\". Default: \"job\"."
+        }
+      },
+      "required": [
+        "title",
+        "status",
+        "done",
+        "total",
+        "steps"
+      ],
+      "description": "JobProgress data: where a long job is now. Send it again, whole, each time it moves."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "JobStatus": {
+      "type": "string",
+      "enum": [
+        "running",
+        "done",
+        "partial",
+        "failed",
+        "cancelled"
+      ],
+      "description": "partial: finished, some items failed. cancelled: the user stopped it."
+    },
+    "JobStep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique, and the same in every update: the card follows the step by it."
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/JobStepStatus"
+        },
+        "detail": {
+          "type": "string",
+          "description": "One short line under the label: \"214 merged\", or why it failed or was skipped."
+        },
+        "failed": {
+          "type": "number",
+          "description": "Items this step couldn't handle. A done step with failures has a warning mark and says how many."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "status"
+      ],
+      "description": "One step of the job."
+    },
+    "JobStepStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed",
+        "skipped"
+      ],
+      "description": "pending: not started. running: now. done: finished. failed: stopped the job. skipped: not needed this time."
+    },
+    "FailedItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "What the user knows it by. Default: its id."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why, in words for the user."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "One of several that didn't go through."
+    }
+  }
+}

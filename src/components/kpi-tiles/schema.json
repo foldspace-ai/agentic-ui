@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/KpiTilesData",
+  "definitions": {
+    "KpiTilesData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Pipeline this quarter\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"Q4 · updated 2 min ago\"."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "An icon before the title, where there is room (from 640 px)."
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KpiMetric"
+          },
+          "description": "2–6 tiles; with more, the card says how many there are.",
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "footnote": {
+          "type": "string",
+          "description": "Small text in the footer."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A link in the footer. Unsafe URLs (javascript:, …) are dropped."
+        }
+      },
+      "required": [
+        "title",
+        "metrics"
+      ],
+      "description": "KpiTiles data: a card with 2–6 headline numbers, each with a trend."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "KpiMetric": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What is measured, e.g. \"Open pipeline\". A metric without a label is skipped."
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "The number (formatted with `format` in the reader's locale), or text shown as given."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How to format a number value."
+        },
+        "delta": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "Percent, e.g. 12.4 or -2.1."
+            },
+            "good": {
+              "type": "boolean"
+            },
+            "vs": {
+              "type": "string",
+              "description": "What it is compared with, e.g. \"vs Q3\"."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "description": "Change in percent. good: false when up is bad (costs, churn); default: up is good."
+        },
+        "trend": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Recent values, oldest first, for the sparkline (2 or more)."
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "description": "One headline number."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Styles only with the nonce, and no stylesheet: components from agentic-ui-inline.mjs, with and without it (?nonce=1; ?late=1: only
+     the second component has it; ?shadow=1: both in a shadow root). -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-t3st' 'strict-dynamic'; style-src 'nonce-t3st'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>./inline under a CSP with a style nonce</title>
+<script nonce="t3st">
+  window.violations = [];
+  document.addEventListener("securitypolicyviolation", (e) => window.violations.push(`${e.violatedDirective} ${e.blockedURI}`));
+</script>
+<script nonce="t3st" src="/tests/fixtures/.build/kpi-data.js"></script>
+<script nonce="t3st" src="/tests/fixtures/.build/components-data.js"></script>
+<script nonce="t3st" src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<div id="kpi"></div><div id="confirm"></div>
+<script nonce="t3st" type="module">
+  import { Confirm, KpiTiles } from "/dist/cdn/agentic-ui-inline.mjs";
+  const q = new URLSearchParams(location.search);
+  const nonce = q.get("nonce") ? "t3st" : undefined;
+  const late = q.get("late") ? "t3st" : nonce;
+  window.root = document;
+  if (q.get("shadow")) {
+    window.root = document.body.appendChild(document.createElement("div")).attachShadow({ mode: "open" });
+    window.root.append(...document.querySelectorAll("#kpi, #confirm"));
+  }
+  const [kpi, confirm] = ["#kpi", "#confirm"].map((id) => window.root.querySelector(id));
+  if (q.get("both") === "first") AgenticUI.injectStyles({ nonce });
+  KpiTiles.mount(kpi, { data: window.KPI_DATA, theme: { radius: 12, motion: "none" }, nonce });
+  Confirm.mount(confirm, { data: window.CONFIRM_DATA, theme: { motion: "none" }, nonce: late });
+  if (q.get("both") === "last") AgenticUI.injectStyles({ nonce });
+  window.ready = true;
+</script>
+</body></html>

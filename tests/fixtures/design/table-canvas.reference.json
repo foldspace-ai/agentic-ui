@@ -1,0 +1,27 @@
+{
+  "about": "The original design of TableCanvas, measured in Chromium with the theme in tests/fixtures/design/theme.ts and the library's example data, 560px wide. Checked by tests/e2e/design.spec.ts.",
+  "modes": {
+    "light": {
+      "titleSize": 17.5,
+      "paper": "rgb(255, 255, 255)",
+      "border": "rgb(18, 25, 38)",
+      "borderWidth": 0,
+      "radius": 0,
+      "width": 560,
+      "height": 860,
+      "primary": "rgb(50, 72, 242)",
+      "primaryText": "rgb(255, 255, 255)"
+    },
+    "dark": {
+      "titleSize": 17.5,
+      "paper": "rgb(29, 33, 41)",
+      "border": "rgb(241, 243, 247)",
+      "borderWidth": 0,
+      "radius": 0,
+      "width": 560,
+      "height": 860,
+      "primary": "rgb(144, 202, 249)",
+      "primaryText": "rgb(11, 16, 32)"
+    }
+  }
+}

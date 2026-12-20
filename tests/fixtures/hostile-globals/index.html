@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- A page with hostile globals. Trusted Types enforced, no eval (no 'unsafe-eval'), an AMD define, a jQuery,
+     patched Array.prototype and Object.prototype, a wrapped customElements.define. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'nonce-h0st'; style-src 'self'; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types host-policy">
+<title>Hostile globals</title>
+<script nonce="h0st" src="page-globals.js"></script>
+<script nonce="h0st" src="jquery-standin.js"></script>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script nonce="h0st" src="/dist/cdn/agentic-ui.js"></script>
+<script nonce="h0st" src="/tests/fixtures/.build/kpi-data.js"></script>
+<script nonce="h0st" src="/tests/fixtures/.build/components-data.js"></script>
+</head><body>
+<aui-kpi-tiles id="kpi"></aui-kpi-tiles>
+<aui-confirm id="confirm"></aui-confirm>
+<div id="onb-slot"></div>
+<aui-onboarding-canvas-card id="card"></aui-onboarding-canvas-card>
+<button id="probe" type="button">Check the page's policies</button>
+<div id="js-kpi"></div>
+<div id="js-confirm"></div>
+<div id="js-onb"></div>
+<script nonce="h0st" src="mount.js"></script>
+</body></html>

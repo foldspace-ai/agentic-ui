@@ -1,0 +1,41 @@
+/* Checklist. Logical properties only, so RTL mirrors. */
+aui-checklist { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-checklist__header { margin-block-end: 8px; }
+.aui-checklist__note { margin: 0 0 8px; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-checklist__search { margin-block-end: 4px; }
+
+/* The box over the rows, and a row: the whole line ticks it. */
+.aui-checklist__all { display: flex; align-items: center; gap: 10px; border-block-end: 1px solid var(--k-border); font-weight: 500; }
+.aui-checklist__count { flex: none; color: var(--k-text-2); font-weight: 400; font-size: .96em; }
+.aui-checklist__list { margin: 0; padding: 0; list-style: none; }
+.aui-checklist__item { display: grid; align-content: center; border-block-end: 1px solid var(--k-divider); transition: background .15s; }
+.aui-checklist__list > :last-child { border-block-end: 0; }
+.aui-checklist__row { display: flex; align-items: center; gap: 10px; min-height: max(36px, var(--k-target)); }
+.aui-checklist__check { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: max(36px, var(--k-target)); padding-block: 4px; cursor: pointer; }
+.aui-checklist__check:has(:disabled) { cursor: default; }
+.aui-checklist__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aui-checklist__reason { display: block; font-size: .93em; color: var(--k-text-2); }
+.aui-checklist__meta { flex: none; max-width: 45%; text-align: end; font-size: .96em; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-checklist__item[data-disabled] .aui-checklist__label { color: var(--k-text-2); }
+.aui-checklist__list[data-values] .aui-checklist__row { padding-block: 2px; }
+.aui-checklist__value { min-height: var(--k-target); padding-block: 2px; }
+.aui-checklist__value:disabled { opacity: .55; cursor: default; }
+.aui-checklist__value[aria-invalid="true"] { border-color: var(--k-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-error) 14%, transparent); }
+input.aui-checklist__value { flex: none; width: 84px; }
+.aui-checklist__row > .aui-select { flex: none; width: 124px; }
+.aui-checklist__wrong { margin: 0 0 6px; text-align: end; }
+.aui-checklist__none { margin: 0; padding: 14px 0; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-checklist__error:not([hidden]) { margin-block-start: 10px; }
+
+.aui-checklist__working { display: grid; gap: 8px; padding-block: 8px; }
+.aui-checklist__working > p { margin: 0; color: var(--k-text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.aui-checklist__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-block-start: 12px; }
+.aui-checklist__status { flex: 1 1 auto; min-width: 0; font-size: .96em; color: var(--k-text-2); }
+
+/* Room for two columns. With a field in each row, one is easier to fill. */
+@container (width >= 500px) {
+  .aui-checklist__list:not([data-values]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
+  input.aui-checklist__value { width: 110px; }
+  .aui-checklist__row > .aui-select { width: 160px; }
+}

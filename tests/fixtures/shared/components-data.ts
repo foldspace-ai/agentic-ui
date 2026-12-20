@@ -1,0 +1,22 @@
+// window.ONB_DATA, window.CONFIRM_DATA and window.CONFIRM_DANGER for the static fixture pages (the unit tests' data).
+import { fixtures as confirm } from "../../../src/components/confirm/fixtures.ts";
+import { fixtures as onboarding } from "../../../src/components/onboarding-canvas/fixtures.ts";
+import { fixtures as entityCard } from "../../../src/components/entity-card/fixtures.ts";
+import { fixtures as recordsList } from "../../../src/components/records-list/fixtures.ts";
+import { fixtures as dataTable } from "../../../src/components/data-table/fixtures.ts";
+import { fixtures as timeline } from "../../../src/components/timeline/fixtures.ts";
+import { fixtures as formApproval } from "../../../src/components/form-approval/fixtures.ts";
+import { fixtures as wizard } from "../../../src/components/wizard/fixtures.ts";
+import { fixtures as formCanvas } from "../../../src/components/form-canvas/fixtures.ts";
+import { fixtures as comparison } from "../../../src/components/comparison/fixtures.ts";
+import { fixtures as picker } from "../../../src/components/picker/fixtures.ts";
+import { fixtures as checklist } from "../../../src/components/checklist/fixtures.ts";
+import { fixtures as fileUpload } from "../../../src/components/file-upload/fixtures.ts";
+import { fixtures as tableCanvas } from "../../../src/components/table-canvas/fixtures.ts";
+Object.assign(window, { ONB_DATA: onboarding.default, CONFIRM_DATA: confirm.default, CONFIRM_DANGER: confirm.destructive, ENTITYCARD_DATA: entityCard.default, RECORDSLIST_DATA: recordsList.default, DATATABLE_DATA: { ...dataTable.default, link: { label: "All invoices", href: "/invoices" } }, TIMELINE_DATA: timeline.default, FORM_APPROVAL_DATA: formApproval.default, WIZARD_DATA: wizard.default, FORM_CANVAS_DATA: formCanvas.default, COMPARISON_DATA: comparison.default, PICKER_DATA: picker.default, CHECKLIST_DATA: checklist.default, FILE_UPLOAD_DATA: fileUpload.default, TABLE_CANVAS_DATA: tableCanvas.default });
+import { fixtures as custom } from "../../../src/components/custom-canvas/fixtures.ts";
+import { fixtures as code } from "../../../src/components/code-canvas/fixtures.ts";
+import { fixtures as article } from "../../../src/components/article-canvas/fixtures.ts";
+Object.assign(window, { CUSTOM_CANVAS_DATA: custom.default });
+Object.assign(window, { CODE_CANVAS_DATA: code.default });
+Object.assign(window, { ARTICLE_CANVAS_DATA: article.default });

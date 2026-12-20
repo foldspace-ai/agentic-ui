@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/FileUploadData",
+  "definitions": {
+    "FileUploadData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "What the files are for, e.g. \"Files for the report\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "note": {
+          "type": "string",
+          "description": "The agent's one line above the drop area, e.g. what a good photo shows."
+        },
+        "accept": {
+          "type": "string",
+          "description": "The files that can be used, as on a file input: \".pdf,.png\" or \"image/*\". Default: every file."
+        },
+        "maxSize": {
+          "type": "number",
+          "description": "The largest file, in bytes. Default: any size."
+        },
+        "maxFiles": {
+          "type": "number",
+          "description": "The most files. Default: any number."
+        },
+        "template": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A file the user fills in first, e.g. \"Download the template\". Unsafe URLs (javascript:, …) are dropped."
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "The button. Default: Use 3 files."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The button while onSubmit runs, e.g. \"Reading…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "Default: Cancel."
+        },
+        "doneText": {
+          "type": "string",
+          "description": "The receipt's title. Default: 3 files added."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "The receipt's text after a cancel. Default: No file was added."
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "description": "FileUpload data: what the files are for, and which ones can be used. The agent waits for them."
+    }
+  }
+}

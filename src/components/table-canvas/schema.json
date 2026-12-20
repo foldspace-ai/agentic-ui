@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TableCanvasData",
+  "definitions": {
+    "TableCanvasData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Above the table, e.g. \"Review imported contacts\"."
+        },
+        "intro": {
+          "type": "string",
+          "description": "One line under the title: where the rows came from."
+        },
+        "canvasTitle": {
+          "type": "string",
+          "description": "The canvas's own title (up to 80 characters), for the app that shows it."
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "The badge above the title. Default \"Table\"."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TableCanvasColumn"
+          },
+          "description": "The columns, in order. The first one stays in sight when the table scrolls sideways.",
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TableCanvasRow"
+          },
+          "description": "The rows, in order. The user and the agent both change the cells. More than 200: page them in your app (the rest isn't shown or sent, and stays in the data).",
+          "maxItems": 200
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the rows the user selected: \"these rows\" in the chat. Owner: user."
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the rows the user excluded: they aren't sent and need no fix. Owner: user."
+        },
+        "noun": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a row is, one and many, e.g. [\"contact\", \"contacts\"]. Default: [\"row\", \"rows\"].",
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "Name the action; {n} is the number of rows that go, e.g. \"Import {n} contacts\". Default \"Import {n} rows\"."
+        },
+        "submitted": {
+          "$ref": "#/definitions/TableCanvasReceipt",
+          "description": "Set by the table after a successful submit. Owner: user. A table opened again with it shows its last screen."
+        }
+      },
+      "required": [
+        "title",
+        "columns",
+        "rows"
+      ],
+      "description": "TableCanvas data: rows the user and the agent clean up together. 24 rows of 4 short columns are about 3 KB."
+    },
+    "TableCanvasColumn": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of this column in each row. Not \"id\": that is the row's own."
+        },
+        "label": {
+          "type": "string",
+          "description": "Header text."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "email",
+            "tel",
+            "url",
+            "number",
+            "select"
+          ],
+          "description": "How a cell is edited and checked. Default: text."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "An empty cell needs a fix."
+        },
+        "unique": {
+          "type": "boolean",
+          "description": "Two rows with the same value (case ignored) both need a fix, as for an email."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "select: the choices. Any other value needs a fix."
+        },
+        "width": {
+          "type": "number",
+          "description": "Width in px, 60 to 600. Default: by type, 110 to 230. The columns grow together to fill a wider canvas."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The header's icon. Default: by type."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Personal or secret. No cell ever goes into a flow event (onTrack), marked or not."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "One column. One without an id or a label, and one whose id was used before, is skipped."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "TableCanvasRow": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable and unique: the table marks what the agent changed by it."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "description": "The cells by column id, as text. A cell that is left out is empty."
+      },
+      "description": "One row: { id, <column id>: text }."
+    },
+    "TableCanvasReceipt": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number",
+          "description": "How many rows were sent."
+        },
+        "at": {
+          "type": "string",
+          "description": "When (ISO 8601)."
+        },
+        "url": {
+          "type": "string",
+          "description": "The rows' page in your app, from onSubmit: the last screen links to it. Unsafe URLs (javascript:, …) are dropped.",
+          "format": "safe-url"
+        }
+      },
+      "required": [
+        "count",
+        "at"
+      ],
+      "description": "What the table keeps after its rows were sent."
+    }
+  }
+}

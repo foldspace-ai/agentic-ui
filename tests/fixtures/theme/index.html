@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Mode light / dark / auto on the page (?mode=), and a theme on one container only. -->
+<html lang="en"><head><meta charset="utf-8"><title>Theme</title>
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<style>body { margin: 16px; } .box { max-width: 720px; margin-block-end: 16px; }</style>
+</head><body>
+<div class="box" id="plain"></div>
+<div class="box" id="scope"><div id="scoped"></div></div>
+<script type="module">
+  import { KpiTiles, applyTheme } from "@foldspace/agentic-ui";
+  const mode = new URLSearchParams(location.search).get("mode");
+  if (mode) applyTheme(document.documentElement, { mode, motion: "none" });
+  else applyTheme(document.documentElement, { motion: "none" });
+  applyTheme(document.getElementById("scope"), { primary: "#7c3aed", radius: 12, fontFamily: "Georgia, serif" });
+  for (const id of ["plain", "scoped"]) KpiTiles.mount(document.getElementById(id), { data: window.KPI_DATA, locale: "en-US" });
+  window.ready = true;
+</script>
+</body></html>

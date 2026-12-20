@@ -1,0 +1,58 @@
+# Claude reviews every pull request and comments on it; a person still approves. Needs the ANTHROPIC_API_KEY secret and
+# skips without it. Runs on pull_request (never pull_request_target), so a fork's PR gets no secret and is skipped too.
+# Read-only, plus pull-requests: write for the review comments. Drafts wait until they're marked ready.
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - id: secrets
+        run: echo "anthropic=$([ -n "$ANTHROPIC_API_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - if: steps.secrets.outputs.anthropic != 'true'
+        run: |
+          echo "::notice::No ANTHROPIC_API_KEY secret: the Claude review is skipped."
+      - if: steps.secrets.outputs.anthropic == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - if: steps.secrets.outputs.anthropic == 'true'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          use_sticky_comment: "true"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request against the repo's rules in AGENTS.md and CONTRIBUTING.md. Read them first.
+            Look for, in this order:
+            1. Bugs: wrong behaviour, unhandled bad data (it must never throw), broken desktop or mobile, RTL or dark mode.
+            2. Public API: a renamed or removed export, prop, event, CSS class or variable, or tag without a deprecation;
+               a breaking change without "!" in the title and a major changeset.
+            3. Tests: each change has a test that would fail without it; no test skipped or weakened.
+            4. Rules: no innerHTML or HTML strings, no style attribute in server output, nothing that needs form
+               submission, no side effects on import of the main entry, no new dependency, no unrelated changes,
+               no customer names, internal URLs or private paths.
+            5. A changeset when src/ changed, and its line makes sense to a user.
+            Comment inline on specific lines; put a short summary in one comment. Say nothing about formatting.
+            Don't approve or request changes: a person does that.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"

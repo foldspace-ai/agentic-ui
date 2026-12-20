@@ -1,0 +1,338 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ReportCanvasData",
+  "definitions": {
+    "ReportCanvasData": {
+      "type": "object",
+      "properties": {
+        "canvasTitle": {
+          "type": "string",
+          "description": "The canvas's title (up to 80 characters). Default: the title."
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "The badge above the title. Default \"Report\"."
+        },
+        "title": {
+          "type": "string",
+          "description": "The report's title, e.g. \"Revenue, October 2026\"."
+        },
+        "summary": {
+          "type": "string",
+          "description": "One or two sentences that answer the user's question."
+        },
+        "period": {
+          "type": "string",
+          "description": "The period the numbers cover, e.g. \"Oct 1 to Oct 31, 2026\"."
+        },
+        "updated": {
+          "type": "string",
+          "description": "When the data was read, e.g. \"8 min ago\"."
+        },
+        "kpis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportKpi"
+          },
+          "description": "2–4 headline numbers; at most 8 show, then \"and 2 more\".",
+          "maxItems": 8
+        },
+        "chart": {
+          "$ref": "#/definitions/ReportChart"
+        },
+        "table": {
+          "$ref": "#/definitions/ReportTable"
+        },
+        "insights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportInsight"
+          },
+          "description": "2–4 findings; at most 8 show, then \"and 2 more\".",
+          "maxItems": 8
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "The full report in your app: a link in the header, and under a table that has more rows. Unsafe URLs (javascript:, …) are dropped."
+        }
+      },
+      "required": [
+        "title",
+        "kpis"
+      ],
+      "description": "ReportCanvas data: the report the agent reads and explains. Keep it small (about 3 KB): summaries and top rows, not raw data."
+    },
+    "ReportKpi": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What it measures, e.g. \"New customers\". A number without a label or a value is skipped."
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "A string shows as is."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat"
+        },
+        "delta": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "good": {
+              "type": "boolean"
+            },
+            "vs": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "description": "Change against a period. value: percent (12.5 or -3). good: false when up is bad (costs, churn). vs: \"vs Sep\"."
+        },
+        "trend": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Recent values, oldest first, for the sparkline. Fewer than 2: no sparkline."
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "description": "A headline number, with its change and its recent values."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "ReportChart": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "line"
+          ],
+          "description": "bar: amounts per period or category. line: a trend."
+        },
+        "title": {
+          "type": "string",
+          "description": "What it shows, e.g. \"Monthly recurring revenue\"."
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The x-axis labels, oldest first.",
+          "maxItems": 366
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportSeries"
+          },
+          "description": "1–3 series in all; with more, the report says how many aren't drawn.",
+          "maxItems": 3
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How the axis and the readout format values."
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "labels",
+        "series"
+      ],
+      "description": "The report's one chart."
+    },
+    "ReportSeries": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The legend and readout name, e.g. \"MRR\". Unique; a series without a name is skipped."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One value per label, in the same order. A missing value counts as 0."
+        },
+        "compare": {
+          "type": "boolean",
+          "description": "A comparison series (last period, a target): muted, and dashed on a line chart. At most one."
+        }
+      },
+      "required": [
+        "name",
+        "values"
+      ],
+      "description": "One line, or one set of bars."
+    },
+    "ReportTable": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The section's title, e.g. \"MRR by region\"."
+        },
+        "rowLabel": {
+          "type": "string",
+          "description": "The first column's header, e.g. \"Region\"."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportColumn"
+          },
+          "description": "1–6 columns; with more, the report says how many aren't shown.",
+          "maxItems": 6
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportRow"
+          },
+          "description": "Sorted as they should show (biggest first). Keep it to the top ones: a report isn't an export.",
+          "maxItems": 50
+        },
+        "limit": {
+          "type": "number",
+          "description": "Rows shown. The rest are counted under the table (\"4 more rows\"). Default 6."
+        }
+      },
+      "required": [
+        "title",
+        "rowLabel",
+        "columns",
+        "rows"
+      ],
+      "description": "The breakdown: the biggest rows of one table."
+    },
+    "ReportColumn": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Its header, e.g. \"Customers\"."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat"
+        },
+        "delta": {
+          "type": "boolean",
+          "description": "A change in percent: an arrow, and a color by its sign."
+        },
+        "upIsGood": {
+          "type": "boolean",
+          "description": "For a change column: false when up is bad (costs, churn)."
+        },
+        "bar": {
+          "type": "boolean",
+          "description": "A bar beside each number, scaled to the column's largest one."
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "description": "A column of numbers in the breakdown."
+    },
+    "ReportRow": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What the row is about, e.g. \"North America\"."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "description": "One value per column, in the same order. A string shows as is."
+        }
+      },
+      "required": [
+        "label",
+        "values"
+      ],
+      "description": "A row of the breakdown."
+    },
+    "ReportInsight": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "negative",
+            "neutral"
+          ],
+          "description": "positive: good news. negative: needs attention. neutral: context."
+        },
+        "title": {
+          "type": "string",
+          "description": "One short line the user can scan."
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tone",
+        "title"
+      ],
+      "description": "One finding."
+    }
+  }
+}

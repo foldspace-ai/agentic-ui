@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # the hygiene scan diffs against the base branch
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json" # the fixtures' and the examples' packages too
+      - run: npm ci
+      # The order CONTRIBUTING.md gives a fresh clone. check builds dist/, installs the packed package into the fixture
+      # apps, then runs types, lint, unit tests (React 18 and 19), dist types, size budgets and hygiene on every file.
+      - run: npm run check
+      # Again with the list of customer names, which is a secret (npm run check has no list, and says so): a PR's changed
+      # files, or every file on main. A pull request from a fork never gets the list.
+      - name: Hygiene (with the names)
+        env:
+          HYGIENE_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+          HYGIENE_DENYLIST: ${{ !github.event.pull_request.head.repo.fork && secrets.HYGIENE_DENYLIST || '' }}
+        run: node scripts/hygiene.mjs
+  # The speed limits, alone on their own machine: nothing else eats into the budget, and a failure elsewhere doesn't hide them.
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AUI_EXAMPLES: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --project=chromium-perf --no-deps
+
+  # The browser tests, next to the main job: in Chromium, WebKit (Safari, iPhone) and Firefox, each in parts. WebKit on Linux
+  # draws in software and takes about twice as long as the others.
+  e2e-browsers:
+    runs-on: ubuntu-latest
+    # The longest part takes about 40 minutes. A longer limit costs fewer minutes than more parts, which each install everything.
+    timeout-minutes: 60
+    env:
+      # The agent framework examples run in Chromium only: the others don't install them.
+      AUI_EXAMPLES: ${{ matrix.browser == 'chromium' && '1' || '0' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, part: 1, of: 3 }
+          - { browser: chromium, part: 2, of: 3 }
+          - { browser: chromium, part: 3, of: 3 }
+          - { browser: webkit, part: 1, of: 6 }
+          - { browser: webkit, part: 2, of: 6 }
+          - { browser: webkit, part: 3, of: 6 }
+          - { browser: webkit, part: 4, of: 6 }
+          - { browser: webkit, part: 5, of: 6 }
+          - { browser: webkit, part: 6, of: 6 }
+          - { browser: firefox, part: 1, of: 4 }
+          - { browser: firefox, part: 2, of: 4 }
+          - { browser: firefox, part: 3, of: 4 }
+          - { browser: firefox, part: 4, of: 4 }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # test:e2e builds dist/ and installs the fixtures itself.
+      - run: npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}/${{ matrix.of }}
+      # Report-only in 0.x: the screenshot sheet, never a failure.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && matrix.browser == 'chromium'
+        with:
+          name: screenshot-sheet-${{ matrix.part }}
+          path: screenshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.part }}
+          path: playwright-report/
+          if-no-files-found: ignore

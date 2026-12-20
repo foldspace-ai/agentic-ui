@@ -1,0 +1,67 @@
+name: Bug report
+description: A component does something wrong, looks wrong, or breaks your app.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A vulnerability goes to a [private report](https://github.com/foldspace-ai/agentic-ui/security/advisories/new), never here.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From `npm ls @foldspace/agentic-ui`, or the version in your CDN URL.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: form
+    attributes:
+      label: How you use it
+      multiple: true
+      options:
+        - Script tag (web component)
+        - JS mount
+        - CDN import (ES module)
+        - React
+        - Next.js (server rendering)
+        - Inside an agent's sandboxed frame (./inline)
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: KpiTiles
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where it happens
+      multiple: true
+      options:
+        - Desktop
+        - Mobile
+        - Light mode
+        - Dark mode
+        - Right-to-left
+        - Strict CSP
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest data and code that show it. A link to a minimal page or sandbox helps most.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: Screenshots welcome, desktop and mobile if both matter.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser and framework
+      placeholder: Chrome 140 on macOS, React 19, Next.js 16

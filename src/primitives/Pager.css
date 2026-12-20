@@ -1,0 +1,7 @@
+/* Pager */
+.aui-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--k-target); }
+.aui-pager[hidden] { display: none; }
+.aui-pager__range { color: var(--k-text-2); font-size: .96em; }
+.aui-pager__turns { display: flex; gap: 6px; }
+.aui-pager__turn { width: max(32px, var(--k-target)); min-height: max(32px, var(--k-target)); padding: 0; justify-content: center; }
+.aui-pager__turn .aui-icon:dir(rtl) { scale: -1 1; }

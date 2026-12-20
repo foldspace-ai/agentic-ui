@@ -1,0 +1,18 @@
+/* FormApproval. Logical properties only, so RTL mirrors. The fields, the lines and the button bar: primitives/form-fields.css. */
+aui-form-approval { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-form__header { align-items: center; }
+.aui-form__badge { background: var(--k-tint); color: var(--k-primary); }
+.aui-form__note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 14px; }
+.aui-form__note .aui-icon { color: var(--k-primary); margin-block-start: 2px; }
+.aui-form[data-size="full"] .aui-form__actions { margin-block-start: 14px; }
+.aui-form__hint { flex: 1; font-size: .96em; color: var(--k-text-2); }
+/* Narrow: no room for the hint beside the buttons. */
+@container (max-width: 380px) { .aui-form__hint { visibility: hidden; } }
+
+/* States: the lines, the fields and the buttons in bones. */
+.aui-form__sk-field { gap: 11px; padding-block-start: 5px; }
+.aui-form__sk-input { width: 100%; height: max(34px, var(--k-target)); }
+.aui-form__sk-area { width: 100%; height: 64px; }
+.aui-formlines > .aui-form__sk-field { display: flex; padding-block: 12px 10px; }
+.aui-form__actions > .aui-bone--box { height: var(--k-target); min-width: 72px; }
+.aui-form__actions > .aui-bone--box + .aui-bone--box { min-width: 116px; }

@@ -1,0 +1,28 @@
+/* The cards that show records: what goes from edge to edge, the title row and the line of buttons. */
+.aui-rec, .aui-state:has(.aui-rec__foot) { padding-block-end: 0; }
+.aui-rec { overflow: hidden; }
+.aui-state > .aui-rec__foot { margin-block-start: 14px; }
+.aui-card__head.aui-rec__head { flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; margin-block-end: 10px; }
+.aui-rec__heading { flex: 1 1 180px; overflow-wrap: anywhere; }
+.aui-rec__heading > .aui-card__sub { margin-block-start: 1px; line-height: 1.4; }
+.aui-rec__tag {
+  flex: 0 1 auto; max-width: 100%; padding: 2px 8px; border-radius: calc(var(--k-r) * 100); background: var(--k-tint); color: var(--k-primary);
+  font-size: .88em; font-weight: 600; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.aui-rec__edge { margin-inline: calc(-1 * var(--k-pad)); border-block-start: 1px solid var(--k-divider); }
+.aui-rec__foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-inline: calc(-1 * var(--k-pad)); padding: 10px var(--k-pad);
+  border-block-start: 1px solid var(--k-divider);
+}
+.aui-rec__foot > .aui-btn { max-width: 100%; }
+.aui-rec__text { margin: 0; flex: 1 1 140px; min-width: 0; color: var(--k-text-2); font-size: .96em; line-height: 1.4; overflow-wrap: anywhere; }
+.aui-rec > .aui-failed { margin-block: 10px; }
+/* Picker's and Comparison's answer is a line of its own (settle.ts): its check and its cross look like the Receipt's. */
+.aui-choice :is(.aui-choice__ok, .aui-choice__off) {
+  --tone: var(--k-success);
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  color: color-mix(in srgb, var(--tone) 85%, var(--k-text)); background: color-mix(in srgb, var(--tone) 13%, var(--k-paper));
+}
+.aui-choice .aui-choice__off { --tone: var(--k-text-2); }
+.aui-choice__ok > .aui-icon { width: 14px; height: 14px; }
+@media (forced-colors: active) { .aui-rec__tag, .aui-choice__ok, .aui-choice__off { border: 1px solid; } }

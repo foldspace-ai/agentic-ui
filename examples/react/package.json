@@ -1,0 +1,10 @@
+{
+  "name": "agentic-ui-example-react",
+  "private": true,
+  "type": "module",
+  "description": "KpiTiles and Confirm without an agent framework (docs/agents/README.md).",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

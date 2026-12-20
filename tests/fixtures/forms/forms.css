@@ -1,0 +1,9 @@
+body { margin: 0; }
+/* Laid out, not painted: these tests read places and sizes, and WebKit on Linux paints in software, up to half a second a frame. */
+body { visibility: hidden; }
+.contents { display: contents; }
+.flex { display: flex; }
+/* The app's own element in a flex row: without a width of its own it would shrink to 0. */
+.flex > div:not(.contents) { flex: 1; min-width: 0; }
+/* The app's own element is a flex row, with the component in it. */
+.row > div:not(.contents) { display: flex; }

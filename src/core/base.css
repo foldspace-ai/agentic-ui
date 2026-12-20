@@ -1,0 +1,137 @@
+/* agentic-ui core: theme tokens, the base of every component. Colors come only from --aui-* variables;
+   the literal colors below are the defaults (they mirror src/core/theme.ts, a test keeps them equal). */
+
+/* Modes. applyTheme / ThemeProvider set the variables inline; these rules cover a scope marked by hand or by the server. */
+:where([data-aui-mode="light"]) { color-scheme: light; }
+:where([data-aui-mode="dark"]) {
+  color-scheme: dark;
+  --aui-primary: var(--aui-d-primary, #8b9bff);
+  --aui-on-primary: var(--aui-d-on-primary, #0b1020);
+  --aui-text: var(--aui-d-text, #e6e9ef);
+  --aui-text-2: var(--aui-d-text-2, #a3adbb);
+  --aui-bg: var(--aui-d-bg, #0b0e13);
+  --aui-paper: var(--aui-d-paper, #151a21);
+  --aui-border: var(--aui-d-border, #2e3540);
+  --aui-divider: var(--aui-d-divider, #262c35);
+  --aui-success: var(--aui-d-success, #5cc77a);
+  --aui-warning: var(--aui-d-warning, #f5a54a);
+  --aui-error: var(--aui-d-error, #f6787a);
+}
+:where([data-aui-mode="auto"]) {
+  color-scheme: light dark;
+  --aui-primary: var(--aui-l-primary, #3248f2);
+  --aui-on-primary: var(--aui-l-on-primary, #ffffff);
+  --aui-text: var(--aui-l-text, #121926);
+  --aui-text-2: var(--aui-l-text-2, #5b6676);
+  --aui-bg: var(--aui-l-bg, #f8fafc);
+  --aui-paper: var(--aui-l-paper, #ffffff);
+  --aui-border: var(--aui-l-border, #e3e8ef);
+  --aui-divider: var(--aui-l-divider, #e3e8ef);
+  --aui-success: var(--aui-l-success, #2e7d32);
+  --aui-warning: var(--aui-l-warning, #b45309);
+  --aui-error: var(--aui-l-error, #d32f2f);
+}
+@media (prefers-color-scheme: dark) {
+  :where([data-aui-mode="auto"]) {
+    --aui-primary: var(--aui-d-primary, #8b9bff);
+    --aui-on-primary: var(--aui-d-on-primary, #0b1020);
+    --aui-text: var(--aui-d-text, #e6e9ef);
+    --aui-text-2: var(--aui-d-text-2, #a3adbb);
+    --aui-bg: var(--aui-d-bg, #0b0e13);
+    --aui-paper: var(--aui-d-paper, #151a21);
+    --aui-border: var(--aui-d-border, #2e3540);
+    --aui-divider: var(--aui-d-divider, #262c35);
+    --aui-success: var(--aui-d-success, #5cc77a);
+    --aui-warning: var(--aui-d-warning, #f5a54a);
+    --aui-error: var(--aui-d-error, #f6787a);
+  }
+}
+
+.aui {
+  --k-primary: var(--aui-primary, #3248f2);
+  --k-on-primary: var(--aui-on-primary, #ffffff);
+  --k-text: var(--aui-text, #121926);
+  --k-text-2: var(--aui-text-2, #5b6676);
+  --k-bg: var(--aui-bg, #f8fafc);
+  --k-paper: var(--aui-paper, #ffffff);
+  --k-border: var(--aui-border, #e3e8ef);
+  --k-divider: var(--aui-divider, #e3e8ef);
+  --k-success: var(--aui-success, #2e7d32);
+  --k-warning: var(--aui-warning, #b45309);
+  --k-error: var(--aui-error, #d32f2f);
+  --k-r: var(--aui-radius, 4px);
+  --k-r-md: min(calc(var(--k-r) * 1.5), 12px);
+  --k-r-lg: min(calc(var(--k-r) * 2), 16px);
+  --k-mono: Menlo, Consolas, monospace;
+  --k-tint: color-mix(in srgb, var(--k-primary) 9%, var(--k-paper));
+  --k-tint-2: color-mix(in srgb, var(--k-primary) 16%, var(--k-paper));
+  --k-sunken: color-mix(in srgb, var(--k-text) 4%, var(--k-paper));
+  --k-hover: color-mix(in srgb, var(--k-text) 6%, var(--k-paper));
+  --k-muted-border: color-mix(in srgb, var(--k-border) 70%, var(--k-paper));
+  --k-shadow: 0 1px 2px color-mix(in srgb, var(--k-text) 6%, transparent), 0 4px 16px -6px color-mix(in srgb, var(--k-text) 10%, transparent);
+  --k-ease: cubic-bezier(.2,.8,.2,1);
+  /* Made for a chat column 412 px wide; more room adds columns, never bigger text. */
+  --k-pad: 14px;
+  --k-target: 32px;
+  --k-fs-field: 1em;
+  /* A theme font the page can't load falls back to the system sans, not the browser's serif. */
+  /* Not ui-sans-serif: only Safari has it (as the same font), and the others look it up in vain for every size and weight. */
+  font-family: var(--aui-font, system-ui), system-ui, sans-serif;
+  --k-fs: var(--aui-font-size, 13px);
+  font-size: var(--k-fs);
+  line-height: 1.45;
+  color: var(--k-text);
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+  container-type: inline-size;
+  /* Fill the parent: as a flex item a container shrinks to 0. */
+  width: 100%;
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+}
+.aui *, .aui *::before, .aui *::after { box-sizing: border-box; }
+.aui [hidden], .aui[hidden] { display: none !important; }
+.aui-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.aui-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Safari's own code font. Only Safari has it: the others look the name up in vain, again for every size and weight. */
+@supports (font: -apple-system-body) { .aui { --k-mono: ui-monospace, Menlo, monospace; } }
+
+/* Density */
+:where([data-aui-density="compact"]) .aui, .aui:where([data-aui-density="compact"]) { --k-pad: 10px; --k-fs: var(--aui-font-size, 12.5px); --k-target: 28px; }
+
+/* A canvas is read and edited like a page, beside the chat. */
+.aui:where([data-canvas]) { --k-fs: var(--aui-font-size, 14px); --k-pad: 16px; }
+
+/* A finger, not a narrow column: every target at least 44px, and 16px text in fields (iOS zooms in on less).
+   data-aui-pointer="coarse" on any element around it does the same, to preview a phone with a mouse. */
+@media (pointer: coarse) { .aui.aui { --k-target: 44px; --k-fs-field: max(16px, 1em); } }
+[data-aui-pointer="coarse"] .aui.aui, .aui.aui[data-aui-pointer="coarse"] { --k-target: 44px; --k-fs-field: max(16px, 1em); }
+
+/* The server's frame holds the compact and the full drawing (React's liveFrame): the width shows one, as size "auto" does. */
+@container (width < 640px) { .aui-ssr:not([data-canvas]) > [data-ssr="full"]:not(:only-child) { display: none; } }
+@container (width >= 640px) { .aui-ssr:not([data-canvas]) > [data-ssr="compact"]:not(:only-child) { display: none; } }
+@container (width < 520px) { .aui-ssr[data-canvas] > [data-ssr="full"]:not(:only-child) { display: none; } }
+@container (width >= 520px) { .aui-ssr[data-canvas] > [data-ssr="compact"]:not(:only-child) { display: none; } }
+.aui-ssr :is(input, textarea, select) { pointer-events: none; }
+
+/* Focus is always visible. */
+.aui :focus-visible { outline: 2px solid var(--k-primary); outline-offset: 2px; }
+
+/* Direction icons flip in right-to-left layouts. */
+.aui-icon--dir:dir(rtl) { scale: -1 1; }
+
+/* Motion: theme motion "none" or the OS's reduced-motion setting turns off every animation and transition. */
+.aui:where([data-aui-motion="none"], [data-aui-motion="none"] *), .aui:where([data-aui-motion="none"], [data-aui-motion="none"] *) *,
+.aui:where([data-aui-motion="none"], [data-aui-motion="none"] *) *::before, .aui:where([data-aui-motion="none"], [data-aui-motion="none"] *) *::after {
+  animation: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) { .aui, .aui *, .aui *::before, .aui *::after { animation: none !important; transition: none !important; } }
+
+/* React's host and ThemeProvider have no box of their own. */
+.aui-host, .aui-theme { display: contents; }
+
+@keyframes aui-in { from { opacity: 0; translate: 0 4px; } }
+@keyframes aui-spin { to { rotate: 360deg; } }
+@keyframes aui-shimmer { to { translate: 100% 0; } }

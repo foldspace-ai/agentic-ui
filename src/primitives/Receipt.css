@@ -1,0 +1,25 @@
+/* Receipt: the card after the answer */
+.aui-receipt {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 11px var(--k-pad); --tone: var(--k-success);
+  background: var(--k-paper); border: 1px solid var(--k-border); border-radius: var(--k-r-lg); box-shadow: var(--k-shadow);
+  animation: aui-in .28s var(--k-ease) both;
+}
+.aui-receipt:is([data-status="partial"], [data-status="unknown"]) { --tone: var(--k-warning); }
+.aui-receipt[data-status="failed"] { --tone: var(--k-error); }
+.aui-receipt[data-status="cancelled"] { --tone: var(--k-text-2); box-shadow: none; }
+.aui-receipt__icon {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  color: color-mix(in srgb, var(--tone) 85%, var(--k-text)); background: color-mix(in srgb, var(--tone) 13%, var(--k-paper));
+}
+.aui-receipt__body { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.aui-receipt__title { margin: 0; font-size: 1.07em; font-weight: 600; line-height: 1.35; }
+.aui-receipt__text { margin: 1px 0 0; font-size: .96em; line-height: 1.4; color: var(--k-text-2); }
+/* 24px, or the whole 44px where targets are 44px. */
+.aui-receipt__link {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; align-self: center; gap: 4px;
+  min-height: max(24px, var(--k-target) * 3 - 88px); min-width: max(24px, var(--k-target) * 3 - 88px); margin: 0; padding: 0 2px;
+  border: 0; border-radius: var(--k-r); background: none; color: var(--k-primary); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.aui-receipt__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.aui-receipt__actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding-inline-start: 34px; }
+@media (forced-colors: active) { .aui-receipt__icon, button.aui-receipt__link { border: 1px solid; } }

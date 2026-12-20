@@ -1,0 +1,50 @@
+import type { ComparisonData } from "./types.ts";
+export const fixtures: Record<"default" | "quotes", ComparisonData> = {
+  default: {
+    title: "Compare plans",
+    subtitle: "Billed monthly · prices per seat",
+    icon: "zap",
+    items: [
+      { id: "starter", name: "Starter", price: "$12", priceSub: "per seat / mo", disabledReason: "Up to 5 seats" },
+      { id: "team", name: "Team", price: "$29", priceSub: "per seat / mo" },
+      { id: "business", name: "Business", price: "$59", priceSub: "per seat / mo" },
+    ],
+    recommended: { id: "team", reason: "You have 18 people and call the API every day, so Team covers you. Business adds SSO and a 1-hour response." },
+    rows: [
+      { group: "Usage", label: "Seats", values: { starter: "Up to 5", team: "Up to 25", business: "Unlimited" } },
+      { label: "Storage", values: { starter: 10, team: 100, business: 1000 }, unit: "GB", better: "higher" },
+      { label: "API calls", hint: "per month", values: { starter: null, team: 100000, business: 1000000 }, format: { style: "compact" }, better: "higher" },
+      { group: "Features", label: "Shared dashboards", values: { starter: false, team: true, business: true } },
+      { label: "SSO and audit log", values: { starter: false, team: false, business: true } },
+      { label: "Two-step sign-in", values: { starter: true, team: true, business: true } },
+      { group: "Support", label: "First response", values: { starter: 48, team: 8, business: 1 }, unit: "h", better: "lower" },
+      { label: "Uptime SLA", values: { starter: null, team: 99.9, business: 99.99 }, format: { style: "percent", digits: 2 }, better: "higher" },
+    ],
+    selectable: true,
+    chooseLabel: "Choose",
+    busyLabel: "Switching…",
+    receiptLabel: "You're moving to",
+    cancelLabel: "Keep my current plan",
+    cancelledText: "No change. You stay on your current plan.",
+  },
+  quotes: {
+    title: "Freight quotes for order T-4821",
+    subtitle: "Pallets to Rotterdam · quotes from Nov 24",
+    icon: "briefcase",
+    items: [
+      { id: "acme", name: "Acme Logistics", price: "$4,820", priceSub: "all in" },
+      { id: "globex", name: "Globex Freight", price: "$4,390", priceSub: "all in" },
+    ],
+    recommended: { id: "acme", reason: "It costs $430 more but arrives two days sooner, which keeps your Dec 10 launch on track." },
+    rows: [
+      { label: "Total price", values: { acme: 4820, globex: 4390 }, format: { style: "currency" }, better: "lower" },
+      { label: "Transit time", values: { acme: 5, globex: 7 }, unit: "days", better: "lower" },
+      { label: "Carrier rating", hint: "from 1,200 shipments", values: { acme: 4.6, globex: 4.1 }, kind: "rating", better: "higher" },
+      { label: "Cargo insurance", values: { acme: true, globex: false } },
+      { label: "Payment terms", values: { acme: "Net 30", globex: "Net 15" } },
+      { label: "Live tracking", values: { acme: true, globex: true } },
+      { label: "Quote valid until", values: { acme: "Dec 4", globex: "Dec 1" } },
+    ],
+    footnote: "Prices include fuel surcharge",
+  },
+};

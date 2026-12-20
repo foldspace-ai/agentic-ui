@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Two versions of the library on one page: this build's classic script, then another version's classic script
+     and ES module (tests/fixtures/.build/v2, the same build with another version string). -->
+<html lang="en"><head><meta charset="utf-8"><title>Two versions</title>
+<script>
+  window.warnings = [];
+  window.errors = [];
+  const warn = console.warn;
+  console.warn = (...a) => { window.warnings.push(a.join(" ")); warn(...a); };
+  addEventListener("error", (e) => window.errors.push(String(e.error?.message ?? e.message)));
+  addEventListener("unhandledrejection", (e) => window.errors.push(String(e.reason?.message ?? e.reason)));
+  window.tracks = [];
+  document.addEventListener("aui-track", (e) => window.tracks.push(e.detail));
+</script>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script>window.firstApi = window.AgenticUI;</script>
+<script src="/tests/fixtures/.build/v2/agentic-ui.js"></script>
+<script type="importmap">{ "imports": { "agentic-ui-v2": "/tests/fixtures/.build/v2/agentic-ui.mjs" } }</script>
+</head><body>
+<aui-kpi-tiles id="tag-kpi"></aui-kpi-tiles>
+<aui-confirm id="tag-confirm"></aui-confirm>
+<div id="v1-confirm"></div><div id="v1-danger"></div><div id="v1-onb"></div>
+<div id="v2-confirm"></div><div id="v2-danger"></div><div id="v2-onb"></div>
+<script type="module">
+  const v2 = await import("agentic-ui-v2");
+  const v1 = window.AgenticUI;
+  const at = (id) => document.getElementById(id);
+  for (const [lib, p] of [[v1, "v1"], [v2, "v2"]]) {
+    lib.Confirm.mount(at(`${p}-confirm`), { data: window.CONFIRM_DATA, locale: "en-US" });
+    lib.Confirm.mount(at(`${p}-danger`), { data: window.CONFIRM_DANGER, locale: "en-US" });
+    lib.OnboardingCanvas.mount(at(`${p}-onb`), { defaultData: { ...window.ONB_DATA, current: "project" }, size: "full", onStepClick: () => false });
+  }
+  at("tag-kpi").data = window.KPI_DATA;
+  at("tag-confirm").data = window.CONFIRM_DATA;
+  window.v2 = v2;
+  window.ready = true;
+</script>
+</body></html>

@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ChecklistData",
+  "definitions": {
+    "ChecklistData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Add to the order\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "note": {
+          "type": "string",
+          "description": "The agent's one line above the rows, e.g. why some are ticked."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ChecklistItem"
+          },
+          "description": "The rows; more are cut, and the card says how many. 8 or more get a search.",
+          "maxItems": 200
+        },
+        "value": {
+          "$ref": "#/definitions/ChecklistValue",
+          "description": "Each row has a field of its own, which the user fills for the rows they tick."
+        },
+        "min": {
+          "type": "number",
+          "description": "The least the user has to tick. Default: 1."
+        },
+        "max": {
+          "type": "number",
+          "description": "The most the user can tick. Default: all of them."
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "The button, with {count} for how many are ticked, e.g. \"Add {count} items\". Default: Use 7 items."
+        },
+        "submitOneLabel": {
+          "type": "string",
+          "description": "The button for exactly one, e.g. \"Add 1 item\". Default: submitLabel."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "While onSubmit runs, e.g. \"Adding…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "Default: Cancel."
+        },
+        "doneText": {
+          "type": "string",
+          "description": "The receipt's title, with {count}, e.g. \"{count} items added\". Default: 7 items chosen."
+        },
+        "doneOneText": {
+          "type": "string",
+          "description": "The receipt's title for exactly one. Default: doneText."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "The receipt's text after a cancel. Default: Nothing was chosen."
+        }
+      },
+      "required": [
+        "title",
+        "items"
+      ],
+      "description": "Checklist data: the rows the user ticks. The agent waits for them."
+    },
+    "ChecklistItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "What onSubmit gets. A row without an id is skipped."
+        },
+        "label": {
+          "type": "string"
+        },
+        "meta": {
+          "type": "string",
+          "description": "At the end of the row: an amount, a date, a status, as it should read."
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "Ticked at first: the agent's suggestion. The user can change it."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "With data.value: what its field holds at first."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Shown, but can't be ticked."
+        },
+        "reason": {
+          "type": "string",
+          "description": "With disabled: why it can't be ticked."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "ChecklistValue": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "number",
+            "text",
+            "select"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "What it is, e.g. \"Quantity\": the field's accessible name, with the row's label."
+        },
+        "min": {
+          "type": "number",
+          "description": "For a number: the least and the most that can be entered."
+        },
+        "max": {
+          "type": "number"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ]
+          },
+          "description": "For a select."
+        }
+      },
+      "required": [
+        "type",
+        "label"
+      ],
+      "description": "One value the user gives each ticked row."
+    }
+  }
+}

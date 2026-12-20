@@ -1,0 +1,117 @@
+{
+  "name": "@foldspace/agentic-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UI components for conversation and canvas, built for AI agents. Cards for desktop and mobile, canvases for desktop.",
+  "license": "MIT",
+  "author": {
+    "name": "Foldspace",
+    "url": "https://foldspace.ai"
+  },
+  "homepage": "https://foldspace-ai.github.io/agentic-ui/",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foldspace-ai/agentic-ui.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./elements": {
+      "types": "./dist/elements.d.ts",
+      "import": "./dist/elements.js"
+    },
+    "./elements/jsx": {
+      "types": "./dist/elements/jsx.d.ts",
+      "default": "./dist/elements/jsx.js"
+    },
+    "./elements/vue": {
+      "types": "./dist/elements/vue.d.ts",
+      "default": "./dist/elements/vue.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./inline": {
+      "types": "./dist/inline.d.ts",
+      "import": "./dist/inline.js"
+    },
+    "./reporter": {
+      "types": "./dist/reporter.d.ts",
+      "import": "./dist/reporter.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./agentic-ui.css": "./dist/agentic-ui.css",
+    "./package.json": "./package.json"
+  },
+  "customElements": "dist/custom-elements.json",
+  "sideEffects": [
+    "./dist/elements.js",
+    "*.css"
+  ],
+  "scripts": {
+    "fixtures": "node scripts/fixtures-install.mjs",
+    "pretest": "node scripts/fixtures-install.mjs",
+    "gen": "node scripts/gen-schemas.mjs",
+    "build": "node scripts/gen-schemas.mjs && node scripts/build.mjs && node scripts/gen-docs.mjs && node scripts/package-dist.mjs",
+    "site": "npm run build && node scripts/build-site.mjs",
+    "site:serve": "node tests/e2e/server.mjs site/dist 4491",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "npm run build && node scripts/fixtures-install.mjs && playwright test",
+    "size": "size-limit",
+    "hygiene": "node scripts/hygiene.mjs",
+    "check": "node scripts/gen-schemas.mjs --check && npm run build && npm run fixtures && npm run typecheck && npm run lint && npm test && npm run typecheck:dist && npm run typecheck:examples && npm run build:examples && npm run size && npm run hygiene",
+    "typecheck:dist": "tsc -p tests/fixtures/types",
+    "typecheck:examples": "tsc -p examples/mcp-apps && tsc -p examples/react && tsc -p examples/ai-sdk --strict false && tsc -p examples/copilotkit --strict false && tsc -p examples/assistant-ui --strict false",
+    "build:examples": "node scripts/build-examples.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --no-audit --no-fund && npm run build",
+    "release": "node scripts/release.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.61.1",
+    "@size-limit/esbuild": "^14.3.0",
+    "@size-limit/file": "^14.3.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "size-limit": "^14.3.0",
+    "ts-json-schema-generator": "^2.10.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  }
+}

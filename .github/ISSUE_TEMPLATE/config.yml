@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/foldspace-ai/agentic-ui/security/advisories/new
+    about: Report it privately. Never in a public issue.
+  - name: Contributing guide
+    url: https://github.com/foldspace-ai/agentic-ui/blob/main/CONTRIBUTING.md
+    about: How changes, pull requests and releases work here.

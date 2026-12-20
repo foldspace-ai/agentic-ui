@@ -1,0 +1,39 @@
+name: Feature request
+description: A new prop, event, state or behaviour for an existing component, or a change to the API.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A maintainer agrees the shape here before anyone opens a pull request. For a whole new component, use the "New component" form.
+  - type: input
+    id: component
+    attributes:
+      label: Component or area
+      placeholder: Confirm, theme, React wrapper, flow events...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What a user or an agent can't do today, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The prop, event or behaviour, with an example of the data or code. Say if it changes an existing API.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open the pull request once the shape is agreed.

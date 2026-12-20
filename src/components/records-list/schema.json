@@ -1,0 +1,227 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/RecordsListData",
+  "definitions": {
+    "RecordsListData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Deals closing this month\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has the room of a page. Default: list."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListRecord"
+          },
+          "description": "3–50 rows, the ones that matter first: a chat starts with 5, and a button brings the others in place. Past 50, the card says how many more there are.",
+          "maxItems": 50
+        },
+        "total": {
+          "type": "number",
+          "description": "How many there are in all. When it is more than `records`, the footer links to the rest, or the card says how many more there are."
+        },
+        "noun": {
+          "type": "string",
+          "description": "What the rows are, in the plural, for \"Show all 12 deals\". Default: \"records\"."
+        },
+        "allHref": {
+          "type": "string",
+          "description": "Where \"Show all\" goes. Without it, it is a button when the app passes onShowAll, and not there otherwise.",
+          "format": "safe-url"
+        },
+        "avatarShape": {
+          "type": "string",
+          "enum": [
+            "square",
+            "circle"
+          ],
+          "description": "\"square\" (default) for companies and things, \"circle\" for people."
+        },
+        "footnote": {
+          "type": "string",
+          "description": "A short note in the footer, e.g. \"Sorted by close date\". Default: how many of the total are shown."
+        },
+        "emptyText": {
+          "type": "string",
+          "description": "What the card says when there are no records."
+        }
+      },
+      "required": [
+        "title",
+        "records"
+      ],
+      "description": "RecordsList data: a list of records of one type."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "ListRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Your record's id. onRecordClick gets the record back."
+        },
+        "title": {
+          "type": "string",
+          "description": "The record's name. A record without a title is skipped."
+        },
+        "meta": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"Acme Logistics · closes Nov 28\"."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "The person or company whose initials lead the row. Default: the title, or an icon when the title has a number in it."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "A logo or a photo in place of the initials. They stay when it doesn't load.",
+          "format": "safe-url"
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "An icon in place of the initials."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The value at the end of the row: a number (formatted with `format` in the reader's locale), or text shown as given."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number value shows."
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "tone": {
+              "$ref": "#/definitions/Tone",
+              "description": "Default: neutral."
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "description": "Where the record stands, under the value."
+        },
+        "href": {
+          "type": "string",
+          "description": "Opens the record. Unsafe URLs (javascript:, …) are dropped. Without one the row is a button when the app passes onRecordClick, and only text otherwise.",
+          "format": "safe-url"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "description": "One row: a record of your app."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "Tone": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "primary",
+        "success",
+        "warning",
+        "error"
+      ]
+    }
+  }
+}

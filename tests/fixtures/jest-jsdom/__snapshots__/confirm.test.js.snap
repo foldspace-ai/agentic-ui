@@ -1,0 +1,308 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`snapshot with motion off 1`] = `
+<div>
+  <div
+    class="aui aui-confirm"
+    data-aui-motion="none"
+    data-size="full"
+    data-state="ready"
+    data-tone="default"
+    lang="en-US"
+  >
+    <section
+      aria-busy="false"
+      aria-describedby="aui-confirm-1-sum"
+      aria-labelledby="aui-confirm-1-title"
+      class="aui-card aui-formcard aui-confirm__card"
+      data-phase="idle"
+    >
+      <header
+        class="aui-card__head aui-confirm__header"
+      >
+        <span
+          aria-hidden="true"
+          class="aui-card__chip aui-confirm__icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="aui-icon"
+            fill="none"
+            height="18"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="18"
+          >
+            <path
+              d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+            />
+            <path
+              d="M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"
+            />
+            <path
+              d="M22 21v-2a4 4 0 0 0-3-3.9"
+            />
+            <path
+              d="M16 3.1a4 4 0 0 1 0 7.8"
+            />
+          </svg>
+        </span>
+        <div
+          class="aui-card__heading"
+        >
+          <h3
+            class="aui-card__title aui-confirm__title"
+            id="aui-confirm-1-title"
+          >
+            Add 5 seats
+          </h3>
+          <p
+            class="aui-card__sub aui-confirm__subtitle"
+          >
+            Team plan · billed monthly
+          </p>
+        </div>
+      </header>
+      <p
+        class="aui-confirm__summary"
+        id="aui-confirm-1-sum"
+      >
+        Your plan goes from 20 to 25 seats today, and the 5 people waiting for access get in.
+      </p>
+      <div
+        class="aui-formrows"
+      >
+        <div
+          class="aui-more"
+        >
+          <div
+            class="aui-more__list"
+            id="aui-more-2"
+          >
+            <ul
+              aria-label="What changes"
+              class="aui-confirm__changes"
+            >
+              <li
+                class="aui-formrow aui-confirm__row"
+                data-change="changed"
+              >
+                <span
+                  class="aui-confirm__field"
+                >
+                  Seats
+                </span>
+                <span
+                  class="aui-confirm__values aui-num"
+                >
+                  <del>
+                    <span
+                      class="aui-sr"
+                    >
+                      from 
+                    </span>
+                    20
+                  </del>
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon aui-icon--dir"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="14"
+                  >
+                    <path
+                      d="M5 12h14"
+                    />
+                    <path
+                      d="M12 5l7 7-7 7"
+                    />
+                  </svg>
+                  <ins>
+                    <span
+                      class="aui-sr"
+                    >
+                      to 
+                    </span>
+                    25
+                  </ins>
+                </span>
+              </li>
+              <li
+                class="aui-formrow aui-confirm__row"
+                data-change="changed"
+              >
+                <span
+                  class="aui-confirm__field"
+                >
+                  Monthly price
+                </span>
+                <span
+                  class="aui-confirm__values aui-num"
+                >
+                  <del>
+                    <span
+                      class="aui-sr"
+                    >
+                      from 
+                    </span>
+                    $1,580
+                  </del>
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon aui-icon--dir"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="14"
+                  >
+                    <path
+                      d="M5 12h14"
+                    />
+                    <path
+                      d="M12 5l7 7-7 7"
+                    />
+                  </svg>
+                  <ins>
+                    <span
+                      class="aui-sr"
+                    >
+                      to 
+                    </span>
+                    $1,975
+                  </ins>
+                </span>
+              </li>
+              <li
+                class="aui-formrow aui-confirm__row"
+                data-change="changed"
+              >
+                <span
+                  class="aui-confirm__field"
+                >
+                  Waiting for a seat
+                </span>
+                <span
+                  class="aui-confirm__values aui-num"
+                >
+                  <del>
+                    <span
+                      class="aui-sr"
+                    >
+                      from 
+                    </span>
+                    5 people
+                  </del>
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon aui-icon--dir"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="14"
+                  >
+                    <path
+                      d="M5 12h14"
+                    />
+                    <path
+                      d="M12 5l7 7-7 7"
+                    />
+                  </svg>
+                  <ins>
+                    <span
+                      class="aui-sr"
+                    >
+                      to 
+                    </span>
+                    None
+                  </ins>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p
+        class="aui-confirm__impact"
+      >
+        <svg
+          aria-hidden="true"
+          class="aui-icon"
+          fill="none"
+          height="14"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="14"
+        >
+          <path
+            d="M12 1v22"
+          />
+          <path
+            d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+          />
+        </svg>
+        <span>
+          You're charged $65.83 today for the rest of November. The new price starts on your Dec 1 invoice.
+        </span>
+      </p>
+      
+      <div
+        class="aui-failed aui-confirm__error"
+        data-error=""
+        hidden=""
+        role="alert"
+      />
+      <div
+        class="aui-formbar aui-confirm__actions"
+      >
+        <button
+          class="aui-btn aui-btn--ghost aui-confirm__cancel"
+          type="button"
+        >
+          Cancel
+        </button>
+        <button
+          class="aui-btn aui-btn--primary aui-confirm__confirm"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="aui-icon"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <path
+              d="M20 6 9 17l-5-5"
+            />
+          </svg>
+          Add 5 seats
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+`;

@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- A host page with its own messy CSS. ?hostile adds the page's stylesheets (an old Bootstrap 3 build and the
+     rules that break widgets); without it the page is clean. The library loads only when loadLib() is called, so a
+     test can read the page's own styles before and after. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hostile host page</title>
+<style>
+  /* The fixture's own frame: the stage with the components sits beside the host content and never moves it. */
+  /* The stage stacks the slots (the page's div rule would put them in a row); each slot stays a div of the page, so
+     on the hostile page it is a flex container like every other div there. */
+  #stage { position: fixed; top: 0; left: 900px; width: 760px; display: block; }
+  .slot { width: 720px; margin-bottom: 16px; }
+  #onb { height: 900px; }
+</style>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<script>
+  const hostile = new URLSearchParams(location.search).has("hostile");
+  const sheet = (href) => new Promise((resolve, reject) => {
+    const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: resolve, onerror: reject });
+    document.head.append(link);
+  });
+  window.hostReady = hostile ? Promise.all([sheet("legacy-bootstrap3.css"), sheet("hostile.css")]) : Promise.resolve();
+
+  window.loadLib = async () => {
+    await sheet("/dist/cdn/agentic-ui.css");
+    await new Promise((resolve, reject) => {
+      const s = Object.assign(document.createElement("script"), { src: "/dist/cdn/agentic-ui.js", onload: resolve, onerror: reject });
+      document.head.append(s);
+    });
+    const { KpiTiles, Confirm, OnboardingCanvas } = window.AgenticUI;
+    const common = { locale: "en-US", theme: { motion: "none" } };
+    const slot = (id) => document.getElementById(id);
+    KpiTiles.mount(slot("kpi"), { ...common, data: window.KPI_DATA });
+    Confirm.mount(slot("confirm"), { ...common, data: window.CONFIRM_DATA });
+    Confirm.mount(slot("danger"), { ...common, data: window.CONFIRM_DANGER });
+    OnboardingCanvas.mount(slot("onb"), { ...common, size: "full", data: window.ONB_DATA });
+    OnboardingCanvas.Card.mount(slot("onbcard"), { ...common, data: window.ONB_DATA });
+    KpiTiles.mount(slot("kpi-loading"), { ...common, data: window.KPI_DATA, state: "loading" });
+    Confirm.mount(slot("confirm-error"), { ...common, data: window.CONFIRM_DATA, state: { kind: "error", text: "The billing service didn't answer." }, onRetry() {} });
+    const tag = document.createElement("aui-kpi-tiles");
+    Object.assign(tag, { data: window.KPI_DATA, locale: "en-US", theme: { motion: "none" } });
+    slot("kpi-tag").append(tag);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+</script>
+</head><body>
+<nav class="navbar navbar-default"><div class="container"><ul class="nav"><li class="active"><a href="#home">Home</a></li><li><a href="#reports">Reports</a></li></ul></div></nav>
+<main class="container" id="host">
+  <h1>Account</h1>
+  <h3 class="title">Billing <span class="badge">3</span> <span class="label">new</span></h3>
+  <p>Your plan renews on <strong>Dec 1</strong>. <a href="#more">Read more</a> about <code>seats</code>, <del>old</del> <ins>new</ins> prices.</p>
+  <div class="row clearfix"><div class="col-xs-6"><div class="card">A host card</div></div><div class="col-xs-6"><div class="tile current">A host tile</div></div></div>
+  <ul><li>First</li><li class="done">Second</li><li>Third</li></ul>
+  <form><label for="q">Search</label> <input id="q" class="form-control" type="text" value="seats"> <input type="search" value="x"></form>
+  <p><button type="button" class="btn btn-default">Cancel</button> <button type="button" class="btn btn-primary btn-lg">Save</button> <button type="button">Plain</button> <button type="button" disabled>Off</button></p>
+  <div class="progress"><div class="step" style="width: 40%">40%</div></div>
+  <table><tr><th>Seat</th><td>20</td></tr></table>
+  <section><header>Section header</header><footer>Section footer</footer></section>
+  <p class="text-muted text-center">Muted <span class="hidden">hidden</span> <span class="pull-right">right</span></p>
+  <svg class="icon" viewBox="0 0 10 10" width="16" height="16"><circle cx="5" cy="5" r="4" fill="#337ab7"></circle></svg>
+  <hr><small class="error">Footer</small>
+</main>
+<div id="stage">
+  <div class="slot" id="kpi"></div>
+  <div class="slot" id="kpi-tag"></div>
+  <div class="slot" id="kpi-loading"></div>
+  <div class="slot" id="confirm"></div>
+  <div class="slot" id="danger"></div>
+  <div class="slot" id="confirm-error"></div>
+  <div class="slot" id="onbcard"></div>
+  <div class="slot" id="onb"></div>
+</div>
+</body></html>

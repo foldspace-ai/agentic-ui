@@ -1,0 +1,128 @@
+/* FormCanvas and its Card. Logical properties only, so RTL mirrors. The fields themselves: primitives.css. */
+aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-form-canvas:not([data-size="compact"]) { flex-shrink: 0; min-height: 100%; display: flex; flex-direction: column; }
+.aui-form-canvas__page { flex: 1 0 auto; min-height: 100%; display: flex; flex-direction: column; background: var(--k-paper); }
+.aui-form-canvas__wrap { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 32px; }
+.aui-form-canvas__top { margin-block-end: 20px; }
+.aui-form-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-form-canvas__top > .aui-form-canvas__title { margin: 12px 0 6px; font-size: 1.5em; font-weight: 650; letter-spacing: -0.022em; line-height: 1.2; overflow-wrap: anywhere; }
+.aui-form-canvas__intro { margin: 0; color: var(--k-text-2); max-width: 60ch; overflow-wrap: anywhere; }
+.aui-form-canvas__note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 16px 0 0; padding: 10px 12px; border-radius: var(--k-r-md); background: var(--k-tint); font-size: .93em; }
+.aui-form-canvas__note > .aui-icon { color: var(--k-primary); }
+.aui-form-canvas__note > span:not(.aui-btn) { flex: 1; min-width: 180px; }
+.aui-form-canvas__review { min-height: max(28px, var(--k-target) * 3 - 88px); font-weight: 600; }
+
+/* The section buttons: a sticky strip on a narrow canvas, a sticky column on a wide one. */
+.aui-form-canvas__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.aui-form-canvas__nav { position: sticky; inset-block-start: 0; z-index: 2; margin: 0 -20px; padding: 8px 20px; background: var(--k-paper); border-block-end: 1px solid var(--k-divider); }
+.aui-form-canvas__nav ol { list-style: none; margin: 0; padding: 2px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.aui-form-canvas__nav ol::-webkit-scrollbar { display: none; }
+.aui-form-canvas__nav li { flex: none; }
+.aui-form-canvas__navItem {
+  appearance: none; display: flex; align-items: center; gap: 8px; min-height: var(--k-target); padding: 6px 10px; border: 1px solid transparent; border-radius: var(--k-r-md);
+  background: none; font: inherit; color: var(--k-text-2); text-align: start; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.aui-form-canvas__navItem:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-form-canvas__navItem[aria-current="true"] { background: var(--k-tint); color: var(--k-text); }
+.aui-form-canvas__navItem[aria-current="true"] .aui-form-canvas__navTitle { font-weight: 600; }
+.aui-form-canvas__navText { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.aui-form-canvas__navTitle { font-size: .93em; overflow-wrap: anywhere; }
+.aui-form-canvas__navMeta { font-size: .79em; color: var(--k-text-2); white-space: nowrap; }
+.aui-form-canvas__navMeta[data-state="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); font-weight: 500; }
+
+.aui-form-canvas__ring { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
+.aui-form-canvas__track { stroke: var(--k-divider); }
+.aui-form-canvas__arc { stroke: var(--k-primary); transition: stroke-dasharray .4s var(--k-ease); }
+.aui-form-canvas__ring[data-state="done"] { background: var(--k-success); color: var(--k-paper); }
+.aui-form-canvas__ring[data-state="bad"] { color: var(--k-error); }
+.aui-form-canvas__ring[data-state="optional"] { border: 1.5px dashed var(--k-border); }
+
+.aui-form-canvas__section {
+  container: aui-form-section / inline-size; scroll-margin-block-start: 72px;
+  background: var(--k-paper); border: 1px solid var(--k-border); border-radius: var(--k-r-lg); box-shadow: var(--k-shadow); animation: aui-in .32s var(--k-ease) both;
+}
+.aui-form-canvas__section + .aui-form-canvas__section { margin-block-start: 16px; }
+.aui-form-canvas__sectionHead { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 0; }
+.aui-form-canvas__sectionIcon { width: 30px; height: 30px; }
+.aui-form-canvas__heading { flex: 1; min-width: 0; }
+.aui-form-canvas__sectionTitle { margin: 0; font-size: 1em; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; border-radius: 2px; overflow-wrap: anywhere; }
+.aui-form-canvas__sectionTitle:focus:not(:focus-visible) { outline: none; }
+.aui-form-canvas__sectionDescription { margin: 2px 0 0; font-size: .86em; color: var(--k-text-2); }
+.aui-form-canvas__count {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; margin-block-start: 2px; border-radius: 999px;
+  font-size: .79em; font-weight: 500; white-space: nowrap; background: var(--k-hover); color: var(--k-text-2);
+}
+.aui-form-canvas__count[data-state="done"] { background: color-mix(in srgb, var(--k-success) 13%, var(--k-paper)); color: color-mix(in srgb, var(--k-success) 72%, var(--k-text)); }
+.aui-form-canvas__count[data-state="bad"] { background: color-mix(in srgb, var(--k-error) 11%, var(--k-paper)); color: color-mix(in srgb, var(--k-error) 80%, var(--k-text)); }
+.aui-form-canvas__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 14px; align-items: start; padding: 16px 18px 18px; }
+@container aui-form-section (min-width: 460px) { .aui-form-canvas__fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.aui-form-canvas__field { scroll-margin: 96px 0 120px; }
+/* The agent just filled it in: it lights up once. */
+.aui-form-canvas__field[data-flash="a"] .aui-input { animation: aui-form-flash-a 1.4s var(--k-ease); }
+.aui-form-canvas__field[data-flash="b"] .aui-input { animation: aui-form-flash-b 1.4s var(--k-ease); }
+@keyframes aui-form-flash-a { from { background: color-mix(in srgb, var(--k-primary) 16%, var(--k-paper)); } }
+@keyframes aui-form-flash-b { from { background: color-mix(in srgb, var(--k-primary) 16%, var(--k-paper)); } }
+
+.aui-form-canvas__footer {
+  position: sticky; inset-block-end: 0; z-index: 3; flex: none; background: var(--k-paper); border-block-start: 1px solid var(--k-divider);
+  box-shadow: 0 -10px 24px -18px color-mix(in srgb, var(--k-text) 22%, transparent);
+}
+.aui-form-canvas__footIn { max-width: 960px; margin: 0 auto; padding: 12px 20px; }
+.aui-form-canvas__error { margin: 0 0 10px; }
+.aui-form-canvas__footRow { display: flex; align-items: center; gap: 16px; }
+.aui-form-canvas__prog { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.aui-form-canvas__progressText { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: .86em; color: var(--k-text-2); }
+.aui-form-canvas__progressText strong { color: var(--k-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.aui-form-canvas__short { display: none; }
+.aui-form-canvas__attention { display: inline-flex; align-items: center; gap: 4px; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); font-weight: 500; }
+.aui-form-canvas__shared { display: inline-flex; align-items: center; gap: 6px; }
+.aui-form-canvas__shared::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k-success); }
+.aui-form-canvas__progress svg { display: block; stroke: var(--k-primary); }
+.aui-form-canvas__progress[data-full] svg { stroke: var(--k-success); }
+.aui-form-canvas__progress:dir(rtl) svg { scale: -1 1; }
+
+.aui-form-canvas__finished { width: 100%; max-width: 520px; margin: 0 auto; padding: 48px 24px 32px; text-align: center; animation: aui-in .35s var(--k-ease) both; }
+.aui-form-canvas__big {
+  display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; margin-block-end: 14px;
+  background: color-mix(in srgb, var(--k-success) 14%, var(--k-paper)); color: var(--k-success);
+}
+.aui-form-canvas__finishedTitle { margin: 0 0 6px; font-size: 1.4em; letter-spacing: -0.02em; }
+.aui-form-canvas__finishedTitle:focus { outline: none; }
+.aui-form-canvas__finishedText { margin: 0 auto 20px; color: var(--k-text-2); max-width: 42ch; }
+.aui-form-canvas__receipt {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 20px; padding: 14px 16px; text-align: start; font-size: .93em;
+  border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-sunken);
+}
+.aui-form-canvas__receipt dt { color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-form-canvas__receipt dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; white-space: pre-line; }
+.aui-form-canvas__finished > .aui-form-canvas__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+@container (max-width: 460px) {
+  .aui-form-canvas__shared, .aui-form-canvas__long { display: none; }
+  .aui-form-canvas__short { display: inline; }
+}
+@container (min-width: 700px) {
+  .aui-form-canvas__wrap { padding: 32px 32px 40px; }
+  .aui-form-canvas__footIn { padding: 14px 32px; }
+  .aui-form-canvas__layout { grid-template-columns: 208px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .aui-form-canvas__nav { inset-block-start: 24px; margin: 0; padding: 0; border: 0; background: none; }
+  .aui-form-canvas__nav ol { flex-direction: column; gap: 2px; overflow: visible; padding: 0; }
+  .aui-form-canvas__navItem { width: 100%; align-items: flex-start; padding: 8px 10px; white-space: normal; }
+  .aui-form-canvas__navItem .aui-form-canvas__ring { margin-block-start: 1px; }
+  .aui-form-canvas__navText { flex-direction: column; gap: 1px; }
+  .aui-form-canvas__section { scroll-margin-block-start: 24px; }
+}
+
+/* States: the form's own page in bones, or a centered block */
+.aui-form-canvas__state > .aui-form-canvas__wrap { display: flex; flex-direction: column; }
+.aui-form-canvas__state .aui-form-canvas__title .aui-bone { margin: 4px 0; }
+.aui-form-canvas__state .aui-form-canvas__intro.aui-sk-lines { margin-block-start: 10px; }
+.aui-form-canvas__sk-nav { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; }
+.aui-form-canvas__bones .aui-form-canvas__section { padding-block-end: 2px; animation: none; }
+.aui-form-canvas__bones .aui-sk-stack { padding-block-start: 3px; }
+.aui-form-canvas__bones .aui-field { gap: 8px; }
+.aui-form-canvas__sk-bar { display: block; border-radius: 999px; }
+.aui-form-canvas__st-box { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0 12%; }
+.aui-form-canvas__st-panel { width: 100%; max-width: 460px; animation: aui-in .32s var(--k-ease) both; }
+.aui-form-canvas__st-panel > .aui-error { padding: 20px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); box-shadow: var(--k-shadow); }
+.aui-form-canvas__st-panel > .aui-empty { padding: 8px 0; }

@@ -1,0 +1,2 @@
+@layer theme, base, agentic-ui, components, utilities;
+@import "tailwindcss";

@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Tailwind in one file: the line, Tailwind and the library CSS imported together (imported.css). -->
+<html lang="en-US"><head><meta charset="utf-8"><title>Tailwind index</title>
+<link rel="stylesheet" href="/tests/fixtures/.build/tailwind/imported.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<div id="k" style="max-width: 720px"></div>
+<script>
+  AgenticUI.KpiTiles.mount(document.getElementById("k"), { data: window.KPI_DATA, theme: { motion: "none" }, classNames: { title: "font-bold" } });
+</script>
+</body></html>

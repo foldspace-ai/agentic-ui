@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/EntityCardData",
+  "definitions": {
+    "EntityCardData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Your record's id. The card doesn't show it."
+        },
+        "kind": {
+          "type": "string",
+          "description": "What the record is, above its name, e.g. \"Account\"."
+        },
+        "name": {
+          "type": "string",
+          "description": "The record's name, the card's title."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the name, e.g. \"Freight and logistics · Chicago, IL\"."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "A logo or a photo. Without it, or when it doesn't load, the card shows the name's initials, or an icon when the name has a number in it (\"Order 5531\").",
+          "format": "safe-url"
+        },
+        "avatarShape": {
+          "type": "string",
+          "enum": [
+            "square",
+            "circle"
+          ],
+          "description": "\"square\" (default) for companies and things, \"circle\" for people."
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "tone": {
+              "$ref": "#/definitions/Tone",
+              "description": "Default: neutral."
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "description": "Where the record stands, e.g. \"Active customer\"."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EntityField"
+          },
+          "description": "4–12 key fields, the ones that matter first: a chat starts with 6, and a button brings the others. Past 12, the card says how many more there are.",
+          "maxItems": 12
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Short words under the fields."
+        },
+        "owner": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "description": "e.g. \"Account owner\"."
+            },
+            "avatarUrl": {
+              "type": "string",
+              "description": "A photo. Without it the card shows the initials.",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Who the record belongs to."
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EntityLink"
+          },
+          "description": "Links in the footer; more than 2 are cut.",
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "name",
+        "fields"
+      ],
+      "description": "EntityCard data: one record, with its status and the fields that matter."
+    },
+    "Tone": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "primary",
+        "success",
+        "warning",
+        "error"
+      ]
+    },
+    "EntityField": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What it is, e.g. \"ARR\". A field without a label is skipped."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The number (formatted with `format` in the reader's locale), or text shown as given."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number value shows."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "A small icon before the label."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A short note after the value, e.g. \"in 108 days\"."
+        },
+        "href": {
+          "type": "string",
+          "description": "Makes the value a link: a page in your app, a site, mailto: or tel:. Unsafe URLs (javascript:, …) are dropped.",
+          "format": "safe-url"
+        },
+        "meter": {
+          "type": "number",
+          "description": "0 to 100: a thin bar under the value (seats used, a health score).",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "tone": {
+          "$ref": "#/definitions/Tone",
+          "description": "The bar's color. Default: primary."
+        },
+        "wide": {
+          "type": "boolean",
+          "description": "The whole row of the two-column grid."
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "description": "One key field of the record."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "EntityLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string",
+          "description": "Where it goes. Unsafe URLs (javascript:, …) are dropped. Without one the link is a button, shown only when the app passes onLinkClick.",
+          "format": "safe-url"
+        },
+        "id": {
+          "type": "string",
+          "description": "Tells your onLinkClick which link was clicked."
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "The primary button. One link can be it; the other is then an outline button."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "An icon before the label."
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "description": "A link in the footer."
+    }
+  }
+}

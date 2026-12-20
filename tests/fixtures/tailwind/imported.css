@@ -1,0 +1,3 @@
+@layer theme, base, agentic-ui, components, utilities;
+@import "tailwindcss";
+@import "@foldspace/agentic-ui/agentic-ui.css";

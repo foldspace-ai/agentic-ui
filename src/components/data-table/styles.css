@@ -1,0 +1,56 @@
+/* DataTable: one table in every size. What doesn't fit scrolls in the card, with the headers and the rows' names in view. */
+aui-data-table { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+/* Positioned, so the words for screen readers scroll with it and don't widen the page. */
+.aui-table__rows > .aui-more__list { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.aui-table__rows--sk { overflow: hidden; }
+.aui-table__table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.aui-table__table:focus-visible { outline-offset: -2px; }
+.aui-table__headCell {
+  position: sticky; top: 0; z-index: 1; padding: 0; text-align: start; white-space: nowrap; font-size: .92em; font-weight: 500; color: var(--k-text-2);
+  background: var(--k-paper); border: 0; border-block-end: 1px solid var(--k-divider);
+}
+.aui-table__sort {
+  appearance: none; display: flex; align-items: center; gap: 3px; width: 100%; min-height: max(30px, var(--k-target)); margin: 0; padding: 0 6px;
+  background: none; border: 1px solid transparent; border-radius: var(--k-r); font: inherit; color: inherit; text-align: inherit;
+}
+button.aui-table__sort { cursor: pointer; }
+button.aui-table__sort:hover, .aui-table__headCell[aria-sort] { color: var(--k-text); }
+.aui-table .aui-table__sort:focus-visible { outline-offset: -2px; }
+.aui-table__headCell[data-end] > .aui-table__sort { justify-content: flex-end; }
+.aui-table__arrow { flex: none; display: inline-flex; opacity: 0; transition: opacity .15s; }
+.aui-table__sort:is(:hover, :focus-visible) .aui-table__arrow { opacity: .6; }
+.aui-table__headCell[aria-sort] .aui-table__arrow { opacity: 1; color: var(--k-primary); }
+.aui-table__arrow--asc { rotate: -90deg; }
+.aui-table__arrow--desc { rotate: 90deg; }
+/* These arrows point up and down, so they don't mirror. */
+.aui-table__arrow .aui-icon--dir:dir(rtl) { scale: none; }
+
+.aui-table__cell {
+  height: 36px; padding: 5px 7px; text-align: start; white-space: nowrap; vertical-align: middle; background: var(--k-paper);
+  border: 0; border-block-end: 1px solid var(--k-divider);
+}
+.aui-table__table > tbody > tr:last-child > .aui-table__cell { border-block-end: 0; }
+.aui-table__headCell:first-child > .aui-table__sort { padding-inline-start: calc(var(--k-pad) - 1px); }
+.aui-table__headCell:last-child > .aui-table__sort { padding-inline-end: calc(var(--k-pad) - 1px); }
+.aui-table__cell:first-child { padding-inline-start: var(--k-pad); }
+.aui-table__cell:last-child { padding-inline-end: var(--k-pad); }
+.aui-table__cell[data-end] { text-align: end; }
+.aui-table__row:hover > .aui-table__cell { background: color-mix(in srgb, var(--k-text) 3%, var(--k-paper)); }
+/* A text wraps in its column, so all of it shows. In a chat it stops after two lines, with all of it on hover. */
+.aui-table__text { min-width: min(100%, 60px); max-width: 220px; width: max-content; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+/* The rows' names take the spare width, and stay while the others scroll. */
+.aui-table__lead { position: sticky; inset-inline-start: 0; z-index: 1; width: 100%; }
+.aui-table__headCell.aui-table__lead { z-index: 2; }
+.aui-table__lead > .aui-table__text { width: auto; min-width: 100px; max-width: none; font-weight: 500; }
+.aui-table[data-size="compact"] .aui-table__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; }
+.aui-table__none { color: var(--k-text-2); }
+.aui-table__status { font-size: .88em; font-weight: 600; vertical-align: middle; }
+
+.aui-table__rest { margin-inline-start: 8px; }
+.aui-table__rest:first-child { margin-inline-start: 0; }
+.aui-table__pager { flex: 1 1 auto; }
+/* What is past the maximum stands beside the range, not across the card from it. */
+.aui-rec__text:has(+ .aui-table__pager) { flex: 0 1 auto; }
+
+.aui-table__sk-end { margin-inline-start: auto; }
+.aui-table__sk-pill { border-radius: calc(var(--k-r) * 100); }

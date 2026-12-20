@@ -1,0 +1,361 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/FormCanvasData",
+  "definitions": {
+    "FormCanvasData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name what is filled in, e.g. \"New vendor onboarding\"."
+        },
+        "intro": {
+          "type": "string",
+          "description": "One or two sentences under the title."
+        },
+        "canvasTitle": {
+          "type": "string",
+          "description": "The canvas's own title (up to 80 characters), for the app that shows it."
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "The badge above the title. Default \"Form\"."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FormCanvasSection"
+          },
+          "description": "The sections, in order.",
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/UploadedFile"
+                }
+              }
+            ]
+          },
+          "description": "The values by field id, as text: a date as yyyy-mm-dd, a select as its option's value (or label), files as a list of { id, name }. The user and the agent both write here. A key that is left out keeps its value."
+        },
+        "suggested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the fields the agent filled in and the user hasn't changed yet. Owner: app. The form keeps this list."
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "Name the action, e.g. \"Submit vendor\". Default \"Submit\"."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The submit button while onSubmit runs. Default \"Submitting…\"."
+        },
+        "doneTitle": {
+          "type": "string",
+          "description": "The last screen's title. Default \"Submitted\"."
+        },
+        "doneText": {
+          "type": "string",
+          "description": "The last screen's text."
+        },
+        "receiptFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the fields on the last screen. Default: the first three required ones."
+        },
+        "submitted": {
+          "$ref": "#/definitions/FormCanvasReceipt",
+          "description": "Set by the form after a successful submit. Owner: user. A form opened again with it shows its last screen."
+        }
+      },
+      "required": [
+        "title",
+        "sections"
+      ],
+      "description": "FormCanvas data: a long form the user and the agent fill in together. The user submits it."
+    },
+    "FormCanvasSection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Names the section in the flow events. One per section."
+        },
+        "title": {
+          "type": "string",
+          "description": "A short name: the section's heading, and its button in the navigation."
+        },
+        "description": {
+          "type": "string",
+          "description": "One line under the heading."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The section's icon. Default: doc."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FormCanvasField"
+          },
+          "description": "The section's fields, in order.",
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "fields"
+      ],
+      "description": "One section of the form: fields that belong together."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "FormCanvasField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of its value, e.g. \"taxId\". One per field, over all sections."
+        },
+        "label": {
+          "type": "string",
+          "description": "The field's name, e.g. \"Tax ID\"."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "email",
+            "tel",
+            "url",
+            "number",
+            "date",
+            "select",
+            "textarea",
+            "file"
+          ],
+          "description": "Default: text."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "The form can't be submitted while it is empty."
+        },
+        "wide": {
+          "type": "boolean",
+          "description": "The full row in the two-column layout (a textarea and files always are)."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/FormCanvasOption"
+              }
+            ]
+          },
+          "description": "select: the choices, as plain texts or { value, label }. The first 300 are shown."
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "Shown while the field is empty."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A short line under the field, e.g. \"EIN, VAT or company number\"."
+        },
+        "prefix": {
+          "type": "string",
+          "description": "Shown inside the field, before the value, e.g. \"$\". Up to 8 characters."
+        },
+        "rows": {
+          "type": "number",
+          "description": "textarea: its lines while it is empty. Default 3. It grows with the text."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number shows on the last screen."
+        },
+        "accept": {
+          "type": "string",
+          "description": "file: the files that can be used, as on a file input: \".pdf,.png\" or \"image/*\". Default: every file."
+        },
+        "maxSize": {
+          "type": "number",
+          "description": "file: the largest one, in bytes. Default: any size."
+        },
+        "maxFiles": {
+          "type": "number",
+          "description": "file: the most files. Default: any number."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Personal or secret: the value goes to onDataChange and onSubmit, never into a flow event (onTrack)."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "One field. A field without an id or a label, and one whose id was used before (in any section), is skipped."
+    },
+    "FormCanvasOption": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "What onSubmit gets."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the user sees."
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "description": "One choice of a select field."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "UploadedFile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "A file that is uploaded, as the app and the agent get it. Never its content."
+    },
+    "FormCanvasReceipt": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The record's page, from onSubmit: the last screen links to it. Unsafe URLs (javascript:, …) are dropped.",
+          "format": "safe-url"
+        },
+        "at": {
+          "type": "string",
+          "description": "When it was sent (ISO 8601)."
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "description": "What the form keeps after it was submitted."
+    }
+  }
+}

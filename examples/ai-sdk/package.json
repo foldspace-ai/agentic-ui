@@ -1,0 +1,14 @@
+{
+  "name": "agentic-ui-example-ai-sdk",
+  "private": true,
+  "type": "module",
+  "description": "KpiTiles and Confirm in a useChat app (docs/agents/vercel-ai-sdk.md).",
+  "dependencies": {
+    "@ai-sdk/react": "4.0.201",
+    "ai": "7.1.5",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  }
+}

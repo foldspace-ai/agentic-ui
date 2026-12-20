@@ -1,0 +1,471 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`snapshot with motion off 1`] = `
+<div>
+  <div
+    class="aui-host"
+  >
+    <div
+      class="aui aui-kpi"
+      data-aui-motion="none"
+      data-size="full"
+      data-state="ready"
+      lang="en-US"
+    >
+      <section
+        aria-label="Pipeline this quarter"
+        class="aui-card aui-kpi__card"
+      >
+        <header
+          class="aui-card__head aui-kpi__header"
+        >
+          <div
+            class="aui-card__heading"
+          >
+            <h3
+              class="aui-card__title aui-kpi__title"
+            >
+              Pipeline this quarter
+            </h3>
+            <p
+              class="aui-card__sub aui-kpi__subtitle"
+            >
+              Q4 · updated 2 min ago
+            </p>
+          </div>
+        </header>
+        <div
+          class="aui-kpi__grid"
+          data-n="4"
+          style="--n: 9.1;"
+        >
+          <div
+            aria-label="Open pipeline: $1,284,000"
+            class="aui-kpi__tile"
+            data-tone="good"
+            role="group"
+          >
+            <span
+              class="aui-kpi__label"
+              title="Open pipeline"
+            >
+              Open pipeline
+            </span>
+            <span
+              class="aui-kpi__value aui-num"
+            >
+              <span
+                class="aui-kpi__n"
+              >
+                $1,284,000
+              </span>
+            </span>
+            <div
+              class="aui-kpi__row"
+            >
+              <span
+                class="aui-kpi__delta aui-num"
+                data-tone="good"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="aui-icon aui-icon--dir"
+                  fill="none"
+                  height="12"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="12"
+                >
+                  <path
+                    d="M7 17 17 7"
+                  />
+                  <path
+                    d="M8 7h9v9"
+                  />
+                </svg>
+                <span
+                  class="aui-sr"
+                >
+                  Up 
+                </span>
+                12.4%
+              </span>
+              <span
+                class="aui-kpi__vs"
+              >
+                vs Q3
+              </span>
+            </div>
+            <svg
+              aria-label="Open pipeline trend"
+              class="aui-spark aui-kpi__sparkline"
+              preserveAspectRatio="none"
+              role="img"
+              viewBox="0 0 120 32"
+            >
+              <defs>
+                <lineargradient
+                  id="aui-spark-1"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stop-color="currentColor"
+                    stop-opacity="0.22"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="currentColor"
+                    stop-opacity="0"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="M0.0 29.0 L15.0 27.0 L30.0 28.0 L45.0 22.0 L60.0 17.0 L75.0 19.0 L90.0 11.0 L105.0 8.0 L120.0 3.0 L120 32 L0 32 Z"
+                fill="url(#aui-spark-1)"
+                stroke="none"
+              />
+              <path
+                d="M0.0 29.0 L15.0 27.0 L30.0 28.0 L45.0 22.0 L60.0 17.0 L75.0 19.0 L90.0 11.0 L105.0 8.0 L120.0 3.0"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+          <div
+            aria-label="Win rate: 31.5%"
+            class="aui-kpi__tile"
+            data-tone="bad"
+            role="group"
+          >
+            <span
+              class="aui-kpi__label"
+              title="Win rate"
+            >
+              Win rate
+            </span>
+            <span
+              class="aui-kpi__value aui-num"
+            >
+              <span
+                class="aui-kpi__n"
+              >
+                31.5%
+              </span>
+            </span>
+            <div
+              class="aui-kpi__row"
+            >
+              <span
+                class="aui-kpi__delta aui-num"
+                data-tone="bad"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="aui-icon aui-icon--dir"
+                  fill="none"
+                  height="12"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="12"
+                >
+                  <path
+                    d="M7 7l10 10"
+                  />
+                  <path
+                    d="M17 8v9H8"
+                  />
+                </svg>
+                <span
+                  class="aui-sr"
+                >
+                  Down 
+                </span>
+                2.1%
+              </span>
+              <span
+                class="aui-kpi__vs"
+              >
+                vs Q3
+              </span>
+            </div>
+            <svg
+              aria-label="Win rate trend"
+              class="aui-spark aui-kpi__sparkline"
+              preserveAspectRatio="none"
+              role="img"
+              viewBox="0 0 120 32"
+            >
+              <defs>
+                <lineargradient
+                  id="aui-spark-2"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stop-color="currentColor"
+                    stop-opacity="0.22"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="currentColor"
+                    stop-opacity="0"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="M0.0 3.0 L15.0 8.2 L30.0 8.2 L45.0 13.4 L60.0 18.6 L75.0 13.4 L90.0 23.8 L105.0 29.0 L120.0 26.4 L120 32 L0 32 Z"
+                fill="url(#aui-spark-2)"
+                stroke="none"
+              />
+              <path
+                d="M0.0 3.0 L15.0 8.2 L30.0 8.2 L45.0 13.4 L60.0 18.6 L75.0 13.4 L90.0 23.8 L105.0 29.0 L120.0 26.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+          <div
+            aria-label="Deals closing: 23"
+            class="aui-kpi__tile"
+            data-tone="flat"
+            role="group"
+          >
+            <span
+              class="aui-kpi__label"
+              title="Deals closing"
+            >
+              Deals closing
+            </span>
+            <span
+              class="aui-kpi__value aui-num"
+            >
+              <span
+                class="aui-kpi__n"
+              >
+                23
+              </span>
+            </span>
+            <div
+              class="aui-kpi__row"
+            >
+              <span
+                class="aui-kpi__delta aui-num"
+                data-tone="flat"
+              >
+                <span
+                  class="aui-sr"
+                >
+                  No change 
+                </span>
+                0%
+              </span>
+              <span
+                class="aui-kpi__vs"
+              >
+                same as Q3
+              </span>
+            </div>
+            <svg
+              aria-label="Deals closing trend"
+              class="aui-spark aui-kpi__sparkline"
+              preserveAspectRatio="none"
+              role="img"
+              viewBox="0 0 120 32"
+            >
+              <defs>
+                <lineargradient
+                  id="aui-spark-3"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stop-color="currentColor"
+                    stop-opacity="0.22"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="currentColor"
+                    stop-opacity="0"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="M0.0 29.0 L15.0 16.0 L30.0 22.5 L45.0 9.5 L60.0 16.0 L75.0 9.5 L90.0 3.0 L105.0 9.5 L120.0 9.5 L120 32 L0 32 Z"
+                fill="url(#aui-spark-3)"
+                stroke="none"
+              />
+              <path
+                d="M0.0 29.0 L15.0 16.0 L30.0 22.5 L45.0 9.5 L60.0 16.0 L75.0 9.5 L90.0 3.0 L105.0 9.5 L120.0 9.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+          <div
+            aria-label="Avg. cycle (days): 38"
+            class="aui-kpi__tile"
+            data-tone="good"
+            role="group"
+          >
+            <span
+              class="aui-kpi__label"
+              title="Avg. cycle (days)"
+            >
+              Avg. cycle (days)
+            </span>
+            <span
+              class="aui-kpi__value aui-num"
+            >
+              <span
+                class="aui-kpi__n"
+              >
+                38
+              </span>
+            </span>
+            <div
+              class="aui-kpi__row"
+            >
+              <span
+                class="aui-kpi__delta aui-num"
+                data-tone="good"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="aui-icon aui-icon--dir"
+                  fill="none"
+                  height="12"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="12"
+                >
+                  <path
+                    d="M7 7l10 10"
+                  />
+                  <path
+                    d="M17 8v9H8"
+                  />
+                </svg>
+                <span
+                  class="aui-sr"
+                >
+                  Down 
+                </span>
+                8.2%
+              </span>
+              <span
+                class="aui-kpi__vs"
+              >
+                faster
+              </span>
+            </div>
+            <svg
+              aria-label="Avg. cycle (days) trend"
+              class="aui-spark aui-kpi__sparkline"
+              preserveAspectRatio="none"
+              role="img"
+              viewBox="0 0 120 32"
+            >
+              <defs>
+                <lineargradient
+                  id="aui-spark-4"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stop-color="currentColor"
+                    stop-opacity="0.22"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="currentColor"
+                    stop-opacity="0"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="M0.0 3.0 L15.0 6.3 L30.0 9.5 L45.0 12.8 L60.0 19.3 L75.0 22.5 L90.0 22.5 L105.0 25.8 L120.0 29.0 L120 32 L0 32 Z"
+                fill="url(#aui-spark-4)"
+                stroke="none"
+              />
+              <path
+                d="M0.0 3.0 L15.0 6.3 L30.0 9.5 L45.0 12.8 L60.0 19.3 L75.0 22.5 L90.0 22.5 L105.0 25.8 L120.0 29.0"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+        </div>
+        <footer
+          class="aui-kpi__footer"
+        >
+          <span
+            class="aui-kpi__footnote"
+          >
+            Owner: you · 4 teams
+          </span>
+          <a
+            class="aui-btn aui-btn--link aui-kpi__link"
+            href="/reports/pipeline"
+          >
+            Open report
+            <svg
+              aria-hidden="true"
+              class="aui-icon aui-icon--dir"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </a>
+        </footer>
+      </section>
+    </div>
+  </div>
+</div>
+`;

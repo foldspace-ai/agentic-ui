@@ -1,0 +1,75 @@
+/* Timeline */
+aui-timeline { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+/* The size of an event's face, and the space over an event: the rail is in the middle of the one, and starts under it. */
+.aui-timeline { --face: 22px; --gap: 5px; }
+.aui-timeline[data-size="full"] { --face: 28px; --gap: 7px; }
+.aui-timeline__feed { padding: 2px var(--k-pad) 4px; }
+.aui-timeline__dayTitle { margin: 0; padding-block: 8px 1px; font-size: .88em; font-weight: 600; color: var(--k-text-2); }
+.aui-timeline__list { margin: 0; padding: 0; list-style: none; }
+.aui-timeline__event {
+  position: relative; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); column-gap: 10px; padding: var(--gap) 0 calc(var(--gap) + 1px); border-radius: var(--k-r-md);
+}
+.aui-timeline__event:focus-visible { outline-offset: 1px; }
+/* The rail, from under an event's face to the next one. */
+.aui-timeline__event:not(:last-child)::before {
+  content: ""; position: absolute; inset-inline-start: calc(var(--face) / 2 - .5px); top: calc(var(--face) + var(--gap) + 4px); bottom: calc(4px - var(--gap)); width: 1px; background: var(--k-divider);
+}
+.aui-timeline__event--new { animation: aui-in .3s var(--k-ease) both; }
+.aui-timeline__node { position: relative; width: var(--face); height: var(--face); }
+.aui-timeline__avatar { width: var(--face); height: var(--face); font-size: calc(var(--face) / 3 + 2px); box-shadow: 0 0 0 2px var(--k-paper); }
+.aui-timeline__avatar img { background: var(--k-paper); }
+.aui-timeline__system {
+  display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: 50%;
+  color: color-mix(in srgb, var(--tone) 80%, var(--k-text)); background: color-mix(in srgb, var(--tone) 12%, var(--k-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--k-paper)), 0 0 0 2px var(--k-paper);
+}
+.aui-timeline__badge {
+  position: absolute; inset-inline-end: -6px; bottom: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  color: var(--k-paper); background: var(--tone); box-shadow: 0 0 0 2px var(--k-paper);
+}
+.aui-timeline__node { --tone: var(--k-primary); }
+.aui-timeline__node[data-tone="success"] { --tone: var(--k-success); }
+.aui-timeline__node[data-tone="warning"] { --tone: var(--k-warning); }
+.aui-timeline__node[data-tone="neutral"] { --tone: var(--k-text-2); }
+.aui-timeline__body { min-width: 0; }
+.aui-timeline__line { display: flex; align-items: baseline; gap: 8px; margin: 0; min-height: var(--face); padding-block-start: calc((var(--face) - 1.4em) / 2); line-height: 1.4; }
+.aui-timeline__what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aui-timeline__actor { font-weight: 500; }
+/* As wide as "11:15 AM": the event beside it wraps the same in every time zone. */
+.aui-timeline__time { flex: none; min-width: 4.8em; text-align: end; font-size: .88em; color: var(--k-text-2); white-space: nowrap; }
+/* Smaller than where the changes are what the card is about. */
+.aui-timeline__changes { margin-block: 4px 2px; font-size: .96em; }
+.aui-timeline__changes > li { min-height: 26px; padding: 3px 9px; }
+.aui-timeline__quote, .aui-timeline__note, .aui-timeline__subject { overflow-wrap: anywhere; }
+.aui-timeline__quote {
+  margin: 3px 0 0; padding: 5px 9px; border-radius: var(--k-r-md); border-start-start-radius: 2px; background: var(--k-sunken); font-size: .96em; line-height: 1.4;
+}
+.aui-timeline__note { margin: 2px 0 0; font-size: .92em; color: var(--k-text-2); }
+.aui-timeline__email {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; margin: 3px 0 0; padding: 3px 9px;
+  border: 1px solid var(--k-muted-border); border-radius: var(--k-r-md); background: none; color: inherit; font: inherit; font-size: .92em; text-align: start; text-decoration: none;
+}
+.aui-timeline__email .aui-icon { color: var(--k-text-2); }
+.aui-timeline__subject { flex: 1; min-width: 0; }
+/* As high as its text, and at least 44px where targets are. */
+.aui-timeline__email--open { min-height: calc(var(--k-target) * 5.5 - 198px); cursor: pointer; transition: background .15s, border-color .15s; }
+.aui-timeline__email--open:hover { background: var(--k-hover); border-color: var(--k-border); }
+.aui-timeline__go { flex: none; transition: translate .2s var(--k-ease); }
+.aui-timeline__email--open:hover .aui-timeline__go { translate: 2px 0; }
+.aui-timeline__email--open:hover .aui-timeline__go:dir(rtl) { translate: -2px 0; }
+.aui-timeline__email--open:hover .aui-timeline__go .aui-icon { color: var(--k-primary); }
+/* 28px high, or 44px where targets are; then it takes back some of the space under it. */
+.aui-timeline__open { min-height: calc(var(--k-target) * 2 - 44px); margin: 0; margin-block-end: calc(20px - var(--k-target) * .75); margin-inline-start: -4px; font-size: .92em; }
+.aui-timeline__none { margin: 0; padding: 10px 0 24px; text-align: center; color: var(--k-text-2); }
+
+/* Loading: a day, then faces on a rail with two lines each. */
+.aui-timeline__sk-row { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px; column-gap: 10px; padding: 8px 0; }
+.aui-timeline__sk-row:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 10.5px; top: 34px; bottom: -4px; width: 1px; background: var(--k-divider); }
+.aui-timeline__sk-lines { display: flex; flex-direction: column; gap: 7px; padding-block-start: 3px; }
+
+/* A narrow card: the time goes under the event. */
+@container (max-width: 314px) {
+  .aui-timeline__line { flex-wrap: wrap; row-gap: 0; }
+  .aui-timeline__what { flex-basis: 100%; }
+  .aui-timeline__time { width: 100%; text-align: start; }
+}

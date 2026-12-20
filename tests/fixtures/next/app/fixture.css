@@ -1,0 +1,7 @@
+/* The fixture pages' own layout, as a stylesheet: the pages run under a strict CSP (style-src 'self'), so no inline styles. */
+.page { max-width: 720px; margin: 24px auto; font-family: system-ui; }
+/* A canvas lives in a panel beside the chat: a fixed-size box it fills. */
+.panel { width: 720px; height: 860px; margin: 24px auto; display: flex; flex-direction: column; overflow: auto; }
+.panel > * { flex: none; }
+/* A page at 200% zoom, without JavaScript. */
+.zoomed { zoom: 2; }

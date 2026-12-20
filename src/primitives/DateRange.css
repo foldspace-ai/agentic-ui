@@ -1,0 +1,9 @@
+/* DateRange */
+/* Side by side where both fit, else one above the other. */
+.aui-range__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 8px; }
+.aui-range__day { min-width: 0; }
+.aui-range__label { display: block; margin-block-end: 3px; font-size: .93em; color: var(--k-text-2); }
+.aui-range .aui-input { min-width: 0; }
+.aui-range .aui-input[aria-invalid="true"] { border-color: var(--k-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-error) 14%, transparent); }
+.aui-range .aui-input:disabled { opacity: .55; cursor: default; }
+.aui-range__note:empty { display: none; }

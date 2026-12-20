@@ -1,0 +1,381 @@
+/* agentic-ui primitives. Logical properties only, so RTL mirrors. */
+
+/* Card */
+.aui-card {
+  background: var(--k-paper);
+  border: 1px solid var(--k-border);
+  border-radius: var(--k-r-lg);
+  box-shadow: var(--k-shadow);
+  padding: var(--k-pad);
+  animation: aui-in .32s var(--k-ease) both;
+}
+/* An agent outside the page filled it in and waits for the user (core/webmcp.ts). */
+.aui[data-agent] > .aui-card { outline: 2px solid var(--k-primary); outline-offset: 2px; }
+.aui-card__head { display: flex; align-items: center; gap: 10px; margin-block-end: 14px; }
+.aui-card__heading { min-width: 0; }
+.aui-card__chip {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--k-r-md); background: var(--k-tint); color: var(--k-primary);
+}
+.aui-card__title { margin: 0; font-size: 1.07em; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.aui-card__sub { margin: 2px 0 0; font-size: .96em; color: var(--k-text-2); }
+
+/* Icon, spinner */
+.aui-icon { flex: none; display: block; }
+.aui-spinner { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; animation: aui-spin .7s linear infinite; }
+
+/* Button */
+.aui-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--k-target); padding: 0 14px; border-radius: var(--k-r-md); border: 1px solid transparent;
+  font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: background .15s, border-color .15s, color .15s, translate .1s, opacity .15s;
+}
+.aui-btn:active { translate: 0 1px; }
+.aui-btn--sm { min-height: max(28px, var(--k-target) - 8px); padding: 0 10px; font-size: .93em; }
+.aui-btn--primary { background: var(--k-primary); color: var(--k-on-primary); }
+.aui-btn--primary:hover { background: color-mix(in srgb, var(--k-primary) 88%, var(--k-text)); }
+.aui-btn--ghost { background: transparent; color: var(--k-text); border-color: var(--k-border); }
+.aui-btn--ghost:hover { background: var(--k-hover); }
+.aui-btn--danger { background: var(--k-error); color: var(--k-paper); }
+.aui-btn--danger:hover { background: color-mix(in srgb, var(--k-error) 88%, var(--k-text)); }
+.aui-btn--link { background: none; color: var(--k-primary); padding: 0 4px; min-height: max(28px, var(--k-target)); }
+.aui-btn--link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.aui-btn[disabled], .aui-btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+
+/* Icon button */
+.aui-iconbtn {
+  appearance: none; display: inline-grid; place-items: center; flex: none;
+  width: var(--k-target); height: var(--k-target); padding: 0; border-radius: var(--k-r-md);
+  border: 1px solid transparent; background: transparent; color: var(--k-text-2); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.aui-iconbtn:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-iconbtn--primary { background: var(--k-primary); color: var(--k-on-primary); }
+.aui-iconbtn--primary:hover { background: color-mix(in srgb, var(--k-primary) 88%, var(--k-text)); color: var(--k-on-primary); }
+.aui-iconbtn[aria-pressed="true"] { background: var(--k-tint); color: var(--k-primary); }
+.aui-iconbtn[disabled] { opacity: .55; cursor: default; }
+
+/* Fields */
+.aui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.aui-field__label { font-size: .86em; font-weight: 500; color: var(--k-text); }
+.aui-field__req { color: var(--k-error); }
+.aui-field__hint { margin: 0; font-size: .86em; color: var(--k-text-2); }
+.aui-field__error { margin: 0; font-size: .86em; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-input {
+  width: 100%; min-height: max(34px, var(--k-target)); padding: 6px 10px; margin: 0;
+  font: inherit; font-size: var(--k-fs-field); color: var(--k-text); background: var(--k-paper);
+  border: 1px solid var(--k-border); border-radius: var(--k-r-md);
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.aui-input--area { min-height: 64px; resize: vertical; line-height: 1.45; display: block; }
+.aui-input::placeholder { color: color-mix(in srgb, var(--k-text-2) 75%, transparent); }
+.aui-input:hover { border-color: color-mix(in srgb, var(--k-text) 28%, var(--k-border)); }
+/* Forced colors drop the shadow and draw this outline. A date: its day, month, year and calendar have the focus, not the field. */
+.aui-input:focus-visible, .aui-input:where([type="date"]):focus-within { outline: 2px solid transparent; outline-offset: 0; border-color: var(--k-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary) 22%, transparent); }
+.aui-field--invalid .aui-input { border-color: var(--k-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-error) 14%, transparent); }
+.aui-select { position: relative; display: block; }
+.aui-select__control { appearance: none; padding-inline-end: 32px; cursor: pointer; }
+.aui-select > .aui-icon { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; rotate: 90deg; color: var(--k-text-2); pointer-events: none; }
+
+/* Toggle (switch) */
+.aui-toggle {
+  appearance: none; display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: var(--k-target);
+  padding: 6px 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+  border-radius: var(--k-r-md);
+}
+.aui-toggle__track {
+  flex: none; position: relative; width: 38px; height: 22px; margin-block-start: 1px;
+  border-radius: min(999px, calc(var(--k-r) * 6)); background: var(--k-sunken);
+  border: 1.5px solid color-mix(in srgb, var(--k-text) 32%, var(--k-border)); transition: background .2s, border-color .2s;
+}
+.aui-toggle__track::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 13px; height: 13px;
+  border-radius: min(999px, calc(var(--k-r) * 4)); background: var(--k-text-2); transition: translate .2s var(--k-ease), background .2s;
+}
+.aui-toggle[aria-checked="true"] .aui-toggle__track { background: var(--k-primary); border-color: var(--k-primary); }
+.aui-toggle[aria-checked="true"] .aui-toggle__track::after { translate: 16px 0; background: var(--k-on-primary); }
+.aui-toggle[aria-checked="true"]:dir(rtl) .aui-toggle__track::after { translate: -16px 0; }
+.aui-toggle__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.aui-toggle__label { font-weight: 500; }
+.aui-toggle__hint { font-size: .86em; color: var(--k-text-2); }
+.aui-toggle[disabled] { opacity: .55; cursor: default; }
+/* Forced colors drop every background: the thumb and "on" keep theirs. */
+@media (forced-colors: active) {
+  .aui-toggle { border: 1px solid transparent; padding-inline: 8px; }
+  .aui-toggle__track::after { background: ButtonText; }
+  .aui-toggle[aria-checked="true"] .aui-toggle__track { background: Highlight; forced-color-adjust: none; border-color: Highlight; }
+  .aui-toggle[aria-checked="true"] .aui-toggle__track::after { background: HighlightText; }
+}
+
+/* Checkbox */
+.aui-check { display: inline-flex; align-items: center; gap: 10px; min-height: var(--k-target); cursor: pointer; }
+.aui-check__box {
+  appearance: none; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--k-text) 32%, var(--k-border)); border-radius: max(3px, calc(var(--k-r) * .75));
+  background: var(--k-paper); cursor: pointer; transition: background .12s, border-color .12s;
+}
+.aui-check__box:checked, .aui-check__box:indeterminate { background: var(--k-primary); border-color: var(--k-primary); }
+.aui-check__box:checked::after { content: ""; width: 4px; height: 8px; margin-block-start: -2px; border: solid var(--k-on-primary); border-width: 0 2px 2px 0; rotate: 45deg; }
+.aui-check__box:indeterminate::after { content: ""; width: 8px; height: 2px; background: var(--k-on-primary); border-radius: 1px; }
+.aui-check__box:disabled { opacity: .55; cursor: default; }
+
+/* Badge (status) */
+.aui-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; padding-inline-start: 7px; border-radius: calc(var(--k-r) * 100);
+  font-size: .79em; font-weight: 500; line-height: 1.6; white-space: nowrap; --tone: var(--k-text-2);
+  color: color-mix(in srgb, var(--tone) 65%, var(--k-text)); background: color-mix(in srgb, var(--tone) 12%, var(--k-paper));
+}
+.aui-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--tone); flex: none; }
+.aui-badge--primary { --tone: var(--k-primary); }
+.aui-badge--success { --tone: var(--k-success); }
+.aui-badge--warning { --tone: var(--k-warning); }
+.aui-badge--error { --tone: var(--k-error); }
+
+/* Chip (selectable) */
+.aui-chip {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(28px, var(--k-target) * 3 - 88px);
+  padding: 0 12px; border-radius: calc(var(--k-r) * 100); border: 1px solid var(--k-border);
+  background: var(--k-paper); color: var(--k-text); font: inherit; font-size: .93em; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.aui-chip:hover { background: var(--k-hover); }
+.aui-chip[aria-pressed="true"] { background: var(--k-tint); border-color: color-mix(in srgb, var(--k-primary) 45%, var(--k-border)); color: color-mix(in srgb, var(--k-primary) 80%, var(--k-text)); font-weight: 500; }
+.aui-chip[disabled] { opacity: .55; cursor: default; }
+
+/* Avatar */
+.aui-avatar { position: relative; flex: none; display: inline-grid; place-items: center; overflow: hidden; font-weight: 600; letter-spacing: .02em; background: var(--k-tint-2); color: var(--k-primary); }
+.aui-avatar--circle { border-radius: 50%; }
+.aui-avatar--square { border-radius: var(--k-r-md); }
+.aui-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Progress */
+.aui-progress { position: relative; display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--k-hover); --tone: var(--k-primary); }
+.aui-progress--success { --tone: var(--k-success); }
+.aui-progress--warning { --tone: var(--k-warning); }
+.aui-progress--error { --tone: var(--k-error); }
+.aui-progress__fill { display: block; block-size: 100%; border-radius: inherit; background: var(--tone); transition: inline-size .4s var(--k-ease); }
+.aui-progress--segments { display: flex; gap: 4px; overflow: visible; background: none; }
+.aui-progress__seg { flex: 1; height: 6px; border-radius: 999px; background: var(--k-hover); transition: background .4s var(--k-ease); }
+.aui-progress__seg[data-state="done"] { background: var(--tone); }
+.aui-progress__seg[data-state="current"] { background: color-mix(in srgb, var(--tone) 32%, var(--k-paper)); }
+
+/* Sparkline */
+.aui-spark { display: block; width: 100%; height: 34px; color: var(--k-primary); }
+
+/* Skeleton: bones tinted from the text color, so they read on any paper */
+.aui-bone { position: relative; display: block; overflow: hidden; flex: none; max-width: 100%;
+  border-radius: max(2px, calc(var(--k-r) * .75)); background: color-mix(in srgb, var(--k-text) 8%, var(--k-paper)); }
+.aui-bone::after { content: ""; position: absolute; inset: 0; translate: -100% 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-paper) 65%, transparent), transparent);
+  animation: aui-shimmer 1.5s ease-in-out infinite; animation-delay: var(--aui-delay, 0s); }
+.aui-bone:dir(rtl)::after { translate: 100% 0; animation-direction: reverse; }
+.aui-bone--round { border-radius: 50%; }
+.aui-bone--box { border-radius: var(--k-r-md); }
+/* In a server frame: a number or a date with its room kept and its text not shown. */
+.aui-bone--text { display: inline; color: transparent; }
+.aui-bone--text::after { content: none; }
+.aui-bone-svg { fill: transparent; }
+/* Bone sizes as classes, for the React server render: a strict CSP (style-src without 'unsafe-inline') refuses
+   style attributes in server HTML. Only the widths and heights in use (a test checks that each one is here), and the
+   shimmer's stagger. */
+.aui-bone--w28 { width: 28%; } .aui-bone--w40 { width: 40%; } .aui-bone--w46 { width: 46%; } .aui-bone--w56 { width: 56%; } .aui-bone--w58 { width: 58%; } .aui-bone--w72 { width: 72%; }
+.aui-bone--x12 { width: 12px; } .aui-bone--x44 { width: 44px; } .aui-bone--x96 { width: 96px; } .aui-bone--x120 { width: 120px; }
+.aui-bone--h9 { height: 9px; } .aui-bone--h12 { height: 12px; } .aui-bone--h14 { height: 14px; } .aui-bone--h24 { height: 24px; }
+.aui-bone--d0 { --aui-delay: 0ms; } .aui-bone--d1 { --aui-delay: 90ms; } .aui-bone--d2 { --aui-delay: 180ms; } .aui-bone--d3 { --aui-delay: 270ms; } .aui-bone--d4 { --aui-delay: 360ms; } .aui-bone--d5 { --aui-delay: 450ms; } .aui-bone--d6 { --aui-delay: 540ms; } .aui-bone--d7 { --aui-delay: 630ms; } .aui-bone--d8 { --aui-delay: 720ms; } .aui-bone--d9 { --aui-delay: 810ms; }
+.aui-sk-lines { display: flex; flex-direction: column; gap: 10px; }
+.aui-sk-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.aui-sk-rows { display: flex; flex-direction: column; }
+.aui-sk-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.aui-sk-row + .aui-sk-row { border-block-start: 1px solid var(--k-divider); }
+.aui-sk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+.aui-sk-tile { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: var(--k-r-md); background: var(--k-sunken); }
+.aui-sk-tile .aui-bone { background: color-mix(in srgb, var(--k-text) 9%, var(--k-sunken)); }
+.aui-sk-fields { display: flex; flex-direction: column; gap: 14px; }
+.aui-sk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 16px; }
+.aui-state--loading { animation-delay: .12s; }
+
+/* Empty */
+.aui-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px 8px; }
+.aui-empty__art { display: grid; place-items: center; width: 52px; height: 52px; margin-block-end: 12px; border-radius: var(--k-r-lg);
+  color: var(--k-text-2); background: var(--k-sunken); border: 1.5px dashed var(--k-border); }
+.aui-empty__title, .aui-error__title { margin: 0; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+.aui-empty__text, .aui-error__text { margin: 4px 0 0; color: var(--k-text-2); font-size: .93em; max-width: 42ch; }
+.aui-empty .aui-btn { margin-block-start: 14px; }
+
+/* Error */
+.aui-error__main { display: flex; gap: 12px; align-items: flex-start; }
+.aui-error__main > div { flex: 1; min-width: 0; }
+.aui-error__chip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--k-r-md); color: var(--k-error);
+  background: color-mix(in srgb, var(--k-error) 11%, var(--k-paper)); border: 1px solid color-mix(in srgb, var(--k-error) 22%, var(--k-paper)); }
+.aui-error__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-block-start: 14px; margin-inline-start: 44px; }
+.aui-error__note { margin: 0; font-size: .86em; color: var(--k-text-2); }
+.aui-error__details { margin-block-start: 12px; margin-inline-start: 44px; font-size: .86em; }
+.aui-error__details summary { display: inline-flex; align-items: center; gap: 4px; min-height: max(24px, var(--k-target) * 3 - 88px); cursor: pointer; color: var(--k-text-2); list-style: none; border-radius: var(--k-r); }
+/* ↑ 24px, or the whole 44px where targets are 44px. */
+.aui-error__details summary::-webkit-details-marker { display: none; }
+.aui-error__details[open] summary .aui-icon { rotate: 90deg; }
+.aui-error__details[open] summary .aui-icon:dir(rtl) { rotate: -90deg; }
+.aui-error__details pre { margin: 8px 0 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: .93em/1.5 var(--k-mono);
+  color: var(--k-text-2); background: var(--k-sunken); border: 1px solid var(--k-muted-border); border-radius: var(--k-r-md); }
+.aui[data-size="compact"] :is(.aui-error__actions, .aui-error__details) { margin-inline-start: 0; }
+@container (max-width: 300px) { .aui-error__actions, .aui-error__details { margin-inline-start: 0; } }
+
+/* Form fields (form-fields.ts: FormApproval, Wizard, FormCanvas) */
+.aui-formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: start; }
+.aui-formgrid > * { min-width: 0; }
+.aui-field--wide { grid-column: 1 / -1; }
+.aui-field__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 18px; }
+.aui-field__top > .aui-field__label { min-width: 0; overflow-wrap: anywhere; }
+.aui-formfield > :is(.aui-field__hint, .aui-field__error) { font-size: .79em; }
+.aui-formfield > .aui-field__error { display: flex; align-items: center; gap: 4px; }
+.aui-fieldmark { display: inline-flex; flex: none; align-items: center; gap: 3px; font-size: .72em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--k-primary); }
+.aui-fieldmark[data-edited="true"] { color: var(--k-text-2); }
+/* Filled in by the agent, until the user changes it. */
+.aui-field--ai:not(.aui-field--invalid) .aui-input { background: color-mix(in srgb, var(--k-primary) 3%, var(--k-paper)); border-style: dashed; }
+.aui-field--ai:not(.aui-field--invalid) .aui-input:not(:focus-visible):where(:not([type="date"]:focus-within)) { border-color: color-mix(in srgb, var(--k-primary) 38%, var(--k-border)); }
+.aui-input--mono { font-family: var(--k-mono); font-size: .93em; }
+/* The text before a value ("$"): the value starts after it. */
+.aui-affix { position: relative; display: block; }
+.aui-affix[data-chars="2"] { --aui-affix: 2ch; } .aui-affix[data-chars="3"] { --aui-affix: 3ch; } .aui-affix[data-chars="4"] { --aui-affix: 4ch; } .aui-affix[data-chars="5"] { --aui-affix: 5ch; } .aui-affix[data-chars="6"] { --aui-affix: 6ch; } .aui-affix[data-chars="7"] { --aui-affix: 7ch; } .aui-affix[data-chars="8"] { --aui-affix: 8ch; }
+.aui-affix__text { position: absolute; inset-inline-start: 11px; top: 50%; translate: 0 -50%; color: var(--k-text-2); pointer-events: none; }
+.aui-affix > .aui-input { padding-inline-start: calc(15px + var(--aui-affix, 1ch)); }
+/* A textarea as high as its text: the same text, unseen, in the same cell. */
+.aui-grow { display: grid; }
+.aui-grow > .aui-input, .aui-grow::after { grid-area: 1 / 1; min-width: 0; }
+.aui-grow > .aui-input { resize: none; overflow: hidden; }
+.aui-grow::after { content: attr(data-text) " "; visibility: hidden; padding: 9px 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: break-word; }
+.aui .aui-grow::after { font-size: var(--k-fs-field); }
+/* Why a submit failed (core/settle.ts). */
+.aui-failed {
+  display: flex; gap: 8px; align-items: flex-start; margin-block-start: 14px; padding: 10px 12px; font-size: .93em; border-radius: var(--k-r-md);
+  color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-error) 9%, var(--k-paper));
+  border: 1px solid color-mix(in srgb, var(--k-error) 30%, var(--k-paper));
+}
+.aui-failed .aui-icon { margin-block-start: 2px; }
+/* The button bar at the bottom of the card. */
+.aui-formbar {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  margin: 16px calc(-1 * var(--k-pad)) calc(-1 * var(--k-pad)); padding: 12px var(--k-pad);
+  border-block-start: 1px solid var(--k-divider); background: var(--k-sunken);
+  border-end-start-radius: var(--k-r-lg); border-end-end-radius: var(--k-r-lg);
+}
+/* What was saved. */
+.aui-okchip { background: color-mix(in srgb, var(--k-success) 14%, var(--k-paper)); color: var(--k-success); }
+.aui-formdl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 14px 0 0; font-size: .93em; }
+.aui-formdl dt { color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-formdl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; white-space: pre-line; }
+@container (max-width: 300px) { .aui-formgrid { grid-template-columns: minmax(0, 1fr); } }
+.aui[data-size="compact"] .aui-formgrid { grid-template-columns: minmax(0, 1fr); }
+
+/* The plot: the drawing Chart and ReportCanvas share (plot.ts). Series colors come from the theme's primary, so every
+   brand has its own palette; what tells the series apart without color (marks, textures, dashes) is in the drawing. */
+.aui-plot { position: relative; height: 172px; margin: 0 -2px; touch-action: pan-y; border-radius: var(--k-r-md); -webkit-tap-highlight-color: transparent; }
+.aui-plot:focus { outline: none; }
+.aui-plot:focus-visible { outline: 2px solid var(--k-primary); outline-offset: 4px; }
+.aui-plot--s0 { color: var(--k-primary); }
+.aui-plot--s1 { color: color-mix(in oklab, var(--k-primary) 52%, var(--k-text)); }
+.aui-plot--s2 { color: color-mix(in oklch, var(--k-primary) 45%, var(--k-warning)); }
+.aui-plot--s3 { color: color-mix(in oklab, var(--k-primary) 40%, var(--k-paper)); }
+.aui-plot--s4 { color: color-mix(in oklab, var(--k-text-2) 55%, var(--k-paper)); }
+.aui-plot--cmp { color: color-mix(in srgb, var(--k-text-2) 72%, var(--k-paper)); }
+/* Time runs left to right in every language, as in Sparkline. */
+.aui-plot__svg { display: block; width: 100%; height: 100%; overflow: visible; direction: ltr; }
+.aui-plot__svg text { fill: var(--k-text-2); font-size: 11px; font-family: inherit; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.aui-plot__grid line { stroke: color-mix(in srgb, var(--k-divider) 75%, var(--k-paper)); shape-rendering: crispEdges; }
+.aui-plot__grid .aui-plot__base { stroke: var(--k-border); }
+.aui-plot__band { fill: var(--k-hover); }
+.aui-plot__cross { stroke: var(--k-text-2); stroke-opacity: .45; shape-rendering: crispEdges; }
+.aui-plot__bar { transition: opacity .15s; }
+.aui-plot__bar--dim { opacity: .42; }
+.aui-plot__mark { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 3; transition: opacity .15s; }
+.aui-plot__markbg { stroke: var(--k-paper); stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.aui-plot__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.aui-plot__line--cmp { stroke-width: 1.75; stroke-dasharray: 4 4; }
+.aui-plot__halo { fill: currentColor; opacity: .16; }
+.aui-plot__end { fill: currentColor; stroke: var(--k-paper); stroke-width: 2; }
+.aui-plot__dot { fill: var(--k-paper); stroke: currentColor; stroke-width: 2.25; }
+.aui-plot__tex { fill: none; stroke: var(--k-paper); stroke-width: 1.4; opacity: .6; }
+.aui-plot__texdot { fill: var(--k-paper); opacity: .75; }
+.aui-plot__none { margin: 0; display: grid; place-items: center; height: 100%; color: var(--k-text-2); font-size: .86em; }
+
+/* Up, down or flat */
+.aui-plot__delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; padding-inline-start: 4px; border-radius: 999px; font-size: .79em; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.aui-plot__delta[data-tone="good"] { color: color-mix(in srgb, var(--k-success) 82%, var(--k-text)); background: color-mix(in srgb, var(--k-success) 12%, var(--k-paper)); }
+.aui-plot__delta[data-tone="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-error) 12%, var(--k-paper)); }
+.aui-plot__delta[data-tone="flat"] { color: var(--k-text-2); background: var(--k-hover); padding-inline-start: 6px; }
+
+/* The legend: each key shows or hides its series. */
+.aui-plot__legend { display: flex; flex-wrap: wrap; gap: 2px; margin-block: -4px 6px; margin-inline-start: -8px; }
+.aui-plot__key {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: max(28px, var(--k-target) * 3 - 88px); min-width: max(28px, var(--k-target) * 3 - 88px); max-width: 100%; padding: 0 8px; margin: 0;
+  border: 0; border-radius: var(--k-r-md); background: none; color: var(--k-text-2); font: inherit; font-size: .86em; cursor: pointer; transition: background .15s, color .15s;
+}
+.aui-plot__key:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-plot__key:focus-visible { outline: 2px solid var(--k-primary); outline-offset: -2px; }
+.aui-plot__key[aria-pressed="false"] .aui-plot__name { text-decoration: line-through; text-decoration-thickness: 1px; }
+.aui-plot__key[aria-pressed="false"] .aui-plot__sw { opacity: .4; }
+.aui-plot__key[aria-disabled="true"] { cursor: default; }
+.aui-plot__key[aria-disabled="true"]:hover { background: none; color: var(--k-text-2); }
+.aui-plot__name { min-width: 0; overflow-wrap: anywhere; text-align: start; }
+.aui-plot__sw { flex: none; width: 16px; height: 10px; overflow: visible; direction: ltr; }
+.aui-plot__sw[viewBox="0 0 10 10"] { width: 10px; }
+.aui-plot__swline { stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
+.aui-plot__swbar { rx: min(var(--k-r), 3px); }
+.aui-plot__swmark { fill: currentColor; stroke: var(--k-paper); stroke-width: 1.25; }
+
+/* The readout, at the point under the pointer. Placed by the drawing, from the left. */
+.aui-plot__tip {
+  position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; display: grid; gap: 4px; min-width: 132px; max-width: 100%;
+  padding: 8px 10px; border: 1px solid var(--k-border); border-radius: var(--k-r-md); color: var(--k-text);
+  background: color-mix(in srgb, var(--k-paper) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: var(--k-shadow); font-size: .79em; line-height: 1.35; white-space: nowrap;
+}
+.aui-plot__tip--move { transition: left .14s var(--k-ease), top .14s var(--k-ease); }
+.aui-plot__tip strong { font-weight: 600; margin-block-end: 1px; }
+.aui-plot__row { display: flex; align-items: center; gap: 6px; color: var(--k-text-2); }
+.aui-plot__row b { margin-inline-start: auto; padding-inline-start: 14px; color: var(--k-text); font-weight: 600; }
+.aui-plot__row--total { margin-block-start: 2px; padding-block-start: 5px; border-block-start: 1px solid var(--k-divider); }
+.aui-plot__row .aui-plot__delta { font-size: 1em; }
+/* A report's legend: names only. */
+.aui-plot__names { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: .79em; color: var(--k-text-2); }
+.aui-plot__names li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+/* Once, as it comes in: lines draw, bars grow. Not in the server's frame, and not with reduced motion (core). */
+.aui:not([data-ssr]) > * .aui-plot__bar { transform-box: fill-box; transform-origin: 50% 100%; animation: aui-plot-grow .62s var(--k-ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.aui:not([data-ssr]) > * .aui-plot__line--main { stroke-dasharray: 1; animation: aui-plot-draw 1.05s var(--k-ease) both; }
+.aui:not([data-ssr]) > * :is(.aui-plot__area, .aui-plot__line--cmp, .aui-plot__end, .aui-plot__halo, .aui-plot__mark, .aui-plot__markbg) { animation: aui-plot-fade .6s .4s ease-out backwards; }
+@keyframes aui-plot-grow { from { transform: scaleY(0); } }
+@keyframes aui-plot-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes aui-plot-fade { from { opacity: 0; } }
+
+/* High contrast: the reader's own colors, which stand out from their background whatever it is. */
+@media (forced-colors: active) {
+  .aui-plot, .aui-plot__sw { --k-text-2: CanvasText; --k-paper: Canvas; --k-divider: color-mix(in srgb, CanvasText 35%, Canvas); }
+  .aui-plot__series, .aui-plot__sw { forced-color-adjust: none; }
+  .aui-plot--s0 { color: CanvasText; }
+  .aui-plot--s1 { color: color-mix(in srgb, Highlight 75%, CanvasText); } /* Highlight alone is only promised to fit its own text */
+  .aui-plot--s2 { color: LinkText; }
+  .aui-plot--s3 { color: GrayText; }
+  .aui-plot--s4 { color: color-mix(in srgb, CanvasText 60%, Canvas); }
+  .aui-plot--cmp { color: GrayText; }
+  .aui-plot__key { border: 1px solid ButtonBorder; }
+}
+
+/* A card that waits for a choice (src/core/settle.ts): why it failed, and the line it becomes after the answer. */
+.aui-outcome__list { width: 100%; margin: 2px 0 0; padding: 0; list-style: none; max-height: 168px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-block: 1px solid var(--k-divider); }
+.aui-outcome__row { display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: space-between; padding: 7px 0; overflow-wrap: anywhere; }
+.aui-outcome__row + .aui-outcome__row { border-block-start: 1px solid var(--k-divider); }
+.aui-outcome__row small { font-size: .96em; color: var(--k-text-2); }
+.aui-outcome__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
+.aui-choice { padding: 12px 14px; }
+.aui-choice > * { animation: aui-in .28s var(--k-ease) both; }
+.aui-choice[data-phase="cancelled"] { box-shadow: none; background: var(--k-sunken); }
+.aui-choice__line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.aui-choice[data-phase="cancelled"] .aui-choice__line { gap: 8px; color: var(--k-text-2); font-size: .93em; }
+.aui-choice__ok { width: 28px; height: 28px; background: color-mix(in srgb, var(--k-success) 14%, var(--k-paper)); color: var(--k-success); }
+.aui-choice__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aui-choice__lead { color: var(--k-text-2); }
+.aui-choice__text strong { font-weight: 600; }
+.aui-choice__text .aui-card__sub { margin-block-start: 1px; }
+.aui-choice__end { flex: none; font-weight: 600; white-space: nowrap; }
+.aui-choice__end small { font-weight: 400; font-size: .86em; color: var(--k-text-2); }
