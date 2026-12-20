@@ -85,16 +85,20 @@ export function loadDenylist(list = process.env.HYGIENE_DENYLIST || (existsSync(
   return { hashes, patterns: INTERNAL };
 }
 
+/** The JavaScript a build wrote (the package's, the site's): its variables have names of one or two letters. */
+const BUILT_JS = /^(?:site\/)?dist\/.*\.m?js$/;
+
 /** Findings in one text: { file, line, kind: "name" | "secret" | "internal", what }. */
 export function scanText(text, file, deny = loadDenylist()) {
   const out = [];
+  const minified = BUILT_JS.test(file) ? 2 : 1;
   text.split("\n").forEach((line, i) => {
     const words = line.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     for (let n = 1; n <= 3; n++) {
       for (let j = 0; j + n <= words.length; j++) {
         const gram = words.slice(j, j + n);
-        // Several one-letter words in a row are minified identifiers (f(x,y,z)), not a name written out.
-        if (n > 1 && gram.every((w) => w.length === 1)) continue;
+        // Several one-letter words in a row are minified identifiers (f(x,y,z)), not a name written out. In built JavaScript two-letter ones are too (a,bc={}).
+        if (n > 1 && gram.every((w) => w.length <= minified)) continue;
         if (deny.hashes.has(sha(gram.join("")))) {
           out.push({ file, line: i + 1, kind: "name", what: "a name on the denylist" });
           n = 4;

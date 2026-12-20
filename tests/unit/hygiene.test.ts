@@ -83,6 +83,20 @@ describe("hygiene scan", () => {
     expect(scanText("built for xy z", "x.md", short)[0]?.kind).toBe("name");
   });
 
+  it("in built JavaScript, one- and two-letter words next to each other are minified code too; a whole name there, and a split one anywhere else, is still found", () => {
+    const short = { ...deny, hashes: new Set([hash("xyz")]) }, minified = 'var q=(e,t,x)=>e===1?t:x,yz={label:"Code"};';
+    for (const file of ["dist/cdn/a.mjs", "dist/cdn/a.js", "site/dist/assets/a.js"]) {
+      expect(scanText(minified, file, short), file).toEqual([]);
+      expect(scanText('var q={label:"Built for XYZ"};', file, short)[0]?.kind, file).toBe("name");
+    }
+    for (const file of ["src/core/a.ts", "scripts/a.mjs", "docs/a.md", "dist/docs/a.md", "dist/components.json"]) {
+      expect(scanText(minified, file, short)[0]?.kind, file).toBe("name");
+    }
+    // Longer pieces are words, in a built file too.
+    const long = { ...deny, hashes: new Set([hash("acmeco")]) };
+    expect(scanText('var q={label:"Acme Co"};', "dist/cdn/a.mjs", long)[0]?.kind).toBe("name");
+  });
+
   it("passes clean text", () => {
     expect(scanText("const x = 1; // https://example.com", "a.ts", deny)).toEqual([]);
   });
