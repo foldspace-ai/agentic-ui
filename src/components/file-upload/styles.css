@@ -1,0 +1,12 @@
+/* FileUpload. Logical properties only, so RTL mirrors. */
+aui-file-upload { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-file-upload__header { margin-block-end: 10px; }
+.aui-file-upload__note { margin: 0 0 10px; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-file-upload__template { margin-block-end: 8px; padding: 0; white-space: normal; text-align: start; }
+.aui-file-upload__error:not([hidden]) { margin-block-start: 10px; }
+
+.aui-file-upload__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-block-start: 12px; }
+.aui-file-upload__status { flex: 1 1 auto; min-width: 0; font-size: .96em; color: var(--k-text-2); font-variant-numeric: tabular-nums; }
+.aui-file-upload__stop { margin-inline-end: auto; }
+
+.aui-file-upload__sk-drop { display: grid; justify-items: center; gap: 8px; padding: 18px 12px; border: 1.5px dashed var(--k-border); border-radius: var(--k-r-md); }

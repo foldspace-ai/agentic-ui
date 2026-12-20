@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Inside an open shadow root (how some hosts embed components). The CSS is linked inside the root. -->
+<html lang="en"><head><meta charset="utf-8"><title>Shadow root</title>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+</head><body>
+<div id="host"></div>
+<script type="module">
+  import { KpiTiles, applyTheme } from "@foldspace/agentic-ui";
+  const shadow = document.getElementById("host").attachShadow({ mode: "open" });
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "/dist/agentic-ui.css";
+  const scope = document.createElement("div");
+  scope.id = "scope";
+  const mounted = document.createElement("div");
+  mounted.id = "mounted";
+  const tag = document.createElement("aui-kpi-tiles");
+  tag.id = "tag";
+  scope.append(mounted, tag);
+  shadow.append(link, scope);
+  applyTheme(scope, { mode: "dark", primary: "#7c3aed", motion: "none" });
+  await new Promise((r) => link.addEventListener("load", r, { once: true }));
+  KpiTiles.mount(mounted, { data: window.KPI_DATA, locale: "en-US" });
+  tag.data = window.KPI_DATA;
+  window.ready = true;
+</script>
+</body></html>

@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/FormApprovalData",
+  "definitions": {
+    "FormApprovalData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name the record, e.g. \"New deal\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. where the draft comes from."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has a page's room (size \"full\"). Default: pencil."
+        },
+        "note": {
+          "type": "string",
+          "description": "The agent's one-line note above the fields. In a chat, where its message is right above the card, it shows only without a subtitle."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FormField"
+          },
+          "description": "The fields, in order. In a chat each filled one is a line (its name and value) that opens where the user presses it; the ones that still need a value are open.",
+          "maxItems": 12
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "Name the action, e.g. \"Create deal\". Default \"Save\"."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The submit button while the save runs, e.g. \"Creating…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "The cancel button. Default \"Cancel\"."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "The line the card shows after Cancel. Default \"Cancelled. Nothing was saved.\""
+        },
+        "receipt": {
+          "$ref": "#/definitions/FormReceipt",
+          "description": "What the card shows after the form was saved."
+        }
+      },
+      "required": [
+        "title",
+        "fields"
+      ],
+      "description": "FormApproval data: a create or edit form the agent drafted. Nothing is written until the user approves it."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "FormField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of its value in onSubmit, e.g. \"amount\". One per field."
+        },
+        "label": {
+          "type": "string",
+          "description": "The field's name, e.g. \"Close date\"."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "email",
+            "number",
+            "date",
+            "select",
+            "textarea",
+            "file"
+          ],
+          "description": "Default: text."
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UploadedFile"
+              }
+            }
+          ],
+          "description": "The value now. A date as yyyy-mm-dd, a select as its option's value (or label), files as a list of { id, name }."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "The form can't be approved while it is empty."
+        },
+        "aiFilled": {
+          "type": "boolean",
+          "description": "The agent filled this in: a dashed border and a \"Suggested\" mark until the user edits it."
+        },
+        "wide": {
+          "type": "boolean",
+          "description": "The full row in the two-column layout (a textarea and files always are)."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/FormOption"
+              }
+            ]
+          },
+          "description": "select: the choices, as plain texts or { value, label }. The first 300 are shown."
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "Shown while the field is empty."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A short line under the field, e.g. \"Not mentioned on the call\"."
+        },
+        "prefix": {
+          "type": "string",
+          "description": "Shown inside the field, before the value, e.g. \"$\". Up to 8 characters."
+        },
+        "rows": {
+          "type": "number",
+          "description": "textarea: its lines while it is empty. Default 3. It grows with the text."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number shows on the receipt."
+        },
+        "accept": {
+          "type": "string",
+          "description": "file: the files that can be used, as on a file input: \".pdf,.png\" or \"image/*\". Default: every file."
+        },
+        "maxSize": {
+          "type": "number",
+          "description": "file: the largest one, in bytes. Default: any size."
+        },
+        "maxFiles": {
+          "type": "number",
+          "description": "file: the most files. Default: any number."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack)."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "One field of the form. A field without an id or a label, and one whose id was used before, is skipped."
+    },
+    "UploadedFile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "A file that is uploaded, as the app and the agent get it. Never its content."
+    },
+    "FormOption": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "What onSubmit gets."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the user sees."
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "description": "One choice of a select field."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "FormReceipt": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Default \"Saved\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "The line under it. Default: the values of the first fields."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the fields whose values make that line, in place of the subtitle."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A link to the saved record. A { url } from onSubmit wins. Unsafe URLs (javascript:, …) are dropped."
+        }
+      },
+      "description": "What the card shows after the form was saved."
+    }
+  }
+}

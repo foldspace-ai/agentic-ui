@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Every component in its three forms (JS mount, element, React), mounted and unmounted by the test.
+     The test's init script counts the page's live timers, animation frames and observers. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mount and unmount</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/every-data.js"></script>
+<script src="/tests/fixtures/.build/leaks-react.js"></script>
+<style>#host { width: 720px; }</style>
+</head><body>
+<div id="host"></div>
+<script>
+  /** A component by its name ("OnboardingCanvas.Card" is the canvas's card), and its tag. */
+  const C = (name) => name.split(".").reduce((x, key) => x[key], AgenticUI);
+  const tag = (name) => "aui" + name.replace(".", "").replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+  const host = document.getElementById("host");
+  /** One mount of a component in one form; returns its unmount. */
+  window.mountOnce = (form, name, extra = {}) => {
+    const props = { data: FIXTURES[name.split(".")[0]].default.data, locale: "en-US", ...extra };
+    if (form === "js") {
+      const el = host.appendChild(document.createElement("div"));
+      const handle = C(name).mount(el, props);
+      return () => { handle.destroy(); el.remove(); };
+    }
+    if (form === "element") {
+      const el = document.createElement(tag(name));
+      Object.assign(el, props);
+      host.append(el);
+      return () => el.remove();
+    }
+    LeakReact.mount(host, name, props);
+    return () => LeakReact.unmount();
+  };
+  /** n mounts and unmounts, each in its own task like an SPA's route changes. */
+  window.cycle = async (form, name, n) => {
+    for (let i = 0; i < n; i++) {
+      const unmount = mountOnce(form, name);
+      await Promise.resolve();
+      unmount();
+      await Promise.resolve();
+    }
+    await new Promise((r) => setTimeout(r, 0));
+  };
+</script>
+</body></html>

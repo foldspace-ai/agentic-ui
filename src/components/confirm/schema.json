@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ConfirmData",
+  "definitions": {
+    "ConfirmData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name the change, e.g. \"Add 5 seats\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"Team plan · billed monthly\"."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has a page's room (size \"full\") and in its empty and error states. Default: shield (alert when destructive)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "One sentence: what happens when the user confirms."
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ConfirmChange"
+          },
+          "description": "Before and after rows. In a chat the first 5 show, with a button for the rest; 100 at most."
+        },
+        "impact": {
+          "type": "string",
+          "description": "One line on how far the change reaches, e.g. \"Affects 42 contacts\"."
+        },
+        "impactIcon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The impact line's icon. Default: info."
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "default",
+            "destructive"
+          ],
+          "description": "\"destructive\": an alert note, an error-colored confirm button with a trash icon, optional type-to-confirm."
+        },
+        "warning": {
+          "type": "string",
+          "description": "Destructive: the alert note. Default \"This can't be undone.\""
+        },
+        "confirmWord": {
+          "type": "string",
+          "description": "Destructive: the user types this word before the confirm button unlocks."
+        },
+        "confirmLabel": {
+          "type": "string",
+          "description": "Name the action, e.g. \"Delete 3 automations\", not \"OK\"."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The confirm button while the change runs, e.g. \"Deleting…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "The cancel button. Default \"Cancel\"."
+        },
+        "removedLabel": {
+          "type": "string",
+          "description": "The tag on a removed row. Default \"Removed\"."
+        },
+        "done": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "link": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string",
+                  "format": "safe-url"
+                }
+              },
+              "required": [
+                "label",
+                "href"
+              ],
+              "description": "A link on the done line. Unsafe URLs (javascript:, …) are dropped."
+            }
+          },
+          "description": "What the card shows after the change went through."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "The line the card shows after Cancel, e.g. \"Cancelled. Your plan stays at 20 seats.\""
+        }
+      },
+      "required": [
+        "title",
+        "summary"
+      ],
+      "description": "Confirm data: before a consequential change, the user sees exactly what changes and confirms or cancels."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "ConfirmChange": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "What changes, e.g. \"Seats\". For an added or removed item: the item's name. A row without a field is skipped."
+        },
+        "from": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The value now. Omit it for something new."
+        },
+        "to": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The value after. Omit it for something removed."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number value shows."
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "description": "One before/after row. A row without `to` shows as removed, one without `from` as new."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    }
+  }
+}

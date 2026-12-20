@@ -1,0 +1,445 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`snapshots with motion off: the guide and its card: card 1`] = `
+<div>
+  <div
+    class="aui aui-onboarding"
+    data-aui-motion="none"
+    data-size="full"
+    data-state="ready"
+    lang="en-US"
+  >
+    <section
+      aria-label="Set up your workspace"
+      class="aui-canvas-card aui-onboarding__card"
+    >
+      <div
+        class="aui-canvas-card__body"
+      >
+        <h3
+          class="aui-canvas-card__title"
+          title="Set up your workspace"
+        >
+          Set up your workspace
+        </h3>
+        <p
+          class="aui-canvas-card__line"
+          role="status"
+          title="2 of 5 done"
+        >
+          2 of 5 done
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+`;
+
+exports[`snapshots with motion off: the guide and its card: guide 1`] = `
+<div>
+  <div
+    class="aui aui-onboarding"
+    data-aui-motion="none"
+    data-canvas=""
+    data-size="full"
+    data-state="ready"
+    lang="en-US"
+  >
+    <div
+      class="aui-onboarding__page"
+    >
+      <div
+        class="aui-onboarding__inner"
+      >
+        <span
+          class="aui-badge aui-onboarding__eyebrow"
+        >
+          <svg
+            aria-hidden="true"
+            class="aui-icon"
+            fill="none"
+            height="12"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="12"
+          >
+            <path
+              d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
+            />
+            <path
+              d="M4 22v-7"
+            />
+          </svg>
+          Setup guide
+        </span>
+        <h2
+          class="aui-onboarding__title"
+        >
+          Set up your workspace
+        </h2>
+        <p
+          class="aui-onboarding__intro"
+        >
+          Five short steps to get your team's first project live. I'll explain each one as you go, and you can stop any time.
+        </p>
+        <div
+          aria-label="Setup progress"
+          aria-valuemax="5"
+          aria-valuemin="0"
+          aria-valuenow="2"
+          aria-valuetext="2 of 5 done"
+          class="aui-progress aui-progress--segments aui-onboarding__progress"
+          role="progressbar"
+        >
+          <span
+            class="aui-progress__seg"
+            data-state="done"
+          />
+          <span
+            class="aui-progress__seg"
+            data-state="done"
+          />
+          <span
+            class="aui-progress__seg"
+            data-state="current"
+          />
+          <span
+            class="aui-progress__seg"
+            data-state="todo"
+          />
+          <span
+            class="aui-progress__seg"
+            data-state="todo"
+          />
+        </div>
+        <div
+          class="aui-onboarding__progressLabel"
+        >
+          <span
+            class="aui-onboarding__count"
+          >
+            2 of 5 done
+          </span>
+          <span
+            class="aui-onboarding__left"
+          >
+            About 6 min left
+          </span>
+        </div>
+        <ol
+          class="aui-onboarding__steps"
+        >
+          <li
+            class="aui-onboarding__step"
+            data-state="done"
+            data-step="profile"
+          >
+            <span
+              aria-hidden="true"
+              class="aui-onboarding__dot"
+            >
+              <svg
+                aria-hidden="true"
+                class="aui-icon"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+            </span>
+            <div
+              class="aui-onboarding__main"
+            >
+              <button
+                aria-expanded="false"
+                class="aui-onboarding__toggle"
+                type="button"
+              >
+                <span
+                  class="aui-onboarding__stepTitle"
+                >
+                  Complete your profile
+                </span>
+                <span
+                  class="aui-onboarding__meta"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon"
+                    fill="none"
+                    height="12"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="12"
+                  >
+                    <path
+                      d="M20 6 9 17l-5-5"
+                    />
+                  </svg>
+                  Done
+                </span>
+              </button>
+            </div>
+          </li>
+          <li
+            class="aui-onboarding__step"
+            data-state="done"
+            data-step="invite"
+          >
+            <span
+              aria-hidden="true"
+              class="aui-onboarding__dot"
+            >
+              <svg
+                aria-hidden="true"
+                class="aui-icon"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+            </span>
+            <div
+              class="aui-onboarding__main"
+            >
+              <button
+                aria-expanded="false"
+                class="aui-onboarding__toggle"
+                type="button"
+              >
+                <span
+                  class="aui-onboarding__stepTitle"
+                >
+                  Invite your team
+                </span>
+                <span
+                  class="aui-onboarding__meta"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon"
+                    fill="none"
+                    height="12"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="12"
+                  >
+                    <path
+                      d="M20 6 9 17l-5-5"
+                    />
+                  </svg>
+                  Done
+                </span>
+              </button>
+            </div>
+          </li>
+          <li
+            class="aui-onboarding__step"
+            data-current=""
+            data-open=""
+            data-state="todo"
+            data-step="calendar"
+          >
+            <span
+              aria-hidden="true"
+              class="aui-onboarding__dot"
+            >
+              3
+            </span>
+            <div
+              class="aui-onboarding__main"
+            >
+              <button
+                aria-controls="aui-onb-1-s2"
+                aria-expanded="true"
+                class="aui-onboarding__toggle"
+                type="button"
+              >
+                <span
+                  class="aui-onboarding__stepTitle"
+                >
+                  Connect your calendar
+                </span>
+                <span
+                  class="aui-onboarding__meta"
+                >
+                  Up next
+                </span>
+              </button>
+              <div
+                class="aui-onboarding__body"
+                id="aui-onb-1-s2"
+              >
+                <p
+                  class="aui-onboarding__detail"
+                >
+                  Sync Google or Outlook so deadlines and meetings show up next to your tasks. You'll need to approve access once.
+                </p>
+                <div
+                  class="aui-onboarding__actions"
+                >
+                  <button
+                    class="aui-btn aui-btn--primary aui-onboarding__cta"
+                    data-primary=""
+                    type="button"
+                  >
+                    Open integrations
+                    <svg
+                      aria-hidden="true"
+                      class="aui-icon aui-icon--dir"
+                      fill="none"
+                      height="14"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="14"
+                    >
+                      <path
+                        d="m9 18 6-6-6-6"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <p
+                  class="aui-onboarding__auto"
+                >
+                  Checks off by itself when you finish it
+                </p>
+              </div>
+            </div>
+          </li>
+          <li
+            class="aui-onboarding__step"
+            data-state="todo"
+            data-step="project"
+          >
+            <span
+              aria-hidden="true"
+              class="aui-onboarding__dot"
+            >
+              4
+            </span>
+            <div
+              class="aui-onboarding__main"
+            >
+              <button
+                aria-expanded="false"
+                class="aui-onboarding__toggle"
+                type="button"
+              >
+                <span
+                  class="aui-onboarding__stepTitle"
+                >
+                  Create your first project
+                </span>
+                <span
+                  class="aui-onboarding__meta"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon"
+                    fill="none"
+                    height="12"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="12"
+                  >
+                    <path
+                      d="M12 6v6l4 2"
+                    />
+                    <path
+                      d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"
+                    />
+                  </svg>
+                  3 min
+                </span>
+              </button>
+            </div>
+          </li>
+          <li
+            class="aui-onboarding__step"
+            data-state="todo"
+            data-step="notify"
+          >
+            <span
+              aria-hidden="true"
+              class="aui-onboarding__dot"
+            >
+              5
+            </span>
+            <div
+              class="aui-onboarding__main"
+            >
+              <button
+                aria-expanded="false"
+                class="aui-onboarding__toggle"
+                type="button"
+              >
+                <span
+                  class="aui-onboarding__stepTitle"
+                >
+                  Choose your notifications
+                </span>
+                <span
+                  class="aui-onboarding__meta"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="aui-icon"
+                    fill="none"
+                    height="12"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="12"
+                  >
+                    <path
+                      d="M12 6v6l4 2"
+                    />
+                    <path
+                      d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"
+                    />
+                  </svg>
+                  1 min
+                </span>
+              </button>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+`;

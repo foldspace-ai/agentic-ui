@@ -1,0 +1,12 @@
+{
+  "name": "agentic-ui-fixture-mui",
+  "private": true,
+  "description": "MUI, for the code of docs/themes/mui.md (tests/e2e/theme-guides.spec.ts).",
+  "dependencies": {
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/material": "9.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

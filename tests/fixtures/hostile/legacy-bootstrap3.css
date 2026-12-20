@@ -1,0 +1,65 @@
+/* A stand-in for an old Bootstrap 3 build on a host page. Written for this fixture, not copied from Bootstrap:
+   the same kinds of global rules such a page carries (element margins and fonts, a box-sizing reset, form controls,
+   code, utility classes with !important), so the test needs no download. */
+html { font-family: sans-serif; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.42857143; color: #333; background-color: #fff; }
+article, aside, footer, header, nav, section, main { display: block; }
+*, *:before, *:after { box-sizing: border-box; }
+a { color: #337ab7; text-decoration: none; background-color: transparent; }
+a:hover, a:focus { color: #23527c; text-decoration: underline; }
+a:focus { outline: 5px auto -webkit-focus-ring-color; outline-offset: -2px; }
+b, strong { font-weight: bold; }
+small { font-size: 85%; }
+svg:not(:root) { overflow: hidden; }
+h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: 500; line-height: 1.1; color: inherit; margin-top: 20px; margin-bottom: 10px; }
+h1 { font-size: 36px; } h2 { font-size: 30px; } h3 { font-size: 24px; } h4 { font-size: 18px; }
+p { margin: 0 0 10px; }
+ul, ol { margin-top: 0; margin-bottom: 10px; }
+ul ul, ol ul { margin-bottom: 0; }
+del, ins { text-decoration: line-through; background: #fcf8e3; }
+code, kbd, pre { font-family: Menlo, Monaco, Consolas, "Courier New", monospace; }
+code { padding: 2px 4px; font-size: 90%; color: #c7254e; background-color: #f9f2f4; border-radius: 4px; }
+label { display: inline-block; max-width: 100%; margin-bottom: 5px; font-weight: bold; }
+button, input, optgroup, select, textarea { margin: 0; font: inherit; color: inherit; }
+button { overflow: visible; }
+button, select { text-transform: none; }
+button, html input[type="button"], input[type="reset"], input[type="submit"] { -webkit-appearance: button; cursor: pointer; }
+button[disabled], html input[disabled] { cursor: default; }
+input { line-height: normal; }
+input[type="search"] { box-sizing: content-box; -webkit-appearance: textfield; }
+table { border-collapse: collapse; border-spacing: 0; background-color: transparent; }
+td, th { padding: 0; }
+hr { margin-top: 20px; margin-bottom: 20px; border: 0; border-top: 1px solid #eee; }
+
+.container { padding-right: 15px; padding-left: 15px; margin-right: auto; margin-left: auto; width: 750px; }
+.row { margin-right: -15px; margin-left: -15px; }
+.col-xs-6 { position: relative; min-height: 1px; padding-right: 15px; padding-left: 15px; float: left; width: 50%; }
+.clearfix:before, .clearfix:after, .row:before, .row:after, .container:before, .container:after { display: table; content: " "; }
+.clearfix:after, .row:after, .container:after { clear: both; }
+.navbar { position: relative; min-height: 50px; margin-bottom: 20px; border: 1px solid transparent; }
+.navbar-default { background-color: #f8f8f8; border-color: #e7e7e7; }
+.nav { padding-left: 0; margin-bottom: 0; list-style: none; }
+.nav > li { position: relative; display: block; }
+.nav > li > a { position: relative; display: block; padding: 10px 15px; }
+.btn { display: inline-block; padding: 6px 12px; margin-bottom: 0; font-size: 14px; font-weight: normal; line-height: 1.42857143; text-align: center; white-space: nowrap; vertical-align: middle; cursor: pointer; user-select: none; background-image: none; border: 1px solid transparent; border-radius: 4px; }
+.btn-default { color: #333; background-color: #fff; border-color: #ccc; }
+.btn-primary { color: #fff; background-color: #337ab7; border-color: #2e6da4; }
+.form-control { display: block; width: 100%; height: 34px; padding: 6px 12px; font-size: 14px; line-height: 1.42857143; color: #555; background-color: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075); }
+.badge { display: inline-block; min-width: 10px; padding: 3px 7px; font-size: 12px; font-weight: bold; color: #fff; background-color: #777; border-radius: 10px; }
+.label { display: inline; padding: .2em .6em .3em; font-size: 75%; font-weight: bold; color: #fff; border-radius: .25em; }
+.progress { height: 20px; margin-bottom: 20px; overflow: hidden; background-color: #f5f5f5; border-radius: 4px; }
+.close { float: right; font-size: 21px; font-weight: bold; line-height: 1; color: #000; opacity: .2; }
+.card, .tile, .step, .title, .row-item, .icon, .grid { margin: 7px; padding: 9px; border: 3px solid #c00; }
+.active, .open, .current, .done, .error, .disabled { font-weight: 900; background-color: #ff0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.hidden { display: none !important; }
+.show { display: block !important; }
+.invisible { visibility: hidden; }
+.pull-right { float: right !important; }
+.pull-left { float: left !important; }
+.text-center { text-align: center !important; }
+[hidden] { display: none !important; }
+
+@media print {
+  *, *:before, *:after { color: #000 !important; text-shadow: none !important; background: transparent !important; box-shadow: none !important; }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Confirm and OnboardingCanvas inside an open shadow root (how some hosts embed components), mounted from
+     JS and as tags, under one theme scope. The CSS is linked inside the root. Events are recorded outside the root. -->
+<html lang="en"><head><meta charset="utf-8"><title>Shadow root: Confirm and OnboardingCanvas</title>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+</head><body>
+<div id="host"></div>
+<script type="module">
+  import { Confirm, OnboardingCanvas, applyTheme } from "@foldspace/agentic-ui";
+  window.submits = [];
+  window.outside = [];
+  window.steps = [];
+  const host = document.getElementById("host");
+  // Outside the shadow root: the events cross it (composed), retargeted to the host.
+  host.addEventListener("aui-submit", (e) => window.outside.push({ type: e.type, detail: e.detail }));
+  const shadow = host.attachShadow({ mode: "open" });
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "/dist/agentic-ui.css";
+  const scope = document.createElement("div");
+  const box = (id, tag = "div") => {
+    const el = document.createElement(tag);
+    el.id = id;
+    scope.append(el);
+    return el;
+  };
+  const confirmMounted = box("confirm-mounted");
+  const confirmTag = box("confirm-tag", "aui-confirm");
+  const guideMounted = box("guide-mounted");
+  const guideTag = box("guide-tag", "aui-onboarding-canvas");
+  shadow.append(link, scope);
+  applyTheme(scope, { mode: "dark", primary: "#7c3aed", motion: "none" });
+  await new Promise((r) => link.addEventListener("load", r, { once: true }));
+  Confirm.mount(confirmMounted, { data: window.CONFIRM_DATA, locale: "en-US", onSubmit: (result) => { window.submits.push(result); } });
+  confirmTag.locale = "en-US";
+  confirmTag.data = window.CONFIRM_DATA;
+  OnboardingCanvas.mount(guideMounted, {
+    data: window.ONB_DATA, size: "full", locale: "en-US",
+    onStepClick: ({ step }) => { window.steps.push(step.id); return false; },
+  });
+  guideTag.size = "full";
+  guideTag.data = window.ONB_DATA;
+  window.ready = true;
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+/* The look of a form in a chat (Confirm, FormApproval, Wizard): flat rows from edge to edge and a flat button bar, no boxes in the card. */
+.aui-formcard > .aui-card__head { align-items: flex-start; margin-block-end: 10px; }
+.aui-formcard > .aui-card__head > .aui-card__heading { flex: 1; }
+.aui-formcard .aui-card__sub { font-size: .96em; }
+/* Its last line and the bar's are one. */
+.aui-formrows { margin: 0 calc(-1 * var(--k-pad)) -1px; border-block: 1px solid var(--k-divider); }
+.aui-formrows .aui-more__list { margin: 0; padding: 0; }
+.aui-formrows ul { list-style: none; margin: 0; padding: 0; }
+.aui-formrow {
+  appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(34px, var(--k-target)); margin: 0; padding: 5px var(--k-pad);
+  border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere;
+}
+.aui-formrow + .aui-formrow, .aui-formrows > * + .aui-formrow { border-block-start: 1px solid var(--k-divider); }
+button.aui-formrow { cursor: pointer; transition: background .15s; }
+button.aui-formrow:hover { background: var(--k-hover); }
+button.aui-formrow:focus-visible { outline-offset: -2px; border-radius: var(--k-r-md); }
+button.aui-formrow[disabled] { opacity: .55; cursor: default; }
+.aui-formrow__name { flex: 0 0 96px; color: var(--k-text-2); }
+.aui-formrow__value { flex: 1; min-width: 0; font-weight: 500; white-space: pre-line; }
+.aui-formrow > .aui-icon { color: var(--k-text-2); opacity: .7; }
+.aui-formrow:hover > .aui-icon { opacity: 1; color: var(--k-primary); }
+.aui .aui-formbar { flex-wrap: wrap; margin-block-start: 0; padding-block: 10px; background: none; }
+.aui-state > .aui-formbar { margin-block-start: 14px; }
+.aui-formcard .aui-failed { margin-block: 12px; padding: 8px 10px; }
+/* After the answer: one short line, as a Receipt draws it. */
+.aui-card.aui-formcard:is([data-phase="done"], [data-phase="cancelled"]) { padding: 11px var(--k-pad); }
+.aui-card.aui-formcard[data-phase="cancelled"] { box-shadow: none; }
+.aui-formdone { display: flex; align-items: flex-start; gap: 10px; min-width: 0; --tone: var(--k-success); }
+.aui-formdone[data-cancelled] { align-items: center; color: var(--k-text-2); --tone: var(--k-text-2); }
+.aui-formdone > .aui-btn--link { flex: none; align-self: center; min-height: max(24px, var(--k-target) * 3 - 88px); }
+/* Code in a field is as large as any text in one: iOS zooms in on less than 16px. */
+.aui .aui-input--mono { font-size: var(--k-fs-field); }
+/* A form in a chat: each filled field is a line, the open ones have their control. */
+.aui-formlines > * + .aui-formfield, .aui-formlines > * + .aui-formrow { border-block-start: 1px solid var(--k-divider); }
+.aui-formlines > .aui-formrow { border-block-end: 0; }
+.aui-formlines .aui-formrow__value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; }
+.aui-formlines .aui-formrow__value[data-empty] { font-weight: 400; color: var(--k-text-2); }
+.aui-formlines .aui-fieldmark { font-size: 1em; opacity: .85; }
+/* The hint stands at the end of the name's line. */
+.aui-formlines > .aui-formfield { display: grid; grid-template: "name hint" auto "control control" auto "error error" auto / auto minmax(0, 1fr); gap: 4px 10px; align-items: baseline; padding: 7px var(--k-pad) 10px; }
+.aui-formlines > .aui-formfield > * { grid-area: control; min-width: 0; }
+.aui-formlines > .aui-formfield > .aui-field__top { grid-area: name; justify-content: start; gap: 8px; }
+.aui-formlines > .aui-formfield > .aui-field__hint { grid-area: hint; text-align: end; }
+.aui-formlines > .aui-formfield > .aui-field__error { grid-area: error; }
+.aui-formcard .aui-formfield :is(.aui-field__label, .aui-field__hint, .aui-field__error) { font-size: .96em; }
+.aui-formcard .aui-formfield .aui-field__label { font-weight: 500; font-size: 1em; }
+.aui-formcard .aui-fieldmark { font-size: .96em; letter-spacing: 0; text-transform: none; font-weight: 500; }
+.aui-formcard .aui-field--ai:not(.aui-field--invalid) .aui-input { background: var(--k-paper); border-style: solid; }
+.aui-formneeded {
+  padding: 1px 7px; border-radius: min(999px, calc(var(--k-r) * 5)); font-size: .96em; font-weight: 500;
+  color: color-mix(in srgb, var(--k-warning) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-warning) 12%, var(--k-paper));
+}
+.aui-field__error[data-field-error]:focus { outline: none; }
+/* Files: the drop area is one line among the other fields, and a long list scrolls in itself. */
+.aui-formfield .aui-drop__area { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 5px 10px; text-align: start; }
+.aui-formfield .aui-drop__icon { width: 24px; height: 24px; margin: 0; }
+.aui-formfield .aui-drop__icon .aui-icon { width: 14px; height: 14px; }
+.aui-formfield .aui-drop__hint { margin-inline-start: auto; }
+.aui-formfield .aui-drop__files { max-height: 240px; overflow-y: auto; }
+/* Two in a row; the line above a row runs from edge to edge, also where one stands alone in it. */
+@container (width >= 500px) {
+  .aui-formlines { display: grid; grid-template-columns: 1fr 1fr; align-items: start; overflow: clip; }
+  .aui-formlines > * + :is(.aui-formrow, .aui-formfield) { position: relative; border: 0; }
+  .aui-formlines > * + :is(.aui-formrow, .aui-formfield)::before { content: ""; position: absolute; inset: -1px -100vw auto; height: 1px; background: var(--k-divider); }
+  .aui-formlines > :is(.aui-formrow, .aui-formfield) { margin-block-start: 1px; }
+}
+
+/* "Partly done" and "not confirmed" inside a canvas (outcome-box.ts): flat, it stands in the canvas's own footer. */
+.aui-outcome > .aui-receipt { padding: 2px 0; border: 0; border-radius: var(--k-r); outline-offset: 4px; background: none; box-shadow: none; animation: none; }
+.aui-outcome > .aui-receipt > .aui-receipt__actions { width: auto; flex: 1 0 auto; justify-content: flex-end; padding: 0; }
+.aui-outcome > .aui-receipt > .aui-receipt__actions:has(ul) { flex-basis: 100%; }

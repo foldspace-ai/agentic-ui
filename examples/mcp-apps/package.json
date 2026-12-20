@@ -1,0 +1,14 @@
+{
+  "name": "agentic-ui-example-mcp-apps",
+  "private": true,
+  "type": "module",
+  "description": "KpiTiles and Confirm as MCP App views (docs/agents/mcp-apps.md).",
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "esbuild": "0.28.2",
+    "zod": "4.6.7"
+  }
+}

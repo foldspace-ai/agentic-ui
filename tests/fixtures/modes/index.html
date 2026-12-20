@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Every component (ready, loading, error) with the theme's motion left on "auto", so the page's zoom,
+     forced colors and reduced-motion settings are what decide. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zoom, contrast, motion</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<style>body { margin: 16px; font-family: system-ui; } .slot { max-width: 720px; margin-block-end: 16px; }</style>
+</head><body>
+<main id="slots"></main>
+<script>
+  const { KpiTiles, Confirm, OnboardingCanvas } = window.AgenticUI;
+  const slot = () => document.getElementById("slots").appendChild(Object.assign(document.createElement("div"), { className: "slot" }));
+  const common = { locale: "en-US" };
+  KpiTiles.mount(slot(), { ...common, data: window.KPI_DATA });
+  Confirm.mount(slot(), { ...common, data: window.CONFIRM_DATA });
+  Confirm.mount(slot(), { ...common, data: window.CONFIRM_DANGER });
+  OnboardingCanvas.mount(slot(), { ...common, defaultData: { ...window.ONB_DATA, current: "project" }, size: "full", onStepClick: () => false });
+  OnboardingCanvas.Card.mount(slot(), { ...common, data: window.ONB_DATA });
+  KpiTiles.mount(slot(), { ...common, data: window.KPI_DATA, state: "loading" });
+  Confirm.mount(slot(), { ...common, data: window.CONFIRM_DATA, state: { kind: "error", text: "The billing service didn't answer.", details: "HTTP 503" }, onRetry() {} });
+  window.ready = true;
+</script>
+</body></html>

@@ -1,0 +1,179 @@
+/* JobProgress. Logical properties only, so RTL mirrors. */
+aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-job__header { margin-block-end: 0; }
+.aui-job__header > .aui-card__heading { flex: 1; }
+.aui-job__badge { flex: none; }
+.aui-job[data-status="running"] .aui-job__badge i { animation: aui-job-pulse 1.4s ease-in-out infinite; }
+
+/* The meter: the percent, the count, the time, the bar. */
+.aui-job__meter { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 16px; }
+.aui-job__main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.aui-job__percent { font-size: 2em; font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+.aui-job__percent small { font-size: .55em; font-weight: 600; margin-inline: 1px; color: var(--k-text-2); }
+.aui-job__count { font-size: .86em; color: var(--k-text-2); }
+.aui-job__count b, .aui-job__time b { font-weight: 600; color: var(--k-text); }
+.aui-job__time { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; font-size: .82em; color: var(--k-text-2); }
+.aui-job__time > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.aui-job__bar { display: flex; height: 8px; margin-block-start: 10px; overflow: hidden; border-radius: calc(var(--k-r) * 100); background: color-mix(in srgb, var(--k-text) 9%, var(--k-paper)); }
+.aui-job__fill { position: relative; flex: none; height: 100%; overflow: hidden; background: var(--k-primary); transition: inline-size .5s var(--k-ease), background .3s; }
+.aui-job[data-status="running"] .aui-job__fill::after {
+  content: ""; position: absolute; inset: 0; translate: -100% 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-on-primary) 45%, transparent), transparent);
+  animation: aui-shimmer 1.8s ease-in-out infinite;
+}
+.aui-job[data-status="running"] .aui-job__fill:dir(rtl)::after { translate: 100% 0; animation-direction: reverse; }
+.aui-job:is([data-status="done"], [data-status="partial"]) .aui-job__fill { background: var(--k-success); }
+.aui-job:is([data-status="failed"], [data-status="cancelled"]) .aui-job__fill { background: color-mix(in srgb, var(--k-text) 32%, var(--k-paper)); }
+/* Failed items: stripes, so they aren't told by color alone. */
+.aui-job__fail { flex: none; height: 100%; background: repeating-linear-gradient(-45deg, var(--k-error) 0 3px, color-mix(in srgb, var(--k-error) 55%, var(--k-paper)) 3px 6px); transition: inline-size .5s var(--k-ease); }
+.aui-job__key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-block-start: 6px; font-size: .79em; color: var(--k-text-2); }
+.aui-job__key span { display: inline-flex; align-items: center; gap: 5px; }
+.aui-job__key i { width: 10px; height: 6px; border-radius: calc(var(--k-r) * 100); background: var(--k-success); }
+.aui-job__key .aui-job__keyfail { background: repeating-linear-gradient(-45deg, var(--k-error) 0 2px, color-mix(in srgb, var(--k-error) 55%, var(--k-paper)) 2px 4px); }
+
+.aui-job__notice {
+  display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 8px 10px; font-size: .86em; border-radius: var(--k-r-md);
+  background: color-mix(in srgb, var(--k-warning) 10%, var(--k-paper)); border: 1px solid color-mix(in srgb, var(--k-warning) 30%, var(--k-paper));
+}
+.aui-job__notice .aui-icon { color: var(--k-warning); margin-block-start: 2px; }
+
+/* The steps, on a line. Each status has its own mark and a word, never a color alone. */
+.aui-job__steps { list-style: none; margin: 16px 0 0; padding: 0; }
+.aui-job__step { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 10px; padding-block-end: 12px; }
+.aui-job__step:last-child { padding-block-end: 0; }
+.aui-job__step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 9.25px; top: 23px; bottom: 3px; width: 1.5px; border-radius: 1px; background: var(--k-divider); }
+.aui-job__step:is([data-status="done"], [data-status="warn"])::before { background: color-mix(in srgb, var(--k-success) 50%, var(--k-paper)); }
+.aui-job__mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--k-paper); font-size: 12px; font-weight: 800; line-height: 1; }
+.aui-job__mark .aui-icon { stroke-width: 3; }
+.aui-job__step[data-status="pending"] .aui-job__mark { border: 1.5px solid color-mix(in srgb, var(--k-text) 24%, var(--k-paper)); }
+.aui-job__mark[data-status="running"], .aui-job__step[data-status="running"] .aui-job__mark { border: 2px solid color-mix(in srgb, var(--k-primary) 22%, var(--k-paper)); border-block-start-color: var(--k-primary); animation: aui-spin .9s linear infinite; }
+.aui-job__step[data-status="running"] .aui-job__mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k-primary); }
+.aui-job__step[data-status="done"] .aui-job__mark { background: var(--k-success); }
+.aui-job__mark[data-status="warn"], .aui-job__step[data-status="warn"] .aui-job__mark { background: var(--k-warning); }
+.aui-job__mark[data-status="failed"], .aui-job__step[data-status="failed"] .aui-job__mark { background: var(--k-error); }
+.aui-job__step[data-status="skipped"] .aui-job__mark { border: 1.5px dashed color-mix(in srgb, var(--k-text) 30%, var(--k-paper)); color: var(--k-text-2); }
+.aui-job__text { flex: 1; min-width: 0; }
+.aui-job__stepLabel { display: block; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
+.aui-job__step:is([data-status="pending"], [data-status="skipped"]) .aui-job__stepLabel { color: var(--k-text-2); }
+.aui-job__step[data-status="running"] .aui-job__stepLabel { font-weight: 600; }
+.aui-job__stepDetail { display: block; margin-block-start: 1px; font-size: .82em; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-job__stepTag {
+  align-self: start; margin-block-start: 1px; padding: 0 7px; border-radius: var(--k-r); white-space: nowrap; font-size: .75em; font-weight: 600; line-height: 18px; --tone: var(--k-text-2);
+  color: color-mix(in srgb, var(--tone) 70%, var(--k-text)); background: color-mix(in srgb, var(--tone) 11%, var(--k-paper));
+}
+.aui-job__step[data-status="running"] .aui-job__stepTag { --tone: var(--k-primary); }
+.aui-job__toggle .aui-job__stepTag, .aui-job__step[data-status="warn"] .aui-job__stepTag { --tone: var(--k-warning); }
+.aui-job__step[data-status="failed"] .aui-job__stepTag { --tone: var(--k-error); }
+.aui-job__fold { margin-block-start: 14px; }
+.aui-job__toggle {
+  display: inline-flex; align-items: center; gap: 4px; min-height: max(28px, var(--k-target) * 3 - 88px); cursor: pointer; list-style: none;
+  font-size: .86em; font-weight: 500; color: var(--k-text-2); border-radius: var(--k-r);
+}
+/* ↑ 28px, or the whole 44px where targets are 44px. */
+.aui-job__toggle::-webkit-details-marker { display: none; }
+.aui-job__toggle > .aui-icon:dir(rtl) { rotate: 180deg; }
+.aui-job__fold[open] .aui-job__toggle > .aui-icon { rotate: 90deg; }
+.aui-job__fold .aui-job__steps { margin-block-start: 10px; }
+
+/* The outcome */
+.aui-job__result {
+  display: flex; gap: 10px; align-items: flex-start; margin-block-start: 16px; padding: 12px; border-radius: var(--k-r-md); --tone: var(--k-text-2);
+  background: color-mix(in srgb, var(--tone) 8%, var(--k-paper)); border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--k-paper));
+  animation: aui-in .32s var(--k-ease) both;
+}
+.aui-job__result[data-tone="success"] { --tone: var(--k-success); }
+.aui-job__result[data-tone="warning"] { --tone: var(--k-warning); }
+.aui-job__result[data-tone="error"] { --tone: var(--k-error); }
+.aui-job__chip { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--k-r-md); color: var(--tone); background: color-mix(in srgb, var(--tone) 15%, var(--k-paper)); }
+.aui-job__resultTitle { margin: 0; font-weight: 600; line-height: 1.35; }
+.aui-job__resultText { margin: 2px 0 0; font-size: .9em; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-job__result .aui-job__link { display: inline-flex; align-items: center; gap: 4px; min-height: calc(var(--k-target) * 3 - 88px); margin-block-start: 6px; font-size: .9em; font-weight: 500; color: var(--k-primary); text-decoration: none; border-radius: var(--k-r); }
+.aui-job__result .aui-job__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.aui-job__link .aui-icon:dir(rtl) { scale: -1 1; }
+.aui-job__error { flex: 1 1 100%; margin: 0; font-size: .86em; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); border-radius: var(--k-r); }
+.aui-job__result .aui-job__error { margin-block-start: 10px; }
+
+/* Below: Cancel while the job runs (asked again in place), then what to do with the outcome. */
+.aui-job__actions {
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px;
+  margin: 16px calc(-1 * var(--k-pad)) calc(-1 * var(--k-pad)); padding: 12px var(--k-pad);
+  border-block-start: 1px solid var(--k-divider); background: var(--k-sunken);
+  border-end-start-radius: var(--k-r-lg); border-end-end-radius: var(--k-r-lg);
+}
+.aui-job__hint { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: .82em; color: var(--k-text-2); }
+.aui-job__cancel { color: var(--k-text-2); }
+.aui-job__cancel:hover { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); border-color: color-mix(in srgb, var(--k-error) 40%, var(--k-border)); }
+.aui-job__ask { background: color-mix(in srgb, var(--k-error) 6%, var(--k-paper)); border-block-start-color: color-mix(in srgb, var(--k-error) 25%, var(--k-paper)); }
+.aui-job__question { flex: 1 1 100%; min-width: 0; margin: 0 0 2px; font-size: .9em; }
+.aui-job__question b { display: block; font-weight: 600; }
+.aui-job__question span { color: var(--k-text-2); font-size: .93em; }
+.aui-job .aui-btn--danger:focus-visible { outline: 2px solid var(--k-error); outline-offset: 2px; }
+
+/* Two buttons that don't fit side by side are stacked, the main one first. */
+@container (max-width: 390px) {
+  .aui-job__end[data-pair] { flex-direction: column; align-items: stretch; }
+  .aui-job__end[data-pair] .aui-btn--primary { order: -1; }
+}
+
+/* What failed: a row each, the reason at the end */
+.aui-job__failures { margin-block-start: 12px; border-block-start: 1px solid var(--k-divider); }
+.aui-job__failures ul { list-style: none; margin: 0; padding: 0; }
+.aui-job__failure { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 34px; padding-block: 5px; overflow-wrap: anywhere; }
+.aui-job__failure + .aui-job__failure { border-block-start: 1px solid var(--k-divider); }
+.aui-job__failure .aui-icon { color: var(--k-warning); }
+.aui-job__failure span { flex: 1 1 auto; min-width: 0; }
+.aui-job__failure small { font-size: .96em; color: var(--k-text-2); }
+
+/* In a chat: one line of state under the title, the bar, the step it is at, the buttons. */
+.aui-job[data-size="compact"] {
+  .aui-job__count, .aui-job__time, .aui-job__failure small { font-size: .96em; }
+  .aui-job__count b, .aui-job__time b { font-weight: inherit; color: inherit; }
+  .aui-job__meter { margin-block-start: 8px; gap: 0 12px; }
+  .aui-job__bar { height: 6px; margin-block-start: 8px; }
+  .aui-job__notice { margin-block-start: 10px; }
+
+  /* The end: a mark, the title and what came of it, as a receipt has them. */
+  .aui-job__result { flex-wrap: wrap; margin: 0; padding: 0; border: 0; background: none; }
+  .aui-job__chip { width: 24px; height: 24px; border-radius: 50%; color: color-mix(in srgb, var(--tone) 85%, var(--k-text)); background: color-mix(in srgb, var(--tone) 13%, var(--k-paper)); }
+  .aui-job__result > .aui-job__text { flex: 1 1 200px; }
+  .aui-job__line { display: flex; flex-wrap: wrap; gap: 0 10px; margin-block-start: 3px; }
+  .aui-job__resultTitle { font-weight: 500; }
+  .aui-job__resultText { font-size: .96em; line-height: 1.4; }
+  .aui-job__result .aui-job__link { margin-block-start: 2px; font-size: 1em; min-height: max(24px, var(--k-target) * 3 - 88px); }
+  .aui-job__result .aui-job__error { margin-block-start: 6px; }
+
+  /* Rows from edge to edge */
+  .aui-job__fold, .aui-job__failures { margin: 12px calc(-1 * var(--k-pad)) 0; border-block-start: 1px solid var(--k-divider); }
+  .aui-job__failures + .aui-job__fold { margin-block-start: 0; }
+  .aui-job__failure { padding-inline: var(--k-pad); }
+  .aui-job__toggle { display: flex; gap: 9px; min-height: max(36px, var(--k-target)); padding: 4px var(--k-pad); border-radius: 0; font-size: 1em; font-weight: 400; color: var(--k-text); }
+  .aui-job__toggle:hover { background: var(--k-hover); }
+  .aui-job__toggle:focus-visible { outline-offset: -2px; }
+  .aui-job__now { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .aui-job__toggle .aui-job__stepTag { flex: none; align-self: center; margin: 0; }
+  .aui-job__show { flex: none; font-weight: 500; color: var(--k-primary); }
+  .aui-job__toggle .aui-job__mark { flex: none; width: 16px; height: 16px; font-size: 10px; }
+  .aui-job__fold .aui-job__steps { max-height: 320px; margin: 0; padding: 10px var(--k-pad) 12px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-block-start: 1px solid var(--k-divider); }
+  .aui-job__stepDetail { font-size: .92em; }
+
+  .aui-job__actions { margin-block-start: 12px; padding-block: 10px; background: none; }
+  .aui-job__fold + .aui-job__actions, .aui-job__failures + .aui-job__actions { margin-block-start: 0; }
+  .aui-job__hint { font-size: .92em; }
+  .aui-job__ask { background: color-mix(in srgb, var(--k-error) 6%, var(--k-paper)); }
+}
+/* Nothing under the last row: it ends with the card. */
+.aui-job[data-size="compact"] .aui-card:not(:has(.aui-job__actions)):has(:is(.aui-job__fold, .aui-job__failures)) { padding-block-end: 0; }
+
+/* Loading: the meter and the steps in bones. */
+.aui-job .aui-state--loading .aui-card__head { margin-block-end: 0; }
+.aui-job__sk-bar { margin-block-start: 12px; }
+.aui-job__sk-steps { display: grid; gap: 12px; margin-block-start: 16px; }
+.aui-job__sk-step { display: flex; align-items: center; gap: 10px; }
+.aui-job__sk-bar + .aui-job__sk-step { margin-block-start: 18px; }
+
+@keyframes aui-job-pulse { 50% { opacity: .35; } }
+/* High contrast drops the backgrounds: the bar gets an edge, and its parts keep their colors. */
+@media (forced-colors: active) {
+  .aui-job__bar { border: 1px solid CanvasText; }
+  .aui-job__fill, .aui-job__fail, .aui-job__key i { forced-color-adjust: none; }
+}

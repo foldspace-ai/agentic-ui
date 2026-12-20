@@ -1,0 +1,4 @@
+/* DownloadButton */
+.aui-download { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 100%; }
+.aui-download__error { font-size: .93em; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-download__error:empty { display: none; }

@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- The same page under a strict CSP: no inline styles, scripts only with the nonce. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-t3st' 'strict-dynamic'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>One component under a strict CSP</title>
+<script nonce="t3st">
+  window.violations = [];
+  document.addEventListener("securitypolicyviolation", (e) => window.violations.push(`${e.violatedDirective} ${e.blockedURI} ${e.sample}`));
+</script>
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<link rel="stylesheet" href="/tests/fixtures/gallery/page.css">
+</head><body><main id="app"></main><script nonce="t3st" src="/tests/fixtures/.build/every.js"></script></body></html>

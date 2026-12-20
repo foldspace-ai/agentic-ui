@@ -1,0 +1,9 @@
+{
+  "name": "agentic-ui-fixture-tailwind",
+  "private": true,
+  "description": "A Tailwind v4 app whose utilities beat the library's layer with the documented layer-order line.",
+  "dependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

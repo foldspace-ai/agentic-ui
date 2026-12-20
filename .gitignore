@@ -1,0 +1,14 @@
+node_modules/
+.next/
+next-env.d.ts
+dist/
+test-results/
+playwright-report/
+tests/fixtures/.build/
+screenshots/
+*.tsbuildinfo
+.DS_Store
+# The names the hygiene scan looks for (scripts/hygiene.mjs): never in the repo.
+scripts/hygiene-denylist.txt
+# Personal agent notes (AGENTS.md is the shared one).
+CLAUDE.local.md

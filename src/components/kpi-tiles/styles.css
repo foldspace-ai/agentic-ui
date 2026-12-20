@@ -1,0 +1,55 @@
+/* KpiTiles */
+aui-kpi-tiles { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+/* A number is never cut. --n is the widest one's length in "0"s (room.ts), and every tile has room for it at 16px, the
+   smallest size: 1ch is a "0" in the grid's font, which is the numbers' at that size. */
+.aui-kpi__grid {
+  --w: 132px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--w), var(--n, 1) * 1ch + 2 * var(--k-pad))), 1fr)); font-size: 16px; font-weight: 600;
+  margin: 0 calc(-1 * var(--k-pad)); overflow: hidden; border-block: 1px solid var(--k-divider);
+}
+/* Four are in one row when they fit, else two and two, never three and one: too narrow for four is a minimum of over a third. */
+.aui-kpi__grid[data-n="4"] { --w: max(132px, min(34%, (max(132px, var(--n, 1) * 1ch + 2 * var(--k-pad)) * 4 - 100%) * 999)); }
+.aui-kpi__grid[data-n="6"] { --w: max(132px, 26%); }
+/* The last thing in the card: its lines go to the card's edge. (In a loading frame it has a box of its own, and a footer may follow that.) */
+.aui-card > .aui-kpi__grid:last-child, .aui-card > :last-child > .aui-kpi__grid { margin-block-end: calc(-1 * var(--k-pad)); border-block-end: 0; border-end-start-radius: var(--k-r-lg); border-end-end-radius: var(--k-r-lg); }
+.aui-kpi .aui-card__head { margin-block-end: 12px; }
+/* The server's frame doesn't know its width: the icon goes where the live card has none. */
+@container (max-width: 639px) {
+  .aui-ssr.aui-kpi .aui-card__chip { display: none; }
+  .aui-ssr.aui-kpi :is(.aui-error__actions, .aui-error__details) { margin-inline-start: 0; }
+}
+/* The server's first frame: no style attribute there, so a class says --n. */
+.aui-kpi--n10 { --n: 10; } .aui-kpi--n11 { --n: 11; } .aui-kpi--n12 { --n: 12; } .aui-kpi--n13 { --n: 13; } .aui-kpi--n14 { --n: 14; } .aui-kpi--n15 { --n: 15; } .aui-kpi--n16 { --n: 16; } .aui-kpi--n17 { --n: 17; } .aui-kpi--n18 { --n: 18; } .aui-kpi--n19 { --n: 19; } .aui-kpi--n20 { --n: 20; } .aui-kpi--n99 { --n: 99; }
+/* A line between two tiles: each has one before it and one above it, and the first ones' are outside the grid, which cuts them. */
+.aui-kpi__tile {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: -1px 0 0; margin-inline-start: -1px; font-size: var(--k-fs); font-weight: 400;
+  padding: 10px var(--k-pad) 0; border: 0 solid var(--k-divider); border-block-start-width: 1px; border-inline-start-width: 1px;
+}
+/* The line above a last row that isn't full goes on to the end (a border image takes no room, so nothing scrolls). */
+.aui-kpi__tile:last-child::after { content: ""; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 100%; border-block-start: 1px solid; border-image: linear-gradient(var(--k-divider) 0 0) 1 / 1px 0 0 / 0 200vw; pointer-events: none; }
+.aui-kpi__label { font-size: .96em; color: var(--k-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aui-kpi__row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 20px; }
+/* The value is one "0" high (the margin makes it a line), so in it 100cqb is a "0" and 100cqi the room: while --n of them
+   don't fit, the number gets smaller, faster than it has to (2.5: a "0" is at least .4em wide). Both sides are container
+   units because WebKit counts a page's zoom twice in those. */
+.aui-kpi__value { display: block; container-type: size; height: 1ch; margin-block-end: calc(1.1em - 1ch); white-space: nowrap; font-size: 1.72em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1em; }
+.aui-kpi__n { display: block; font-size: min(1em, max(16px, 1em + (100cqi - var(--n, 1) * 100cqb) * 2.5 / var(--n, 1))); }
+.aui-kpi__value[title] > * { overflow: hidden; text-overflow: ellipsis; }
+.aui-kpi__value--long { container-type: normal; height: auto; margin: 0; white-space: normal; overflow-wrap: anywhere; }
+.aui-kpi__delta { display: inline-flex; align-items: center; gap: 2px; font-size: .79em; font-weight: 600; padding: 1px 6px; padding-inline-start: 4px; border-radius: 999px; }
+.aui-kpi__delta[data-tone="good"] { color: color-mix(in srgb, var(--k-success) 82%, var(--k-text)); background: color-mix(in srgb, var(--k-success) 12%, var(--k-paper)); }
+.aui-kpi__delta[data-tone="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-error) 12%, var(--k-paper)); }
+.aui-kpi__delta[data-tone="flat"] { color: var(--k-text-2); background: var(--k-hover); }
+.aui-kpi__vs { font-size: .86em; color: var(--k-text-2); }
+.aui-kpi__sparkline { display: block; width: calc(100% + 2 * var(--k-pad)); height: 28px; margin: auto calc(-1 * var(--k-pad)) 0; color: var(--k-primary); overflow: hidden; }
+/* The trend is at the bottom of its tile: on one height in a row, however many lines the changes take. */
+.aui-kpi__row:has(+ .aui-kpi__sparkline) { margin-block-end: 2px; }
+.aui-kpi__tile[data-tone="bad"] .aui-kpi__sparkline { color: var(--k-error); }
+.aui-kpi__nospark { height: 6px; }
+.aui-kpi__tile.aui-sk-tile { background: none; border-radius: 0; }
+/* Loading. (data-live: the server's frame of a card with data. It has the live tile's own lines, so it is as high.) */
+.aui-kpi__grid:not([data-live]) > .aui-sk-tile { gap: 9px; padding-block: 12px 10px; }
+/* With data but no title the live card has no header, so the server's has none either. */
+.aui-ssr.aui-kpi .aui-card:has([data-live]) .aui-card__head:has(.aui-bone) { display: none; }
+.aui-kpi__more { margin: 0; padding: 8px 0 0; text-align: center; font-size: .96em; color: var(--k-text-2); }
+.aui-kpi__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin: 6px 0 -8px; font-size: .96em; color: var(--k-text-2); }
+.aui-kpi__link { flex: none; }

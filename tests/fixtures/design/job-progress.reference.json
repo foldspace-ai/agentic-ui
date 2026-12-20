@@ -1,0 +1,25 @@
+{
+  "about": "The chat design of JobProgress, measured in Chromium with the theme in tests/fixtures/design/theme.ts and the library's example data, 560px wide. The value is the count under the title. Checked by tests/e2e/design.spec.ts.",
+  "modes": {
+    "light": {
+      "titleSize": 14.98,
+      "paper": "rgb(255, 255, 255)",
+      "border": "rgb(227, 232, 239)",
+      "borderWidth": 1,
+      "radius": 12,
+      "width": 560,
+      "height": 185,
+      "valueSize": 13.44
+    },
+    "dark": {
+      "titleSize": 14.98,
+      "paper": "rgb(29, 33, 41)",
+      "border": "rgb(52, 58, 70)",
+      "borderWidth": 1,
+      "radius": 12,
+      "width": 560,
+      "height": 185,
+      "valueSize": 13.44
+    }
+  }
+}

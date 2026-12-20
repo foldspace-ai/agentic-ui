@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The rule "no component depends on form submission", in a browser: each component runs in an iframe with the
+     strictest sandbox a component can run in (allow-scripts only: no forms, opaque origin). The frame posts what the
+     component fired; window.events collects it. -->
+<html lang="en"><head><meta charset="utf-8"><title>Sandboxed frame</title>
+<style>body { margin: 16px; font: 14px system-ui; } iframe { border: 0; width: 100%; height: 640px; }</style>
+</head><body>
+<iframe id="frame" sandbox="allow-scripts" title="component"></iframe>
+<script>
+  window.events = [];
+  window.rendered = false;
+  const frame = document.getElementById("frame");
+  addEventListener("message", (e) => {
+    if (e.source !== frame.contentWindow) return;
+    if (e.data.t === "rendered") window.rendered = true;
+    if (e.data.t === "event") window.events.push(e.data.name);
+  });
+  frame.src = `frame.html${location.search}`;
+</script>
+</body></html>

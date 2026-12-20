@@ -1,0 +1,8 @@
+/* Outside @layer agentic-ui on purpose: drops the page's element rules (button { all: unset }, * { line-height: 3 })
+   inside a component and keeps the layers' styles. Specificity (0,0,9), from the nine type selectors in :is() (`*`
+   is what matches): above element selectors, below the app's classes. */
+:where(.aui, .aui *):is(a b c d e f g h i, *),
+:where(.aui, .aui *):is(a b c d e f g h i, *)::before,
+:where(.aui, .aui *):is(a b c d e f g h i, *)::after {
+  all: revert-layer;
+}

@@ -1,0 +1,351 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/WizardData",
+  "definitions": {
+    "WizardData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name what is set up, e.g. \"New webhook\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has a page's room (size \"full\"). Default: sparkle."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WizardStep"
+          },
+          "description": "The steps, in order. The review comes after them by itself.",
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "reviewTitle": {
+          "type": "string",
+          "description": "The review's heading. Default \"Review\"."
+        },
+        "reviewDescription": {
+          "type": "string",
+          "description": "The line under it. Default \"Check your answers. Nothing is created until you confirm.\""
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "Name the action, e.g. \"Create webhook\". Default \"Create\"."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The submit button while the save runs, e.g. \"Creating…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "What the close button is called (it cancels the setup). Default \"Cancel setup\"."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "The line the card shows after that. Default \"Cancelled. Nothing was created.\""
+        },
+        "receipt": {
+          "$ref": "#/definitions/WizardReceipt",
+          "description": "What the card shows after the setup was saved."
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ],
+      "description": "Wizard data: a short setup in one card. A few small steps, a review of every answer, then one submit."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "WizardStep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Names the step in the flow events. One per step."
+        },
+        "title": {
+          "type": "string",
+          "description": "A short name: the step's heading, and its group on the review."
+        },
+        "description": {
+          "type": "string",
+          "description": "One line under the heading."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WizardField"
+          },
+          "description": "The step's fields, in order.",
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "fields"
+      ],
+      "description": "One step: 2 to 4 fields that belong together."
+    },
+    "WizardField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of its value in onSubmit, e.g. \"url\". One per field, over all steps."
+        },
+        "label": {
+          "type": "string",
+          "description": "The field's name, e.g. \"Endpoint URL\"."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "email",
+            "url",
+            "number",
+            "select",
+            "textarea",
+            "choice",
+            "checks",
+            "toggle",
+            "file"
+          ],
+          "description": "Default: text. \"choice\": one option (a row of buttons, or cards when an option has a description). \"checks\": several options. \"toggle\": an on/off switch."
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UploadedFile"
+              }
+            }
+          ],
+          "description": "The starting value: an option's value for select and choice, a list of them for checks, true or false for toggle, a list of { id, name } for file."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Has to be filled in. checks: at least one."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WizardOption"
+          },
+          "description": "select, choice, checks: the options. The first 300 are shown."
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "Shown while the field is empty."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A short line under the field."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "A regular expression the whole value has to match, e.g. \"[a-z0-9-]+\". One that isn't valid is ignored."
+        },
+        "patternMessage": {
+          "type": "string",
+          "description": "Shown when the value doesn't match the pattern. Default \"Check the format\"."
+        },
+        "rows": {
+          "type": "number",
+          "description": "textarea: its lines while it is empty. Default 3. It grows with the text."
+        },
+        "mono": {
+          "type": "boolean",
+          "description": "Monospace text: ids, URLs, event names."
+        },
+        "accept": {
+          "type": "string",
+          "description": "file: the files that can be used, as on a file input: \".pdf,.png\" or \"image/*\". Default: every file."
+        },
+        "maxSize": {
+          "type": "number",
+          "description": "file: the largest one, in bytes. Default: any size."
+        },
+        "maxFiles": {
+          "type": "number",
+          "description": "file: the most files. Default: any number."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Personal or secret: the value goes to onSubmit, never into a flow event (onTrack)."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "One field of a step. A field without an id or a label, and one whose id was used before (in any step), is skipped."
+    },
+    "UploadedFile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "A file that is uploaded, as the app and the agent get it. Never its content."
+    },
+    "WizardOption": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "What onSubmit gets."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the user sees."
+        },
+        "description": {
+          "type": "string",
+          "description": "A second line, on the option's card (choice and checks)."
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "description": "One choice of a select, choice or checks field."
+    },
+    "WizardReceipt": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Default \"Done\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "The line under it. Default: the values of the first fields."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the fields whose values make that line, in place of the subtitle."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A link to what was created. A { url } from onSubmit wins. Unsafe URLs (javascript:, …) are dropped."
+        }
+      },
+      "description": "What the card shows after the setup was saved."
+    }
+  }
+}

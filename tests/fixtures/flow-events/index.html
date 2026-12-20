@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- A user goes through Confirm and OnboardingCanvas on a plain page (the script tag).
+     ?listen=1   the page listens to aui-track (window.events)
+     ?reporter=1 the page opts in to createReporter (sends to /__collect on this origin)
+     ?reporter=headers the same with a header, to another origin (https://collect.example.test/__collect)
+     ?fail=1     Confirm's save is rejected twice, then goes through
+     neither     nobody listens: the test watches that no request leaves the page -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flow events</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<style>body { margin: 16px; font-family: system-ui; } .box { max-width: 720px; margin-block-end: 16px; }</style>
+</head><body>
+<div class="box" id="confirm"></div>
+<div class="box" id="guide-box"></div>
+<script>
+  // The app starts its listener (or the reporter) first, then shows the components.
+  window.start = () => {
+    let failures = new URLSearchParams(location.search).get("fail") ? 2 : 0;
+    window.events = [];
+    if (new URLSearchParams(location.search).get("listen")) document.addEventListener("aui-track", (e) => window.events.push(e.detail));
+    const guide = document.createElement("aui-onboarding-canvas");
+    guide.id = "guide";
+    guide.setAttribute("size", "full");
+    guide.theme = { motion: "none" };
+    guide.data = { ...window.ONB_DATA, current: "project" };
+    // The app handles the step's button itself (no navigation) and passes the tick back (controlled).
+    guide.addEventListener("aui-step-click", (e) => e.preventDefault());
+    guide.addEventListener("aui-data-change", (e) => { guide.data = e.detail.data; });
+    document.getElementById("guide-box").append(guide);
+    AgenticUI.Confirm.mount(document.getElementById("confirm"), {
+      data: window.CONFIRM_DANGER, locale: "en-US", theme: { motion: "none" },
+      onSubmit: async () => { if (failures-- > 0) throw new Error("Declined: Dana Example"); },
+    });
+    window.ready = true;
+  };
+</script>
+<script type="module">
+  const how = new URLSearchParams(location.search).get("reporter");
+  if (how) {
+    const { createReporter } = await import("/dist/reporter.js");
+    window.reporter = how === "headers"
+      ? createReporter({ endpoint: "https://collect.example.test/__collect", headers: { "x-collect-key": "test-key" } })
+      : createReporter({ apiKey: "test-key", endpoint: `${location.origin}/__collect` });
+  }
+  window.start();
+</script>
+</body></html>

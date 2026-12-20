@@ -1,0 +1,15 @@
+/* CanvasCard: what a canvas leaves in the chat */
+.aui-canvas-card {
+  display: flex; align-items: center; gap: 12px; min-height: 65px; padding: 10px var(--k-pad);
+  background: var(--k-paper); border: 1px solid var(--k-border); border-radius: var(--k-r-lg); box-shadow: var(--k-shadow);
+  animation: aui-in .28s var(--k-ease) both;
+}
+.aui-canvas-card__body { flex: 1; min-width: 0; }
+.aui-canvas-card :is(.aui-canvas-card__title, .aui-canvas-card__line) { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aui-canvas-card__title { font-size: 1.07em; font-weight: 600; line-height: 1.4; }
+.aui-canvas-card__line { font-size: .96em; line-height: 1.45; color: var(--k-text-2); }
+.aui-canvas-card div.aui-canvas-card__title { padding-block: 4px; }
+.aui-canvas-card div.aui-canvas-card__line { padding-block: 4px; }
+.aui-canvas-card__btn { flex: none; }
+.aui-canvas-card[data-open] .aui-canvas-card__btn { opacity: 1; background: var(--k-tint); color: var(--k-primary); }
+@media (forced-colors: active) { .aui-canvas-card__btn { border: 1px solid ButtonBorder; } }

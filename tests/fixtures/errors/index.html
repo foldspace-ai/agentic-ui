@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Error isolation. The page's own scripts (a timer, a button, a script after ours) and every error that reaches
+     window. ?dev turns the library's development checks on (AUI_DEV). The test mounts the scenarios. -->
+<html lang="en"><head><meta charset="utf-8"><title>Error isolation</title>
+<script>
+  window.errors = [];
+  addEventListener("error", (e) => window.errors.push(String(e.error?.message ?? e.message)));
+  addEventListener("unhandledrejection", (e) => window.errors.push(`unhandled rejection: ${e.reason?.message ?? e.reason}`));
+  window.ticks = 0;
+  setInterval(() => window.ticks++, 10);
+  if (new URLSearchParams(location.search).has("dev")) window.AUI_DEV = true;
+</script>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<script>window.after = true;</script>
+</head><body>
+<button id="host" type="button" onclick="window.hostClicks = (window.hostClicks || 0) + 1">The page's own button</button>
+<div id="slots"></div>
+</body></html>

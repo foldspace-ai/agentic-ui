@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- The reference: no Tailwind at all (the library look, to compare with). -->
+<html lang="en-US"><head><meta charset="utf-8"><title>Tailwind plain</title>
+
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<div id="k" style="max-width: 720px"></div>
+<script>
+  AgenticUI.KpiTiles.mount(document.getElementById("k"), { data: window.KPI_DATA, theme: { motion: "none" }, classNames: { title: "font-bold" } });
+</script>
+</body></html>

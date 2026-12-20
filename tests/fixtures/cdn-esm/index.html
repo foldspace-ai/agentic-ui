@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The same page, importing the CDN ES module through an import map (no npm, no bundler). -->
+<html lang="en"><head><meta charset="utf-8"><title>CDN import map</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+</head><body>
+<aui-kpi-tiles id="tag" locale="en-US" theme='{"motion":"none"}'></aui-kpi-tiles>
+<div id="js"></div>
+<script type="module">
+  import { KpiTiles, applyTheme, validate } from "@foldspace/agentic-ui";
+  window.events = [];
+  window.callbacks = [];
+  const tag = document.getElementById("tag");
+  tag.data = window.KPI_DATA;
+  tag.addEventListener("aui-link-click", (e) => { e.preventDefault(); window.events.push(e.detail); });
+  applyTheme(document.getElementById("js"), { primary: "#7c3aed" });
+  KpiTiles.mount(document.getElementById("js"), {
+    data: window.KPI_DATA, locale: "en-US", theme: { motion: "none" },
+    onLinkClick: (detail) => { window.callbacks.push(detail); return false; },
+  });
+  window.issues = validate("KpiTiles", window.KPI_DATA);
+  window.ready = true;
+</script>
+</body></html>

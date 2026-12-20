@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- One live component, alone in its frame, so its width decides how it looks (like in an app). frame.js draws it. -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live component</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/agentic-ui.css">
+<style>
+/* The page makes the frame as high as the component, so there is never anything to scroll in here. Only a canvas beside the
+   chat has a panel's height: it fills it and scrolls in itself, as in an app. */
+html { overflow: hidden; }
+html, body { margin: 0; background: transparent; }
+body { position: relative; }
+#root { padding: 4px; }
+[data-at="beside"], [data-at="beside"] :is(body, #root, #root > div) { height: 100%; }
+[data-at="beside"] #root { padding: 0; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="frame.js"></script>
+</body>
+</html>

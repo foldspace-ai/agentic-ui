@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- A page that can't add the <link>: styles only with the nonce. ?inject=1 calls AgenticUI.injectStyles({ nonce }). -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-t3st' 'strict-dynamic'; style-src 'nonce-t3st'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>CSP with a style nonce</title>
+<script nonce="t3st">
+  window.violations = [];
+  document.addEventListener("securitypolicyviolation", (e) => window.violations.push(`${e.violatedDirective} ${e.blockedURI} ${e.sample}`));
+</script>
+<script nonce="t3st" src="/tests/fixtures/.build/kpi-data.js"></script>
+<script nonce="t3st" src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<aui-kpi-tiles id="tag" locale="en-US"></aui-kpi-tiles>
+<script nonce="t3st">
+  const inject = new URLSearchParams(location.search).get("inject");
+  if (inject) for (let i = 0; i < Number(inject); i++) AgenticUI.injectStyles({ nonce: "t3st" });
+  const tag = document.getElementById("tag");
+  tag.data = window.KPI_DATA;
+  tag.theme = { mode: "dark", radius: 12 };
+</script>
+</body></html>

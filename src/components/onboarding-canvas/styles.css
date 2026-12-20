@@ -1,0 +1,76 @@
+/* OnboardingCanvas and its Card. Logical properties only, so RTL mirrors. */
+aui-onboarding-canvas, aui-onboarding-canvas-card { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-onboarding:not([data-size="compact"]) { min-height: 100%; display: flex; flex-direction: column; }
+/* The server's frame fills its container as the live page does. */
+.aui-ssr:has(> .aui-onboarding[data-ssr="full"]) { min-height: 100%; display: flex; flex-direction: column; }
+.aui-ssr > .aui-onboarding[data-ssr="full"] { flex: 1 0 auto; }
+.aui-onboarding__page { flex: 1; min-height: 100%; background: var(--k-paper); padding: 28px 32px 40px; }
+.aui-onboarding__inner { max-width: 620px; margin: 0 auto; }
+.aui-onboarding__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-onboarding__page .aui-onboarding__title { margin: 12px 0 6px; font-size: 1.6em; font-weight: 650; letter-spacing: -0.022em; line-height: 1.2; }
+.aui-onboarding__intro { margin: 0 0 22px; color: var(--k-text-2); max-width: 54ch; }
+.aui-onboarding__progressLabel { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 24px; font-size: .86em; color: var(--k-text-2); }
+.aui-onboarding__count { color: var(--k-text); font-weight: 600; }
+
+.aui-onboarding__steps { list-style: none; margin: 0; padding: 0; }
+.aui-onboarding__step { position: relative; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; padding-block-end: 6px; }
+.aui-onboarding__step:not(:last-child)::before {
+  content: ""; position: absolute; inset-inline-start: 13px; top: 40px; bottom: -6px; width: 2px; border-radius: 2px; background: var(--k-divider);
+}
+.aui-onboarding__step[data-state="done"]:not(:last-child)::before { background: color-mix(in srgb, var(--k-primary) 55%, var(--k-paper)); }
+.aui-onboarding__dot {
+  position: relative; z-index: 1; width: 28px; height: 28px; margin-block-start: 8px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .79em; font-weight: 600;
+  background: var(--k-paper); border: 1.5px solid var(--k-border); color: var(--k-text-2);
+  transition: background .25s, border-color .25s, color .25s;
+}
+[data-state="done"] > .aui-onboarding__dot { background: var(--k-primary); border-color: var(--k-primary); color: var(--k-on-primary); }
+.aui-onboarding__step[data-current] > .aui-onboarding__dot {
+  border: 2px solid var(--k-primary); color: var(--k-primary); background: var(--k-tint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-primary) 14%, transparent);
+}
+.aui-onboarding__main { min-width: 0; border-radius: var(--k-r-lg); border: 1px solid transparent; transition: background .2s, border-color .2s, box-shadow .2s; }
+.aui-onboarding__step[data-open] .aui-onboarding__main { background: var(--k-sunken); }
+.aui-onboarding__step[data-current][data-open] .aui-onboarding__main { background: var(--k-paper); border-color: var(--k-border); box-shadow: var(--k-shadow); }
+.aui-onboarding__toggle {
+  appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--k-target); padding: 12px 14px;
+  background: none; border: 0; border-radius: var(--k-r-lg); font: inherit; color: inherit; text-align: start; cursor: pointer;
+}
+.aui-onboarding__step:not([data-open]) .aui-onboarding__toggle:hover { background: var(--k-hover); }
+.aui-onboarding__stepTitle { flex: 1; min-width: 0; font-weight: 600; }
+.aui-onboarding__step[data-state="done"] .aui-onboarding__stepTitle { color: var(--k-text-2); font-weight: 500; }
+.aui-onboarding__meta { display: inline-flex; align-items: center; gap: 4px; font-size: .79em; color: var(--k-text-2); white-space: nowrap; }
+.aui-onboarding__step[data-state="done"] .aui-onboarding__meta { color: color-mix(in srgb, var(--k-success) 82%, var(--k-text)); }
+.aui-onboarding__body { padding: 0 14px 14px; }
+.aui-onboarding__detail { margin: 0; color: var(--k-text-2); max-width: 60ch; }
+.aui-onboarding__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.aui-onboarding__auto { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: .79em; color: var(--k-text-2); }
+.aui-onboarding__auto::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k-primary); animation: aui-onb-pulse 1.6s ease-in-out infinite; }
+.aui-onboarding__finished { text-align: center; padding: 40px 16px 8px; animation: aui-in .35s var(--k-ease) both; }
+.aui-onboarding__big {
+  display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; margin-block-end: 14px;
+  background: color-mix(in srgb, var(--k-success) 14%, var(--k-paper)); color: var(--k-success);
+}
+.aui-onboarding__finishedTitle { margin: 0 0 6px; font-size: 1.4em; letter-spacing: -0.02em; }
+.aui-onboarding__finishedText { margin: 0 auto 18px; color: var(--k-text-2); max-width: 40ch; }
+@keyframes aui-onb-pulse { 50% { opacity: .35; scale: .8; } }
+
+/* A narrow canvas that still shows the page: less padding. */
+@container (max-width: 420px) { .aui-onboarding__page { padding: 20px 16px 28px; } }
+
+/* States: the guide's own page with the steps as bones, or a centered block */
+.aui-onboarding__state { display: flex; flex-direction: column; }
+.aui-onboarding__state > .aui-onboarding__inner { flex: 1; display: flex; flex-direction: column; width: 100%; }
+.aui-onboarding__state .aui-onboarding__eyebrow { align-self: flex-start; }
+.aui-onboarding__title .aui-bone { margin: 4px 0; }
+.aui-onboarding .aui-progress--segments > .aui-bone { flex: 1; border-radius: 999px; }
+.aui-onboarding__st-box { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0 12%; }
+.aui-onboarding__st-panel { width: 100%; max-width: 440px; animation: aui-in .32s var(--k-ease) both; }
+.aui-onboarding__st-panel > .aui-error { padding: 20px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); box-shadow: var(--k-shadow); }
+.aui-onboarding__st-panel > .aui-empty { padding: 8px 0; }
+.aui-onboarding__sk-step { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; min-height: 52px; }
+.aui-onboarding__sk-step .aui-sk-stack { padding: 0 14px; }
+.aui-onboarding__sk-open { align-items: start; margin: 2px 0 6px; }
+.aui-onboarding__sk-open > .aui-sk-stack { gap: 10px; padding: 14px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); box-shadow: var(--k-shadow); }
+.aui-onboarding__sk-open > .aui-bone { margin-block-start: 12px; }
+.aui-onboarding__sk-btns { display: flex; gap: 8px; margin-block-start: 6px; }

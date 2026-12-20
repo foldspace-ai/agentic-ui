@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- The control: the same app without the layer-order line. -->
+<html lang="en-US"><head><meta charset="utf-8"><title>Tailwind control</title>
+<link rel="stylesheet" href="/tests/fixtures/.build/tailwind/control.css">
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<div id="k" style="max-width: 720px"></div>
+<script>
+  AgenticUI.KpiTiles.mount(document.getElementById("k"), { data: window.KPI_DATA, theme: { motion: "none" }, classNames: { title: "font-bold" } });
+</script>
+</body></html>

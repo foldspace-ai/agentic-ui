@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TimelineData",
+  "definitions": {
+    "TimelineData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title: the record, e.g. \"EU rollout · Globex Retail\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has the room of a page. Default: clock."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimelineEvent"
+          },
+          "description": "In any order: the card shows the newest first, by day. The newest 100 show; past them, the card says how many more there are.",
+          "maxItems": 100
+        },
+        "visible": {
+          "type": "number",
+          "description": "How many events a chat starts with, over a button for the rest. A page shows all of them. Default: 3."
+        },
+        "footnote": {
+          "type": "string",
+          "description": "A short note in the footer, e.g. \"Last 30 days\"."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "description": "Unsafe URLs (javascript:, …) are dropped.",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A link in the footer, e.g. to the record in your app."
+        }
+      },
+      "required": [
+        "title",
+        "events"
+      ],
+      "description": "Timeline data: what happened to one record."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "TimelineEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Your event's id. onEventClick gets the event back."
+        },
+        "kind": {
+          "$ref": "#/definitions/TimelineKind",
+          "description": "Sets the icon and its color."
+        },
+        "actor": {
+          "type": "string",
+          "description": "Who did it, by name. Leave it out for what your system did."
+        },
+        "actorAvatarUrl": {
+          "type": "string",
+          "description": "A photo in place of the actor's initials. They stay when it doesn't load.",
+          "format": "safe-url"
+        },
+        "action": {
+          "type": "string",
+          "description": "What happened, after the actor's name: \"moved the deal to Negotiation\". Without an actor, the whole sentence."
+        },
+        "at": {
+          "type": "string",
+          "description": "When, in ISO 8601: \"2026-11-20T14:46:00+02:00\". The date as written is the day the event is under, so write it with the reader's offset when you know it; the time shows in their time zone. An event without a valid date is skipped."
+        },
+        "detail": {
+          "type": "string",
+          "description": "A comment's text, an email's subject or a call's note. All of it shows, so keep it to a line or two."
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimelineChange"
+          },
+          "description": "The fields that changed, as old value, arrow, new value.",
+          "maxItems": 10
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "description": "Unsafe URLs (javascript:, …) are dropped.",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "description": "A link on the event, e.g. \"Open email\". Without an href it shows when the app passes onEventClick."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "action",
+        "at"
+      ]
+    },
+    "TimelineKind": {
+      "type": "string",
+      "enum": [
+        "created",
+        "updated",
+        "comment",
+        "status",
+        "email",
+        "call",
+        "system"
+      ]
+    },
+    "TimelineChange": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "The field's name, e.g. \"Stage\"."
+        },
+        "from": {
+          "type": "string",
+          "description": "The old value. Leave it out when the field was empty."
+        },
+        "to": {
+          "type": "string",
+          "description": "The new value."
+        }
+      },
+      "required": [
+        "field",
+        "to"
+      ],
+      "description": "One field that changed."
+    }
+  }
+}

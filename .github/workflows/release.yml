@@ -1,0 +1,72 @@
+# Releases (CONTRIBUTING.md, "Releasing"). On every push to main, changesets/action either
+#   - keeps one "chore(repo): version packages" PR open with the next version, its CHANGELOG and the README rebuilt for
+#     it (while there are changesets), or
+#   - publishes, once that PR is merged: `npm run release` builds dist/ (the package), publishes it to npm and tags it.
+# Publishing needs the NPM_TOKEN secret; without it the workflow only maintains the version PR. The upload to our own
+# CDN comes later (scripts/cdn-upload.mjs is a stub that stops with a message); it needs CDN_UPLOAD_TOKEN and is skipped
+# without it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      cdn:
+        description: "Upload dist/cdn for the current version to our CDN (needs CDN_UPLOAD_TOKEN)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the version PR's branch and the release tag
+      pull-requests: write # the version PR
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      # Which secrets are set (a step can read secrets; an `if:` can't).
+      - id: secrets
+        run: |
+          echo "npm=$([ -n "$NPM_TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "cdn=$([ -n "$CDN_UPLOAD_TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          CDN_UPLOAD_TOKEN: ${{ secrets.CDN_UPLOAD_TOKEN }}
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          # A PR opened with the default token starts no workflows, so its checks never run. RELEASE_GITHUB_TOKEN (a
+          # fine-grained token or GitHub App token with contents and pull-requests write) fixes that; without it the
+          # default token is used and a maintainer re-runs the checks by closing and reopening the PR.
+          github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || github.token }}
+          version-script: npm run version-packages
+          # Empty without NPM_TOKEN: then the action only maintains the version PR and never publishes.
+          publish-script: ${{ steps.secrets.outputs.npm == 'true' && 'npm run release' || '' }}
+          pr-title: "chore(repo): version packages"
+          commit-message: "chore(repo): version packages"
+          create-github-releases: true
+        env:
+          # setup-node's registry-url writes an .npmrc that reads this.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Upload to the CDN
+        if: steps.secrets.outputs.cdn == 'true' && (steps.changesets.outputs.published == 'true' || inputs.cdn)
+        run: npm run build && node scripts/cdn-upload.mjs
+        env:
+          CDN_UPLOAD_TOKEN: ${{ secrets.CDN_UPLOAD_TOKEN }}

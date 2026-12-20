@@ -1,0 +1,41 @@
+import type { ConfirmData } from "./types.ts";
+export const fixtures: Record<"default" | "destructive", ConfirmData> = {
+  default: {
+    title: "Add 5 seats",
+    subtitle: "Team plan · billed monthly",
+    icon: "users",
+    summary: "Your plan goes from 20 to 25 seats today, and the 5 people waiting for access get in.",
+    changes: [
+      { field: "Seats", from: 20, to: 25 },
+      { field: "Monthly price", from: 1580, to: 1975, format: { style: "currency" } },
+      { field: "Waiting for a seat", from: "5 people", to: "None" },
+    ],
+    impact: "You're charged $65.83 today for the rest of November. The new price starts on your Dec 1 invoice.",
+    impactIcon: "dollar",
+    confirmLabel: "Add 5 seats",
+    busyLabel: "Updating…",
+    done: { title: "5 seats added", text: "25 seats on the Team plan. Invites went to the 5 people waiting.", link: { label: "Billing", href: "/settings/billing" } },
+    cancelledText: "Cancelled. Your plan stays at 20 seats.",
+  },
+  destructive: {
+    title: "Delete 3 automations",
+    subtitle: "Sales workspace",
+    icon: "trash",
+    tone: "destructive",
+    summary: "These automations stop now and are removed from the workspace.",
+    changes: [
+      { field: "Trial welcome sequence", from: "Active" },
+      { field: "Stale deal reminder", from: "Active" },
+      { field: "Weekly pipeline digest", from: "Paused" },
+    ],
+    impact: "42 contacts are partway through the welcome sequence and won't get the remaining emails.",
+    impactIcon: "users",
+    warning: "This can't be undone. Their run history is deleted too.",
+    confirmWord: "delete",
+    confirmLabel: "Delete 3 automations",
+    busyLabel: "Deleting…",
+    removedLabel: "Deleted",
+    done: { title: "3 automations deleted", text: "42 contacts were taken out of the welcome sequence." },
+    cancelledText: "Cancelled. The automations are unchanged.",
+  },
+};

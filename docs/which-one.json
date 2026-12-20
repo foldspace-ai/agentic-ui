@@ -1,0 +1,38 @@
+{
+  "about": "The \"Which one?\" table: its order, and the look-alikes told apart. When to use a component is in its own meta (src/components/<name>/index.ts), and only there. A component that is planned and not built yet can have a row with its own whenToUse and whenNotToUse.",
+  "patterns": [
+    { "name": "KpiTiles", "surface": "card" },
+    { "name": "Chart", "surface": "card" },
+    { "name": "EntityCard", "surface": "card" },
+    { "name": "RecordsList", "surface": "card" },
+    { "name": "DataTable", "surface": "card" },
+    { "name": "Timeline", "surface": "card" },
+    { "name": "Comparison", "surface": "card" },
+    { "name": "FormApproval", "surface": "card" },
+    { "name": "Picker", "surface": "card" },
+    { "name": "Confirm", "surface": "card" },
+    { "name": "Wizard", "surface": "card" },
+    { "name": "Checklist", "surface": "card" },
+    { "name": "FileUpload", "surface": "card" },
+    { "name": "JobProgress", "surface": "card" },
+    { "name": "OnboardingCanvas", "surface": "canvas" },
+    { "name": "ReportCanvas", "surface": "canvas" },
+    { "name": "ArticleCanvas", "surface": "canvas" },
+    { "name": "FormCanvas", "surface": "canvas" },
+    { "name": "TableCanvas", "surface": "canvas" },
+    { "name": "CodeCanvas", "surface": "canvas" },
+    { "name": "CustomCanvas", "surface": "canvas" }
+  ],
+  "lookAlikes": [
+    { "components": ["DataTable", "TableCanvas", "RecordsList", "Comparison"], "rule": "Rows to read, each with one value or status: RecordsList. 6–200 rows to compare and sort across 3–12 columns: DataTable. Rows the user fixes before your app saves them is TableCanvas. 2–4 options compared attribute by attribute is Comparison." },
+    { "components": ["Confirm", "FormApproval"], "rule": "Every value settled and the user only says yes or no: Confirm. The user still checks or edits values before anything is written: FormApproval." },
+    { "components": ["Picker", "Wizard"], "rule": "One choice among 2–100 options the agent already has: Picker. 5–12 answers in 2–8 small groups, where later answers depend on earlier ones: Wizard." },
+    { "components": ["Picker", "Checklist", "TableCanvas"], "rule": "A choice between options that each need a line or a price of their own: Picker. A list to tick, up to 200 rows, each with at most one value: Checklist. Rows with several fields to fix: TableCanvas." },
+    { "components": ["FileUpload", "FormApproval", "JobProgress"], "rule": "The files are the whole question: FileUpload. A file beside other answers: a field of type file in a form. What your app then does with the files: JobProgress." },
+    { "components": ["KpiTiles", "Chart", "ReportCanvas"], "rule": "2–6 headline numbers now, each with its change: KpiTiles. The shape over time or a split of a whole: Chart. Numbers, a trend, a breakdown and findings together: ReportCanvas." },
+    { "components": ["EntityCard", "RecordsList", "Timeline"], "rule": "One record's current state: EntityCard. Several records: RecordsList. What happened to one record, in order: Timeline." },
+    { "components": ["FormApproval", "Wizard", "FormCanvas"], "rule": "Up to ~8 drafted fields: FormApproval. 5–12 answers in steps: Wizard. A long form filled over several turns, beside the chat: FormCanvas." },
+    { "components": ["OnboardingCanvas", "Wizard", "JobProgress"], "rule": "Steps the user does in your app, guided beside the chat: OnboardingCanvas. Answers typed into the card: Wizard. A job the agent started that runs on its own: JobProgress." },
+    { "components": ["ArticleCanvas", "CodeCanvas", "CustomCanvas"], "rule": "Prose written together: ArticleCanvas. Code, a query or a config: CodeCanvas. A structured doc that is none of the typed canvases: CustomCanvas." }
+  ]
+}

@@ -1,0 +1,16 @@
+/* The rules that break third-party widgets on real pages, loaded after the Bootstrap 3 stand-in. */
+html { font-size: 10px; }
+* { line-height: 3; box-sizing: content-box; }
+*::before, *::after { box-sizing: content-box; }
+button { all: unset; }
+div { display: flex; }
+span, p, li, h3 { margin: 6px 3px; padding: 2px; letter-spacing: 0.08em; text-transform: uppercase; }
+ul { padding-left: 50px; list-style: square; }
+section, header, footer { padding: 11px; border: 2px dashed #090; }
+svg { width: 40px; height: 40px; vertical-align: -9px; }
+input { border: 3px inset #999; padding: 9px; height: 50px; background: #ffe; }
+a { color: #f0f; font-weight: bold; text-decoration: underline wavy; }
+/* !important rules on the page's own states and utilities. */
+.is-hidden, .hide { display: none !important; }
+.btn-lg { padding: 10px 16px !important; font-size: 18px !important; }
+.text-muted { color: #777 !important; }

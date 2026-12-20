@@ -1,0 +1,300 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ComparisonData",
+  "definitions": {
+    "ComparisonData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Compare plans\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"Billed monthly · prices per seat\"."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has the room of a page. Default: table."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComparisonItem"
+          },
+          "description": "2–4 options, one column each, in this order. Past the fourth, the card says how many more there are.",
+          "maxItems": 4
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComparisonRow"
+          },
+          "description": "The attributes, top to bottom, the ones that decide first: a chat starts with 5 and a button for the rest. Best with 4–12. Past 40, the card says how many more there are.",
+          "maxItems": 40
+        },
+        "recommended": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "reason"
+          ],
+          "description": "The option the agent recommends, by id, and why in one sentence. Its name is beside the title, its column is highlighted, and with selectable it is marked already. The reason shows with all the rows: in a chat, say it in your message too."
+        },
+        "recommendedLabel": {
+          "type": "string",
+          "description": "Beside the title, before the recommended option's name, e.g. \"Best fit\". Default: Recommended."
+        },
+        "onlyDifferences": {
+          "type": "boolean",
+          "description": "Start with the rows that are the same everywhere hidden. The user can show them."
+        },
+        "selectable": {
+          "type": "boolean",
+          "description": "The user marks a column and presses the button: the card waits for the choice (onSubmit or onCancel). Default: false, read-only."
+        },
+        "chooseLabel": {
+          "type": "string",
+          "description": "The button, before the marked option's name: \"Switch to\" reads \"Switch to Team\". Default: Choose."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The button while onSubmit runs, e.g. \"Switching…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "With selectable: the way out. Default: None of these."
+        },
+        "receiptLabel": {
+          "type": "string",
+          "description": "After the choice, before the option's name. Default: You chose."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "After the way out. Default: Nothing chosen. Nothing changed."
+        },
+        "footnote": {
+          "type": "string",
+          "description": "A short note under the table, e.g. \"Prices include fuel surcharge\"."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "description": "Unsafe URLs (javascript:, …) are dropped.",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "description": "A link under the table, e.g. to the full offer in your app. Not shown with selectable: the way out takes its place."
+        }
+      },
+      "required": [
+        "title",
+        "items",
+        "rows"
+      ],
+      "description": "Comparison data: 2–4 options side by side. With selectable, the user chooses one and the agent waits for it."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "ComparisonItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of this item's value in every row, and what onSubmit gets. An item without an id is skipped."
+        },
+        "name": {
+          "type": "string",
+          "description": "The column's heading: the plan, vendor, version or offer."
+        },
+        "price": {
+          "type": "string",
+          "description": "The headline figure under the name, as it should read, e.g. \"$29\"."
+        },
+        "priceSub": {
+          "type": "string",
+          "description": "A small line under the price, e.g. \"per seat / mo\"."
+        },
+        "description": {
+          "type": "string",
+          "description": "A few words under the price: columns are narrow in a chat."
+        },
+        "disabledReason": {
+          "type": "string",
+          "description": "With selectable: why it can't be chosen, shown under its name, e.g. \"Up to 5 seats\"."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ComparisonRow": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The attribute, e.g. \"Storage\"."
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/CompareValue"
+          },
+          "description": "One value per item id. A missing one, or null, shows as not included."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "rating"
+          ],
+          "description": "How the values draw. Default: from the value itself. \"rating\": stars, out of max."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number shows (currency, percent, compact). Default: as it is, with all its decimals."
+        },
+        "unit": {
+          "type": "string",
+          "description": "After a number, e.g. \"GB\" or \"days\"."
+        },
+        "max": {
+          "type": "number",
+          "description": "The rating's scale, 10 at most. Default: 5."
+        },
+        "better": {
+          "type": "string",
+          "enum": [
+            "higher",
+            "lower"
+          ],
+          "description": "Which value is best in the row: it gets a star, read out as \"best\". Leave it out when neither is better."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A few words under the label, e.g. \"per month\"."
+        },
+        "group": {
+          "type": "string",
+          "description": "Starts a section above this row, e.g. \"Security\"."
+        }
+      },
+      "required": [
+        "label",
+        "values"
+      ]
+    },
+    "CompareValue": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "description": "One value: a text, a number, true / false, or null when the item doesn't offer it."
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- A plain HTML page with the script tag, <aui-onboarding-canvas> and <aui-confirm>; the same components mounted from JS. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Script tag: Confirm and OnboardingCanvas</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<style>body { margin: 16px; font-family: system-ui; } .box { max-width: 720px; margin-block-end: 16px; }</style>
+</head><body>
+<div class="box"><aui-onboarding-canvas id="tag" size="full" theme='{"mode":"dark","primary":"#7c3aed","motion":"none"}'></aui-onboarding-canvas></div>
+<div class="box" id="js"></div>
+<div class="box"><aui-confirm id="ctag" locale="en-US"></aui-confirm></div>
+<div class="box" id="cjs"></div>
+<script>
+  window.events = [];
+  window.callbacks = [];
+  window.submitEvents = [];
+  window.submits = [];
+  const tag = document.getElementById("tag");
+  tag.data = window.ONB_DATA;
+  tag.addEventListener("aui-step-click", (e) => { e.preventDefault(); window.events.push(e.detail); });
+  AgenticUI.OnboardingCanvas.mount(document.getElementById("js"), {
+    data: window.ONB_DATA, size: "full", theme: { motion: "none" },
+    onStepClick: (detail) => { window.callbacks.push(detail); return false; },
+  });
+  const ctag = document.getElementById("ctag");
+  ctag.data = window.CONFIRM_DATA;
+  ctag.addEventListener("aui-submit", (e) => window.submitEvents.push(e.detail));
+  AgenticUI.Confirm.mount(document.getElementById("cjs"), {
+    data: window.CONFIRM_DATA, locale: "en-US",
+    onSubmit: (result) => { window.submits.push(result); },
+  });
+</script>
+</body></html>

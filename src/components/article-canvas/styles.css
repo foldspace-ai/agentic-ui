@@ -1,0 +1,191 @@
+/* ArticleCanvas and its Card. Logical properties only, so RTL mirrors. */
+aui-article-canvas, aui-article-canvas-card { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+/* The canvas fills the panel it is in and scrolls under its toolbar. */
+aui-article-canvas, .aui-article:has(> .aui-article__page), .aui-ssr:has(> .aui-article > .aui-article__page) { height: 100%; }
+.aui-article__page { height: 100%; min-height: 440px; overflow: auto; background: var(--k-paper); }
+
+/* Toolbar */
+.aui-article__bar {
+  position: sticky; inset-block-start: 0; z-index: 3; border-block-end: 1px solid var(--k-divider);
+  background: color-mix(in srgb, var(--k-paper) 92%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+}
+.aui-article__tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 48px; padding: 7px 16px; font-size: .86em; color: var(--k-text-2); }
+.aui-article__toolbar { position: relative; display: flex; align-items: center; gap: 2px; }
+/* 30px for a mouse, 44px for a finger. */
+.aui-article__type, .aui-article__tool { --size: calc(var(--k-target) * 1.75 - 33px); min-height: var(--size); height: var(--size); }
+.aui-article__type {
+  appearance: none; margin: 0; margin-inline-end: 4px; padding: 0 10px; padding-inline-end: 26px; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
+  color: var(--k-text); font: inherit; font-weight: 500; cursor: pointer; background: var(--k-paper) no-repeat;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-size: 4px 4px; background-position: right 13px center, right 9px center;
+}
+.aui-article__type:dir(rtl) { background-position: left 9px center, left 13px center; }
+.aui-article__type:disabled { color: var(--k-text-2); cursor: default; opacity: .6; }
+.aui-article__tool {
+  appearance: none; display: grid; place-items: center; width: var(--size); padding: 0; border: 1px solid transparent; border-radius: var(--k-r-md);
+  background: transparent; color: var(--k-text-2); cursor: pointer;
+}
+.aui-article__tool:hover:not(:disabled) { background: var(--k-hover); color: var(--k-text); }
+.aui-article__tool[aria-pressed="true"] { background: var(--k-tint); color: var(--k-primary); }
+.aui-article__tool:disabled { opacity: .4; cursor: default; }
+.aui-article__right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-inline-start: auto; }
+.aui-article__note {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px; min-height: max(24px, calc(var(--k-target) * 2.5 - 66px)); padding: 3px 10px; padding-inline-start: 8px; border: 1px solid transparent;
+  border-radius: 999px; background: var(--k-tint); color: var(--k-primary); font: inherit; font-weight: 600; text-align: start; cursor: pointer; animation: aui-in .25s var(--k-ease) both;
+}
+.aui-article__note:hover { background: var(--k-tint-2); }
+.aui-article__words { white-space: nowrap; }
+.aui-article__share { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.aui-article__share[data-state="shared"] .aui-icon { color: var(--k-success); }
+.aui-article__short { display: none; }
+.aui-article__pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--k-primary); animation: aui-article-pulse 1.1s ease-in-out infinite; }
+.aui-article__publish { min-height: max(32px, calc(var(--k-target) * 1.5 - 22px)); }
+.aui-article__alert {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 16px; border-block-start: 1px solid var(--k-divider);
+  background: color-mix(in srgb, var(--k-error) 8%, var(--k-paper)); color: var(--k-text); font-size: .86em;
+}
+.aui-article__alert > .aui-icon { color: var(--k-error); }
+.aui-article__alert > span { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+
+/* Link box */
+.aui-article__linkbox {
+  position: absolute; inset-block-start: calc(100% + 8px); inset-inline-start: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  width: 340px; max-width: calc(100cqw - 32px); padding: 8px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); box-shadow: var(--k-shadow); animation: aui-in .18s var(--k-ease) both;
+}
+.aui-article__linkinput {
+  flex: 1; min-width: 0; height: max(32px, calc(var(--k-target) * 1.5 - 22px)); padding: 0 10px; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
+  background: var(--k-paper); color: var(--k-text); font: inherit; direction: ltr;
+}
+.aui-article__linkinput::placeholder { color: var(--k-text-2); opacity: 1; }
+.aui-article__linkinput:dir(rtl) { text-align: end; }
+.aui-article__linkinput:focus { outline: 2px solid transparent; border-color: var(--k-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary) 20%, transparent); }
+.aui-article__linkbox .aui-btn { min-width: var(--k-target); min-height: max(32px, calc(var(--k-target) * 1.5 - 22px)); }
+.aui-article__linkerror { flex-basis: 100%; margin: 0; color: var(--k-error); font-size: .93em; }
+
+/* Page */
+.aui-article__wrap { display: flex; justify-content: center; gap: 48px; padding: 0 36px; }
+.aui-article__doc { flex: 1; min-width: 0; max-width: 720px; padding: 30px 0 72px; }
+.aui-article__top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-block-end: 18px; font-size: .86em; color: var(--k-text-2); }
+.aui-article__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-article__breadcrumb { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.aui-article__breadcrumb .aui-icon { opacity: .6; }
+.aui-article__status { margin-inline-start: auto; }
+
+/* The title and the summary: the box is as high as the same text under the field. */
+.aui-article__grow { display: grid; }
+.aui-article__grow > textarea, .aui-article__grow::after { grid-area: 1 / 1; min-width: 0; margin: 0; padding: var(--room, 0px) 0 max(var(--room, 0px), var(--under, 0px)); border: 0; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aui-article__grow::after { content: attr(data-value) " "; visibility: hidden; }
+.aui-article__grow > textarea { display: block; width: 100%; height: 100%; min-height: 1lh; background: transparent; color: inherit; resize: none; overflow: hidden; border-radius: var(--k-r-md); }
+/* There the title and the summary are fields, not headings. */
+@media (forced-colors: active) { .aui-article__grow > textarea, .aui-article__grow::after { border: 1px solid; } }
+.aui-article__grow > textarea::placeholder { color: var(--k-text-2); opacity: .8; }
+.aui-article__block--title .aui-article__grow, .aui-article__page h2.aui-article__title { margin: 0; font-size: 2.15em; font-weight: 700; letter-spacing: -0.028em; line-height: 1.18; overflow-wrap: anywhere; }
+.aui-article__block--subtitle { margin-block-start: 10px; }
+/* Lines this tight cut the tail of a "g" in Firefox: a little room under the last one. */
+.aui-article__block--title { --under: 2px; }
+.aui-article__block--subtitle .aui-article__grow { font-size: max(var(--least, 0px), 1.22em); line-height: 1.5; color: var(--k-text-2); }
+.aui-article__byline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-block-start: 18px; font-size: .93em; color: var(--k-text-2); }
+.aui-article__byline b { font-weight: 600; color: var(--k-text); overflow-wrap: anywhere; }
+.aui-article__byline .aui-avatar { width: 26px; height: 26px; font-size: 10px; }
+.aui-article__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; min-width: 0; }
+.aui-article__tag { padding: 1px 9px; border: 1px solid var(--k-border); border-radius: calc(var(--k-r) * 100); font-size: .86em; overflow-wrap: anywhere; }
+.aui-article__rule { height: 1px; margin: 26px 0 18px; background: var(--k-divider); border: 0; }
+
+/* Blocks */
+.aui-article__body { font-size: max(var(--least, 0px), 1.07em); line-height: 1.72; }
+.aui-article__block, .aui-article__block--title, .aui-article__block--subtitle { position: relative; border-radius: var(--k-r-md); }
+.aui-article__block + .aui-article__block { margin-block-start: max(4px, calc(.8em - 2 * var(--room, 0px))); }
+.aui-article__block[data-type="h2"]:not(:first-child) { margin-block-start: max(4px, calc(1.7em - 2 * var(--room, 0px))); }
+.aui-article__block[data-type="h3"]:not(:first-child) { margin-block-start: max(4px, calc(1.3em - 2 * var(--room, 0px))); }
+.aui-article__block:is([data-type="h2"], [data-type="h3"]) + .aui-article__block { margin-block-start: max(4px, calc(.45em - 2 * var(--room, 0px))); }
+.aui-article__edit { min-height: 1lh; padding-block: var(--room, 0px); overflow-wrap: anywhere; white-space: pre-wrap; caret-color: var(--k-primary); border-radius: var(--k-r-md); }
+/* A soft halo on top of the caret, so the block the keyboard is in shows. Forced colors draw the outline instead. */
+.aui-article__edit:focus, .aui-article__grow > textarea:focus { outline: 2px solid transparent; outline-offset: 4px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--k-primary) 7%, transparent); }
+.aui-article__edit:empty::before { content: attr(data-placeholder); color: var(--k-text-2); opacity: 0; pointer-events: none; }
+.aui-article__edit:focus:empty::before, .aui-article__body[data-blank] .aui-article__edit:empty::before { opacity: .8; }
+.aui-article__block[data-type="h2"] > .aui-article__edit { font-size: 1.42em; font-weight: 680; letter-spacing: -0.018em; line-height: 1.3; }
+.aui-article__block[data-type="h3"] > .aui-article__edit { font-size: 1.14em; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
+.aui-article__edit :is(ul, ol) { margin: 0; padding: 0; padding-inline-start: 1.5em; }
+.aui-article__edit li { padding-inline-start: .25em; min-height: 1lh; }
+.aui-article__edit li + li { margin-block-start: .3em; }
+.aui-article__edit li::marker { color: var(--k-text-2); font-variant-numeric: tabular-nums; }
+.aui-article__block[data-type="quote"] > .aui-article__edit {
+  padding: max(2px, var(--room, 0px)) 0; padding-inline-start: 18px; border-inline-start: 3px solid var(--k-border); border-radius: 0; font-size: 1.08em; font-style: italic; color: color-mix(in srgb, var(--k-text) 82%, var(--k-paper));
+}
+.aui-article__block[data-type="callout"] { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--k-r-lg); background: var(--k-tint); }
+.aui-article__info { flex: none; display: flex; margin-block-start: .3em; color: var(--k-primary); }
+.aui-article__info .aui-icon { align-self: flex-start; }
+.aui-article__block[data-type="callout"] > .aui-article__edit { flex: 1; min-width: 0; }
+.aui-article__edit :is(strong, b) { font-weight: 650; }
+.aui-article__edit a { color: var(--k-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.aui-article__edit code { padding: .1em .35em; border-radius: calc(var(--k-r-md) - 2px); background: var(--k-sunken); font: .88em var(--k-mono); }
+
+/* The agent's edits. Two names for one animation: a block changed again flashes again. */
+:is(.aui-article__block, .aui-article__block--title, .aui-article__block--subtitle)[data-agent]::before {
+  content: ""; position: absolute; inset-inline-start: -16px; inset-block: .3em; width: 3px; border-radius: 3px; background: var(--k-primary);
+}
+.aui-article__page [data-agent="1"] { animation: aui-article-flash-a 2.6s var(--k-ease); }
+.aui-article__page [data-agent="0"] { animation: aui-article-flash-b 2.6s var(--k-ease); }
+.aui-article__mark {
+  position: absolute; inset-inline-end: 0; inset-block-start: -1.6em; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; padding-inline-start: 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 600; line-height: 1.6; white-space: nowrap; color: var(--k-primary); background: var(--k-tint); box-shadow: 0 0 0 2px var(--k-paper); pointer-events: none; animation: aui-in .3s var(--k-ease) both;
+}
+
+.aui-article__add {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--k-target) * 1.75 - 33px); margin-block-start: 22px; padding: 6px 12px;
+  border: 1px dashed var(--k-border); border-radius: var(--k-r-md); background: none; color: var(--k-text-2); font: inherit; font-size: .86em; cursor: pointer;
+}
+.aui-article__add:hover:not(:disabled) { border-style: solid; color: var(--k-text); background: var(--k-hover); }
+.aui-article__add:disabled { opacity: .55; cursor: default; }
+.aui-article__hint { display: flex; align-items: flex-start; gap: 7px; margin: 18px 0 0; font-size: .86em; line-height: 1.5; color: var(--k-text-2); }
+.aui-article__hint .aui-icon { margin-block-start: .15em; }
+.aui-article__hint kbd { padding: 0 5px; border: 1px solid var(--k-border); border-radius: 4px; font: .93em var(--k-mono); }
+
+/* Outline: beside a wide canvas */
+.aui-article__outline { display: none; flex: none; width: 190px; align-self: flex-start; position: sticky; inset-block-start: 72px; padding-block-start: 34px; font-size: .86em; }
+.aui-article__outline p { margin: 0 0 8px; font-size: .86em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--k-text-2); }
+.aui-article__outline ul { list-style: none; margin: 0; padding: 0; }
+.aui-article__outline button {
+  appearance: none; display: block; width: 100%; min-height: max(24px, calc(var(--k-target) * 2.5 - 66px)); margin: 0; padding: 4px 0; padding-inline-start: 12px; border: 0 solid transparent; border-inline-start: 2px solid var(--k-divider);
+  background: none; color: var(--k-text-2); font: inherit; line-height: 1.35; text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.aui-article__outline button[data-level="h3"] { padding-inline-start: 24px; }
+.aui-article__outline button:hover { color: var(--k-text); border-inline-start-color: var(--k-text-2); }
+@container (width >= 1000px) { .aui-article__outline { display: block; } }
+
+/* For a finger (a 44px target): 44px blocks, and no text under 16px, which a phone zooms in on. With a mouse all of it is 0. */
+.aui-article__page { --more: max(0px, calc(var(--k-target) - 32px)); --least: calc(var(--more) * 4 / 3); --room: calc(var(--more) * 5 / 6); }
+.aui :is(.aui-article__type, .aui-article__linkinput) { font-size: var(--k-fs-field); }
+
+/* States */
+.aui-article__state { display: flex; flex-direction: column; }
+.aui-article__state > .aui-article__wrap { flex: 1; }
+.aui-article__state .aui-article__doc { display: flex; flex-direction: column; }
+.aui-article__state .aui-article__toolbar { gap: 6px; }
+.aui-article__state h2.aui-article__title .aui-bone { margin: 8px 0; }
+.aui-article__sk-pill { border-radius: 999px; }
+.aui-article__sk-lines { display: flex; flex-direction: column; gap: 12px; padding: 6px 0; }
+h2.aui-article__title + .aui-article__sk-lines { margin-block-start: 12px; }
+.aui-article__sk-heading { margin: 20px 0 0; }
+.aui-article__sk-item { display: flex; align-items: center; gap: 12px; margin-block-start: 12px; }
+.aui-article__sk-callout { display: flex; flex-direction: column; gap: 10px; margin-block-start: 14px; padding: 16px; border-radius: var(--k-r-lg); background: var(--k-tint); }
+.aui-article__center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0 12%; }
+.aui-article__center > div { width: 100%; max-width: 460px; animation: aui-in .32s var(--k-ease) both; }
+
+/* Narrower canvases */
+@container (width <= 720px) {
+  .aui-article__words, .aui-article__long { display: none; }
+  .aui-article__short { display: inline; }
+}
+@container (width <= 560px) {
+  .aui-article__tools { padding: 6px 12px; }
+  .aui-article__wrap { padding: 0 18px; }
+  .aui-article__doc { padding-block-start: 22px; }
+  .aui-article__block--title .aui-article__grow, .aui-article__page h2.aui-article__title { font-size: 1.7em; }
+  .aui-article__block--subtitle .aui-article__grow { font-size: max(var(--least, 0px), 1.1em); }
+  :is(.aui-article__block, .aui-article__block--title, .aui-article__block--subtitle)[data-agent]::before { inset-inline-start: -11px; }
+}
+
+@keyframes aui-article-flash-a { 0%, 25% { background-color: var(--k-tint-2); } }
+@keyframes aui-article-flash-b { 0%, 25% { background-color: var(--k-tint-2); } }
+@keyframes aui-article-pulse { 50% { opacity: .35; scale: .75; } }

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CodeCanvasData",
+  "definitions": {
+    "CodeCanvasData": {
+      "type": "object",
+      "properties": {
+        "canvasTitle": {
+          "type": "string",
+          "description": "The canvas's title where you show it (up to 80 characters). Default: title."
+        },
+        "title": {
+          "type": "string",
+          "description": "What the code does, e.g. \"Churned accounts last quarter\"."
+        },
+        "intro": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "language": {
+          "$ref": "#/definitions/CodeLanguage",
+          "description": "Colors the code and picks the built-in check: sql (one read-only query), json, formula (quotes and brackets) or text (no check)."
+        },
+        "code": {
+          "type": "string",
+          "description": "The code. The user and the agent both write here; the agent sends it whole and keeps it valid. It is never run by the canvas."
+        },
+        "runLabel": {
+          "type": "string",
+          "description": "The Run button. Default \"Run\"."
+        },
+        "lastRun": {
+          "$ref": "#/definitions/CodeCanvasRun",
+          "description": "Set by the canvas after each run, and shared: whether it worked, the row count or the error."
+        }
+      },
+      "required": [
+        "title",
+        "language",
+        "code"
+      ],
+      "description": "CodeCanvas data: the code the user and the agent write together. Keep the code small (about 2.5 KB): the agent reads and sends all of it."
+    },
+    "CodeLanguage": {
+      "type": "string",
+      "enum": [
+        "sql",
+        "json",
+        "formula",
+        "text"
+      ]
+    },
+    "CodeCanvasRun": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "Whether it ran."
+        },
+        "at": {
+          "type": "string",
+          "description": "When (ISO 8601)."
+        },
+        "rows": {
+          "type": "number",
+          "description": "How many rows it returned."
+        },
+        "error": {
+          "type": "string",
+          "description": "Why it didn't run, as your onRun threw it."
+        }
+      },
+      "required": [
+        "ok",
+        "at"
+      ],
+      "description": "How the last run went, so the agent can fix what failed."
+    }
+  }
+}

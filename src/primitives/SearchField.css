@@ -1,0 +1,18 @@
+/* SearchField */
+.aui-search { display: flex; flex-direction: column; gap: 6px; min-width: 0; --end: max(24px, var(--k-target) * 3 - 88px); }
+/* ↑ The button's side: 24px, or the whole 44px where targets are 44px. */
+.aui-search__box { position: relative; }
+.aui-search__box > .aui-icon { position: absolute; inset-inline-start: 10px; top: 50%; translate: 0 -50%; color: var(--k-text-2); pointer-events: none; }
+.aui-search__input {
+  appearance: none; min-height: var(--k-target); padding-block: 4px; padding-inline: 33px calc(var(--end) + 8px);
+}
+.aui-search__input:disabled { opacity: .55; cursor: default; }
+.aui-search__input::-webkit-search-cancel-button, .aui-search__input::-webkit-search-decoration { appearance: none; display: none; }
+.aui-search__clear {
+  appearance: none; position: absolute; inset-inline-end: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center;
+  width: var(--end); height: var(--end); margin: 0; padding: 0; border: 0; border-radius: var(--k-r-md); background: none; color: var(--k-text-2); cursor: pointer;
+}
+.aui-search__clear:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-search__clear:focus-visible { outline-offset: -2px; }
+.aui-search__input:placeholder-shown ~ .aui-search__clear { display: none; }
+@media (forced-colors: active) { .aui-search__clear { border: 1px solid; } }

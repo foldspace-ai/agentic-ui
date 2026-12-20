@@ -1,0 +1,22 @@
+/* Tabs */
+.aui-tabs { min-width: 0; }
+/* Too many for the width: they scroll sideways in their own row. A shadow at an edge says there are more; the paper in front
+   of it moves with the tabs and hides it where the row ends. */
+.aui-tabs__list {
+  --_paper: var(--k-paper) 12px, transparent; --_shade: transparent 1px, color-mix(in srgb, var(--k-text) 16%, transparent) 1px, transparent;
+  background: linear-gradient(to right, var(--_paper)) left / 28px 100%, linear-gradient(to left, var(--_paper)) right / 28px 100%,
+    linear-gradient(to right, var(--_shade)) left / 10px 100%, linear-gradient(to left, var(--_shade)) right / 10px 100%;
+  background-repeat: no-repeat; background-attachment: local, local, scroll, scroll;
+  display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-block-end: 1px solid var(--k-divider); }
+.aui-tabs__list::-webkit-scrollbar { display: none; }
+.aui-tabs__tab {
+  appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: max(34px, var(--k-target)); min-width: var(--k-target); margin: 0; padding: 0 10px;
+  border: 0; border-block-end: 2px solid transparent; background: none; color: var(--k-text-2); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .15s, border-color .15s;
+}
+.aui-tabs__tab:hover { color: var(--k-text); }
+.aui-tabs__tab[aria-selected="true"] { color: var(--k-text); border-block-end-color: var(--k-primary); }
+.aui-tabs__tab[aria-disabled="true"] { opacity: .55; cursor: default; }
+.aui-tabs__tab:focus-visible { outline-offset: -2px; border-radius: var(--k-r); }
+.aui-tabs__count { padding: 0 6px; border-radius: 999px; background: var(--k-hover); font-size: .88em; color: var(--k-text-2); }
+.aui-tabs__panel { padding-block-start: 10px; }
+@media (forced-colors: active) { .aui-tabs__tab { border: 1px solid; } .aui-tabs__tab[aria-selected="true"] { border-color: Highlight; color: Highlight; } }

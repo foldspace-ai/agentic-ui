@@ -1,0 +1,253 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/DataTableData",
+  "definitions": {
+    "DataTableData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Unpaid invoices\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title, e.g. \"23 invoices · $289,850 outstanding\"."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has the room of a page. Default: table."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TableColumn"
+          },
+          "description": "3–12 columns, the ones that matter first: 3 or 4 short ones fit a chat, the others scroll sideways there. Past 12, the card says how many more there are.",
+          "maxItems": 12
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/TableCell"
+            }
+          },
+          "description": "Every row (not one page), each keyed by column id. Best with 6–50. Past 200, the card says how many more there are. Values that aren't a column are in no file and on no screen.",
+          "maxItems": 200
+        },
+        "pageSize": {
+          "type": "number",
+          "description": "Rows on a page, where the card has the room of one. A chat starts with 5 at most, and a button for all of them. Default: 5."
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "The column id the rows start sorted by. Default: as given."
+        },
+        "sortDir": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "description": "Default: high to low for numbers, newest first for dates, A to Z for text."
+        },
+        "titleColumn": {
+          "type": "string",
+          "description": "The column that names each row: it stays in view while the others scroll sideways. Default: the first text column."
+        },
+        "csv": {
+          "$ref": "#/definitions/TableCsv",
+          "description": "A button for a CSV file with every row and column, also past the maximums. `{}` is enough. Leave it out when the user doesn't need a file."
+        },
+        "link": {
+          "$ref": "#/definitions/TableLink",
+          "description": "A link in the footer, e.g. to the full list in your app."
+        }
+      },
+      "required": [
+        "title",
+        "columns",
+        "rows"
+      ],
+      "description": "DataTable data: rows to compare. The card sorts them itself, so pass them all."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "TableColumn": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The key of this column's value in each row. A column without an id is skipped."
+        },
+        "label": {
+          "type": "string",
+          "description": "The header."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "number",
+            "currency",
+            "date",
+            "status"
+          ],
+          "description": "Default: text. Numbers and currency align to the end. A date is ISO: \"2026-11-03\" is that day everywhere, one with a time shows in the reader's time zone. A status shows as a badge."
+        },
+        "format": {
+          "$ref": "#/definitions/NumberFormat",
+          "description": "How a number or currency column shows. Currency: USD unless it says another."
+        },
+        "sortable": {
+          "type": "boolean",
+          "description": "Default: true, the header sorts the rows."
+        },
+        "tones": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Tone"
+          },
+          "description": "Status columns: the tone of each value, e.g. { \"Overdue\": \"error\", \"Paid\": \"success\" }. Default: neutral."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "NumberFormat": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "currency",
+            "percent",
+            "compact",
+            "number"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code. Default: USD."
+        },
+        "digits": {
+          "type": "number",
+          "description": "Most fraction digits. 0: none, so \"$52,000\" without cents."
+        }
+      },
+      "description": "Number formatting for values and labels."
+    },
+    "Tone": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "primary",
+        "success",
+        "warning",
+        "error"
+      ]
+    },
+    "TableCell": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "description": "One cell: a text, a number, or null for none."
+    },
+    "TableCsv": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The button. Default: Download CSV."
+        },
+        "filename": {
+          "type": "string",
+          "description": "The file's name. Default: the card's title."
+        }
+      },
+      "description": "A button that saves the rows as a CSV file. The page makes the file: nothing is sent anywhere."
+    },
+    "TableLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string",
+          "description": "Unsafe URLs (javascript:, …) are dropped.",
+          "format": "safe-url"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/OnboardingCanvasData",
+  "definitions": {
+    "OnboardingCanvasData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The guide's title, e.g. \"Set up your workspace\"."
+        },
+        "intro": {
+          "type": "string",
+          "description": "One or two sentences under the title."
+        },
+        "canvasTitle": {
+          "type": "string",
+          "description": "The guide's title (up to 80 characters). Default \"Getting started\"."
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "The badge above the title. Default \"Setup guide\"."
+        },
+        "doneTitle": {
+          "type": "string",
+          "description": "The last screen's title. Default \"You're all set\"."
+        },
+        "doneText": {
+          "type": "string",
+          "description": "The last screen's text."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OnboardingStep"
+          },
+          "description": "Best with 3–7 steps, in order; at most 20 show, then \"and 4 more\".",
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "current": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The id of the step the user is on (null: the first step not done). The agent moves it only when the user asks."
+        }
+      },
+      "required": [
+        "title",
+        "steps",
+        "current"
+      ],
+      "description": "OnboardingCanvas data: the steps and the current one ({ steps, current }) plus display fields."
+    },
+    "OnboardingStep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within the guide. A step without an id or a title is skipped."
+        },
+        "title": {
+          "type": "string",
+          "description": "What to do, e.g. \"Invite your team\"."
+        },
+        "detail": {
+          "type": "string",
+          "description": "One or two sentences on what the step does and why."
+        },
+        "done": {
+          "type": "boolean",
+          "description": "The user did this step. Owner: user. Your app sets it when the user really did the step, and the user can tick it (\"I've done this\"). The agent never sets it."
+        },
+        "minutes": {
+          "type": "number",
+          "description": "About how long it takes, in minutes."
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "safe-url"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "description": "The step's button. Clicking it fires onStepClick; unless prevented, href is opened."
+        },
+        "auto": {
+          "type": "boolean",
+          "description": "Your app detects this step itself: hides \"I've done this\"."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "detail",
+        "done"
+      ],
+      "description": "One setup step."
+    }
+  }
+}

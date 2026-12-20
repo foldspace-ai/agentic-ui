@@ -1,0 +1,58 @@
+name: New component
+description: Propose a component an agent should be able to show (a chat card or a canvas).
+labels: ["new component"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New components start here: the maintainers agree the data shape, the events and the mobile behaviour before any code. AGENTS.md says what a component needs (definition, types, schema, fixtures, all four forms).
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: PascalCase; a canvas ends in Canvas.
+      placeholder: StatusTimeline
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Read-only card (shows data)
+        - Input card (the user answers or approves)
+        - Canvas (a larger view beside the chat)
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When an agent should use it, and when not
+      description: What a user asks that this answers, and which existing component is the closest look-alike.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: An example of the JSON an agent would pass.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: Events and what the agent gets back
+      description: What the user can do in it, and what each action reports.
+  - type: textarea
+    id: mobile
+    attributes:
+      label: Mobile
+      description: A card: the same on mobile, or a mobile variant? (A canvas is for desktop only.)
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Screenshots or links to similar components elsewhere.

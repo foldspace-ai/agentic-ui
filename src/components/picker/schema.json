@@ -1,0 +1,219 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/PickerData",
+  "definitions": {
+    "PickerData": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The card's title, e.g. \"Choose a plan\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "The title's icon, where the card has the room of a page. Default: check, or list with multiple."
+        },
+        "note": {
+          "type": "string",
+          "description": "The agent's one line above the options, e.g. why it recommends one, where the card has the room of a page. In a chat, say it in your message."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PickerOption"
+          },
+          "description": "2–100 options, the likely ones first: a chat starts with 4 or 5 and a button for the rest. From 8 there is a search above them. Past 100, the card says how many more there are.",
+          "maxItems": 100
+        },
+        "multiple": {
+          "type": "boolean",
+          "description": "The user can choose several. Default: false, one."
+        },
+        "max": {
+          "type": "number",
+          "description": "With multiple: the most the user can choose. Default: all of them."
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the options chosen at first (the agent's suggestion). They are among the first rows. The user can change them."
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "list",
+            "grid"
+          ],
+          "description": "\"grid\": small tiles side by side, for short options such as time slots (label, description and badge show). Default: list."
+        },
+        "other": {
+          "$ref": "#/definitions/PickerOther",
+          "description": "A button under the options for a user none of them suits: they write their own answer, and onSubmit gets it as `other`. `{}` is enough. Leave it out when only the options are possible."
+        },
+        "submitLabel": {
+          "type": "string",
+          "description": "The button. Default: Continue."
+        },
+        "busyLabel": {
+          "type": "string",
+          "description": "The button while onSubmit runs, e.g. \"Booking…\"."
+        },
+        "cancelLabel": {
+          "type": "string",
+          "description": "Default: Cancel."
+        },
+        "searchPlaceholder": {
+          "type": "string",
+          "description": "In the empty search. Default: Search 8 options."
+        },
+        "receiptLabel": {
+          "type": "string",
+          "description": "After the choice, before what was chosen. Default: You chose."
+        },
+        "cancelledText": {
+          "type": "string",
+          "description": "After a cancel. Default: Cancelled. Nothing was chosen."
+        }
+      },
+      "required": [
+        "title",
+        "options"
+      ],
+      "description": "Picker data: the options the user chooses from. The agent waits for the choice."
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "check",
+        "x",
+        "sparkle",
+        "up",
+        "down",
+        "chevron",
+        "external",
+        "chart",
+        "pencil",
+        "alert",
+        "briefcase",
+        "flag",
+        "play",
+        "clock",
+        "message",
+        "undo",
+        "expand",
+        "user",
+        "users",
+        "building",
+        "mail",
+        "phone",
+        "calendar",
+        "search",
+        "filter",
+        "left",
+        "right",
+        "arrowRight",
+        "arrowLeft",
+        "trash",
+        "info",
+        "lock",
+        "link",
+        "doc",
+        "list",
+        "table",
+        "sort",
+        "more",
+        "plus",
+        "minus",
+        "refresh",
+        "star",
+        "tag",
+        "dollar",
+        "inbox",
+        "bold",
+        "italic",
+        "heading",
+        "quote",
+        "bars",
+        "pie",
+        "globe",
+        "shield",
+        "zap",
+        "eye",
+        "upload",
+        "download"
+      ]
+    },
+    "PickerOption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "What onSubmit gets. An option without an id is skipped."
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "One line under the label."
+        },
+        "icon": {
+          "$ref": "#/definitions/IconName",
+          "description": "In front of the label. Not used when avatar is set."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "For people, accounts and workspaces: an image URL, or 1–2 initials."
+        },
+        "meta": {
+          "type": "string",
+          "description": "At the end: a price, a time, a count, as it should read."
+        },
+        "metaSub": {
+          "type": "string",
+          "description": "A small line under meta, e.g. \"per month\"."
+        },
+        "badge": {
+          "type": "string",
+          "description": "A short badge after the label, e.g. \"Recommended\"."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Shown, but can't be chosen."
+        },
+        "disabledReason": {
+          "type": "string",
+          "description": "With disabled: why it can't be chosen. Shown instead of the description."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "PickerOther": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The button. Default: None of these."
+        },
+        "question": {
+          "type": "string",
+          "description": "Over the field it opens, e.g. \"Name or email\". Default: What would you like instead?"
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "In the empty field."
+        }
+      },
+      "description": "The user's own answer, when none of the options suits."
+    }
+  }
+}

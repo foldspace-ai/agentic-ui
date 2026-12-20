@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- A component in a themed scope, measured against the design (compare.ts). ?c=kpi-tiles|confirm|onboarding-canvas|job-progress|chart|form-approval|wizard|form-canvas|custom-canvas|report-canvas|code-canvas|table-canvas|article-canvas -->
+<html lang="en"><head><meta charset="utf-8"><title>Agentic-UI and its design</title>
+<style>body { margin: 0; padding: 16px; display: grid; grid-template-columns: 560px; align-items: start; background: #f3f4f6; }
+body[data-mode="dark"] { background: #0e1116; }
+/* A canvas fills its panel: a fixed box. */
+body[data-c$="-canvas"] .host { height: 860px; display: flex; flex-direction: column; overflow: auto; }</style></head>
+<body>
+<div id="ours"><div class="header"></div><div class="host"></div></div>
+<script src="/tests/fixtures/.build/design-compare.js"></script>
+</body></html>

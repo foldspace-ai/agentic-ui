@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- A plain HTML page with the script tag and <aui-kpi-tiles>. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Script tag</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<style>body { margin: 16px; font-family: system-ui; } .box { max-width: 720px; margin-block-end: 16px; }</style>
+</head><body>
+<div class="box"><aui-kpi-tiles id="tag" locale="en-US" theme='{"motion":"none"}'></aui-kpi-tiles></div>
+<div class="box" id="js"></div>
+<script>
+  window.events = [];
+  window.callbacks = [];
+  const tag = document.getElementById("tag");
+  tag.data = window.KPI_DATA;
+  tag.addEventListener("aui-link-click", (e) => { e.preventDefault(); window.events.push(e.detail); });
+  AgenticUI.KpiTiles.mount(document.getElementById("js"), {
+    data: window.KPI_DATA, locale: "en-US", theme: { motion: "none" },
+    onLinkClick: (detail) => { window.callbacks.push(detail); return false; },
+  });
+</script>
+</body></html>

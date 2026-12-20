@@ -1,0 +1,58 @@
+# Publishes the library's site (npm run site) to GitHub Pages. Never automatic: a maintainer starts this workflow by hand on
+# main, and what goes out is the build that just passed the checks. It needs Pages turned on in the repo's settings, with
+# "GitHub Actions" as the source. On a pull request ci.yml builds the site and runs its tests, in every browser.
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUI_EXAMPLES: "0" # the agent framework examples are another test's: don't install them here
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run fixtures
+      - run: npx playwright install --with-deps chromium
+      # Builds site/dist/ itself (tests/e2e/global-setup.ts).
+      - run: npx playwright test site.spec --project=chromium
+      - run: npm run hygiene
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-report-site
+          path: playwright-report/
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist/
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # to publish
+      id-token: write # GitHub Pages checks which workflow the files come from
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- The same page, importing the CDN ES module through an import map (no npm, no bundler). -->
+<html lang="en"><head><meta charset="utf-8"><title>CDN import map: Confirm and OnboardingCanvas</title>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+</head><body>
+<aui-onboarding-canvas id="tag" size="full" theme='{"motion":"none"}'></aui-onboarding-canvas>
+<div id="js"></div>
+<aui-confirm id="ctag" locale="en-US"></aui-confirm>
+<div id="cjs"></div>
+<script type="module">
+  import { OnboardingCanvas, Confirm, applyTheme, validate } from "@foldspace/agentic-ui";
+  window.events = [];
+  window.callbacks = [];
+  window.submitEvents = [];
+  window.submits = [];
+  const tag = document.getElementById("tag");
+  tag.data = window.ONB_DATA;
+  tag.addEventListener("aui-step-click", (e) => { e.preventDefault(); window.events.push(e.detail); });
+  applyTheme(document.getElementById("js"), { primary: "#7c3aed" });
+  OnboardingCanvas.mount(document.getElementById("js"), {
+    data: window.ONB_DATA, size: "full", theme: { motion: "none" },
+    onStepClick: (detail) => { window.callbacks.push(detail); return false; },
+  });
+  const ctag = document.getElementById("ctag");
+  ctag.data = window.CONFIRM_DATA;
+  ctag.addEventListener("aui-submit", (e) => window.submitEvents.push(e.detail));
+  Confirm.mount(document.getElementById("cjs"), { data: window.CONFIRM_DATA, locale: "en-US", onSubmit: (result) => { window.submits.push(result); } });
+  window.issues = [...validate("OnboardingCanvas", window.ONB_DATA), ...validate("Confirm", window.CONFIRM_DATA)];
+  window.ready = true;
+</script>
+</body></html>

@@ -1,0 +1,150 @@
+/* ReportCanvas and its Card. Logical properties, so RTL mirrors everything but the plot (primitives.css). */
+aui-report-canvas, aui-report-canvas-card { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
+.aui-report:not([data-size="compact"]) { min-height: 100%; display: flex; flex-direction: column; }
+/* The server's frame fills its container as the live page does. */
+.aui-ssr:has(> .aui-report[data-ssr="full"]) { min-height: 100%; display: flex; flex-direction: column; }
+.aui-ssr > .aui-report[data-ssr="full"] { flex: 1 0 auto; }
+.aui-report__page { flex: 1; min-height: 100%; background: var(--k-paper); }
+/* Six sizes in two weights, 400 and 600, and one kind of digits on the whole page: the browser makes each of them anew,
+   and on a page with this much text that was a tenth of the first drawing. */
+.aui-report__page { font-variant-numeric: tabular-nums; }
+.aui-report__page :is(.aui-badge, .aui-report__vs, .aui-report__legend, .aui-report__delta) { font-size: calc(11em / 14); }
+.aui-report__page :is(.aui-btn, .aui-badge) { font-weight: 600; }
+.aui-report__page .aui-sr th { font-weight: 400; }
+.aui-report__inner { max-width: 960px; margin: 0 auto; padding: 28px 32px 48px; }
+.aui-report__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.aui-report__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-report__link { flex: none; }
+.aui-report__page .aui-report__title { margin: 12px 0 8px; font-size: 1.6em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.aui-report__meta { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; font-size: .86em; color: var(--k-text-2); }
+.aui-report__updated:not(:first-child)::before { content: "· "; }
+.aui-report__summary { margin: 16px 0 0; max-width: 66ch; line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; }
+
+/* The tabs to the sections */
+.aui-report__edge { height: 1px; margin-block-end: -1px; }
+.aui-report__nav {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 2px; margin: 20px -32px 0; padding: 8px 28px;
+  border-block-end: 1px solid transparent; background: color-mix(in srgb, var(--k-paper) 90%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); transition: border-color .2s;
+}
+.aui-report__nav[data-stuck] { border-block-end-color: var(--k-divider); }
+.aui-report__tab {
+  appearance: none; display: inline-flex; align-items: center; min-height: max(28px, var(--k-target) * 3 - 88px); padding: 0 10px; margin: 0; border: 0; border-radius: var(--k-r-md);
+  background: none; color: var(--k-text-2); font: inherit; font-size: .86em; cursor: pointer; transition: background .15s, color .15s;
+}
+.aui-report__tab:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-report__tab[aria-current="true"] { background: var(--k-tint); color: var(--k-primary); font-weight: 600; }
+
+.aui-report__section { margin-block-start: 28px; scroll-margin-block-start: 56px; }
+:is(.aui-report__nav, .aui-report__page header, .aui-report__sk-nav) + .aui-report__section { margin-block-start: 20px; }
+.aui-report__heading { margin: 0 0 12px; font-size: 1em; font-weight: 600; border-radius: 2px; overflow-wrap: anywhere; }
+.aui-report__rest { margin: 8px 0 0; text-align: center; font-size: .93em; color: var(--k-text-2); }
+.aui-report__panel { border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); }
+
+/* The headline numbers */
+.aui-report__kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aui-report__kpis[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.aui-report__kpis[data-n="3"] > :last-child { grid-column: 1 / -1; }
+.aui-report__kpi {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; padding: 14px 14px 0;
+  border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper);
+}
+.aui-report__kpiLabel { font-size: .86em; color: var(--k-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aui-report__value { font-size: 1.72em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.aui-report__deltaRow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 20px; }
+.aui-report__vs { font-size: .79em; color: var(--k-text-2); }
+.aui-report__sparkline { width: calc(100% + 28px); height: 36px; margin: auto -14px 0; border-block-start: 4px solid transparent; box-sizing: content-box; }
+.aui-report__kpi[data-tone="bad"] .aui-report__sparkline { color: var(--k-error); }
+.aui-report__kpi[data-tone="flat"] .aui-report__sparkline { color: var(--k-text-2); }
+.aui-report__nospark { height: 8px; }
+
+/* The chart */
+.aui-report__chart { padding: 16px 16px 10px; }
+.aui-report__chartHead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-block-end: 10px; }
+.aui-report__chartTitle { margin: 0; font-size: 1em; font-weight: 600; overflow-wrap: anywhere; }
+.aui-report .aui-plot { height: 240px; margin: 0; }
+
+/* The breakdown */
+.aui-report__scroll { overflow-x: auto; border-radius: inherit; }
+.aui-report__scroll:focus-visible { outline-offset: -2px; }
+/* Its color said: a page without a doctype gives a table none of its own. */
+.aui-report__table { width: 100%; border-collapse: collapse; color: var(--k-text); font-size: .93em; }
+.aui-report__table :is(th, td) { padding: 10px 14px; text-align: end; white-space: nowrap; }
+.aui-report__table th:first-child { text-align: start; }
+.aui-report__table thead th { padding-block-start: 12px; font-size: .9247em; font-weight: 400; color: var(--k-text-2); border-block-end: 1px solid var(--k-border); }
+.aui-report__table tbody th { font-weight: 600; }
+.aui-report__row + .aui-report__row > * { border-block-start: 1px solid var(--k-muted-border); }
+.aui-report__row:hover > * { background: var(--k-sunken); }
+.aui-report__rank { display: inline-block; min-width: 1.6em; color: var(--k-text-2); font-weight: 400; }
+.aui-report__share { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.aui-report__track { width: 64px; height: 6px; border-radius: 999px; background: var(--k-hover); overflow: hidden; }
+.aui-report__fill { display: block; height: 100%; border-radius: inherit; background: var(--k-primary); transform-origin: 0 50%; }
+.aui-report__fill:dir(rtl) { transform-origin: 100% 50%; }
+.aui-report__change > [aria-hidden] { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; }
+.aui-report__change[data-tone="good"] { color: color-mix(in srgb, var(--k-success) 82%, var(--k-text)); }
+.aui-report__change[data-tone="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-report__change[data-tone="flat"] { color: var(--k-text-2); }
+.aui-report__more { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 14px; border-block-start: 1px solid var(--k-border); font-size: .86em; color: var(--k-text-2); }
+
+/* The findings */
+.aui-report__insights { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.aui-report__insight { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 14px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); }
+.aui-report__mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--k-r-md); color: var(--k-text-2); background: var(--k-hover); }
+.aui-report__insight[data-tone="positive"] .aui-report__mark { color: var(--k-success); background: color-mix(in srgb, var(--k-success) 12%, var(--k-paper)); }
+.aui-report__insight[data-tone="negative"] .aui-report__mark { color: var(--k-error); background: color-mix(in srgb, var(--k-error) 12%, var(--k-paper)); }
+.aui-report__insightTitle { margin: 5px 0 0; font-weight: 600; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+.aui-report__insightDetail { margin: 4px 0 0; color: var(--k-text-2); font-size: .93em; text-wrap: pretty; overflow-wrap: anywhere; }
+.aui-report__foot { display: flex; align-items: center; gap: 6px; margin: 28px 0 0; font-size: .86em; color: var(--k-text-2); }
+
+@container (min-width: 600px) {
+  .aui-report__kpis[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aui-report__kpis[data-n="3"] > :last-child { grid-column: auto; }
+}
+@container (min-width: 760px) { .aui-report__page .aui-report__insights { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 840px) { .aui-report__kpis[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (max-width: 520px) {
+  .aui-report__inner { padding: 20px 16px 36px; }
+  .aui-report__nav { margin: 16px -16px 0; padding: 8px 12px; }
+  .aui-report__page .aui-report__title { font-size: 1.4em; }
+  /* The icon alone; its words stay for a screen reader. */
+  .aui-report__link { min-width: var(--k-target); }
+  .aui-report__link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aui-report .aui-plot { height: 200px; }
+  .aui-report__chart { padding: 14px 12px 8px; }
+  .aui-report__table :is(th, td) { padding: 9px 10px; }
+  .aui-report__track { display: none; }
+}
+
+/* Once, as it comes in. Not in the server's frame, and not with reduced motion (core). */
+.aui:not([data-ssr]) > * .aui-report__fill { animation: aui-report-grow .7s .1s var(--k-ease) both; }
+@keyframes aui-report-grow { from { transform: scaleX(0); } }
+
+/* States: the report's own page with the report as bones, or a centered block */
+.aui-report__state { display: flex; flex-direction: column; }
+.aui-report__state > .aui-report__inner { flex: 1; display: flex; flex-direction: column; width: 100%; }
+.aui-report__state .aui-report__eyebrow { align-self: flex-start; }
+.aui-report__title .aui-bone { margin: 4px 0; }
+.aui-report__state .aui-sk-lines { margin-block-start: 18px; }
+.aui-report__sk-nav { display: flex; gap: 8px; margin: 22px 0 0; padding: 8px 0 4px; }
+.aui-report__sk-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
+.aui-report__sk-kpi { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); }
+.aui-report__sk-kpi > .aui-bone:last-child { margin-block-start: 6px; }
+.aui-report__state .aui-report__chart { display: flex; flex-direction: column; gap: 14px; }
+.aui-report__sk-bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 0 4px; border-block-end: 1px solid var(--k-divider); }
+.aui-report__sk-bars > span { flex: 1; }
+.aui-report__sk-bars .aui-bone { border-radius: max(2px, calc(var(--k-r) * .75)) max(2px, calc(var(--k-r) * .75)) 0 0; }
+.aui-report__sk-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.aui-report__sk-row + .aui-report__sk-row { border-block-start: 1px solid var(--k-muted-border); }
+.aui-report__sk-row > .aui-bone:nth-child(2) { margin-inline-start: auto; }
+.aui-report__st-box { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0 12%; }
+.aui-report__st-panel { width: 100%; max-width: 460px; animation: aui-in .32s var(--k-ease) both; }
+.aui-report__st-panel > .aui-error { padding: 20px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); background: var(--k-paper); box-shadow: var(--k-shadow); }
+.aui-report__st-panel > .aui-empty { padding: 8px 0; }
+
+/* High contrast drops background colors: the bars keep theirs. */
+@media (forced-colors: active) {
+  .aui-report__tab { border: 1px solid ButtonBorder; }
+  .aui-report__tab[aria-current="true"] { border-color: Highlight; }
+  .aui-report__track { border: 1px solid CanvasText; }
+  .aui-report__fill { background: Highlight; }
+}

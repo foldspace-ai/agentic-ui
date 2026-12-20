@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- A right-to-left page in Hebrew. -->
+<html lang="he-IL" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RTL</title>
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+<style>body { margin: 16px; } #k { max-width: 720px; }</style>
+</head><body>
+<div id="k"></div>
+<script>
+  AgenticUI.KpiTiles.mount(document.getElementById("k"), { data: { ...window.KPI_DATA, icon: "chart" }, size: "full", theme: { motion: "none" } });
+</script>
+</body></html>

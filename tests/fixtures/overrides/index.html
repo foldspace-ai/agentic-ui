@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- The app's plain CSS (no layer, no !important) wins over the library's layer. -->
+<html lang="en"><head><meta charset="utf-8"><title>Overrides</title>
+<link rel="stylesheet" href="/dist/agentic-ui.css">
+<style>
+  .aui-kpi__title { font-weight: 800; }
+  .aui-kpi__tile[data-tone="bad"] .aui-kpi__label { text-decoration-line: underline; }
+  .aui-kpi[data-state="ready"] .aui-kpi__footer { text-transform: uppercase; }
+  .my-tile { letter-spacing: 3px; }
+  .aui-card { border-radius: 2px; }
+</style>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<div id="k"></div>
+<script>
+  AgenticUI.KpiTiles.mount(document.getElementById("k"), { data: window.KPI_DATA, theme: { motion: "none" }, classNames: { tile: "my-tile" } });
+</script>
+</body></html>

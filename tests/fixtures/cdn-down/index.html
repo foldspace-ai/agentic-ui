@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- A host page that embeds the library the way the README shows (the styles, the classic script, a tag whose
+     data a host script sets), plus a module script of its own that imports the ES module. The test blocks the CDN files
+     or answers 404; the rest of the page must not notice. -->
+<html lang="en"><head><meta charset="utf-8"><title>CDN down</title>
+<script>
+  window.errors = [];
+  addEventListener("error", (e) => { if (e instanceof ErrorEvent) window.errors.push(String(e.error?.message ?? e.message)); });
+  addEventListener("unhandledrejection", (e) => window.errors.push(String(e.reason?.message ?? e.reason)));
+</script>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+  header, nav, main, footer { padding: 12px 24px; }
+  header { background: #123; color: #fff; }
+  nav a { margin-inline-end: 16px; }
+  .cols { display: flex; gap: 24px; }
+  .cols > * { flex: 1; }
+</style>
+<link rel="stylesheet" href="/dist/cdn/agentic-ui.css">
+<script src="/dist/cdn/agentic-ui.js"></script>
+</head><body>
+<header><h1>Host app</h1></header>
+<nav><a href="#a">Home</a><a href="#b">Reports</a><a href="#c">Settings</a></nav>
+<main>
+  <div class="cols">
+    <section><h2>Pipeline</h2><aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles><p>Text after the card.</p></section>
+    <section><h2>Form</h2>
+      <form id="form"><label>Name <input id="name"></label> <button id="save" type="submit">Save</button></form>
+      <p id="saved">Not saved</p>
+    </section>
+  </div>
+  <div id="esm-slot"></div>
+</main>
+<footer>Footer</footer>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script>
+  // The README's snippet: set the tag's data.
+  document.getElementById("kpi-tiles").data = window.KPI_DATA;
+  // The host's own code keeps working.
+  document.getElementById("form").addEventListener("submit", (e) => { e.preventDefault(); document.getElementById("saved").textContent = `Saved ${document.getElementById("name").value}`; });
+  window.ticks = 0;
+  setInterval(() => window.ticks++, 20);
+  window.hostReady = true;
+</script>
+<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<script type="module">
+  import { KpiTiles } from "@foldspace/agentic-ui";
+  KpiTiles.mount(document.getElementById("esm-slot"), { data: window.KPI_DATA, locale: "en-US" });
+  window.esmMounted = true;
+</script>
+</body></html>

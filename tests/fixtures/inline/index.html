@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- A component in an iframe made from srcdoc, sandbox="allow-scripts" (no forms, opaque origin), as an agent's host
+     does with generated UI.
+     ?c=kpi|confirm|onboarding|onboarding-card|entity|records|table|timeline|form-canvas|form-canvas-card|wizard|form-approval|custom-canvas|code-canvas|compare|picker|checklist|file-upload|table-canvas|table-canvas-card|article-canvas
+     ?css=inline  no stylesheet at all: the component comes from cdn/agentic-ui-inline.mjs
+     ?css=link    the usual way, for comparison: the CSS file and cdn/agentic-ui.mjs
+     ?css=none    cdn/agentic-ui.mjs and no CSS file: what it looks like without
+     The frame posts what the component fires; window.events collects it. -->
+<html lang="en"><head><meta charset="utf-8"><title>./inline in a sandboxed srcdoc frame</title>
+<script src="/tests/fixtures/.build/kpi-data.js"></script>
+<script src="/tests/fixtures/.build/components-data.js"></script>
+<style>body { margin: 0; } iframe { border: 0; width: 100%; height: 900px; display: block; }</style>
+</head><body>
+<iframe id="frame" sandbox="allow-scripts" title="component"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const css = q.get("css") ?? "inline";
+  const guide = { ...window.ONB_DATA, current: "project" };
+  const mounts = {
+    kpi: ["KpiTiles", { data: window.KPI_DATA }, "onLinkClick"],
+    confirm: ["Confirm", { data: window.CONFIRM_DATA }, "onSubmit"],
+    onboarding: ["OnboardingCanvas", { defaultData: guide }, "onDataChange"],
+    "onboarding-card": ["OnboardingCanvas.Card", { data: guide }, "onOpen"],
+    entity: ["EntityCard", { data: window.ENTITYCARD_DATA }, "onLinkClick"],
+    records: ["RecordsList", { data: window.RECORDSLIST_DATA }, "onShowAll"],
+    table: ["DataTable", { data: window.DATATABLE_DATA }, "onLinkClick"],
+    timeline: ["Timeline", { data: window.TIMELINE_DATA }, "onLinkClick"],
+    "form-approval": ["FormApproval", { data: window.FORM_APPROVAL_DATA }, "onCancel"],
+    "wizard": ["Wizard", { data: window.WIZARD_DATA }, "onCancel"],
+    "form-canvas": ["FormCanvas", { defaultData: { ...window.FORM_CANVAS_DATA, values: { ...window.FORM_CANVAS_DATA.values, taxId: "GB 123", remitEmail: "pay@harborline.example", category: "Logistics", dataAccess: "None" } } }, "onSubmit"],
+    "form-canvas-card": ["FormCanvas.Card", { data: window.FORM_CANVAS_DATA }, "onOpen"],
+    "custom-canvas": ["CustomCanvas", { data: window.CUSTOM_CANVAS_DATA }, "onAction"],
+    "code-canvas": ["CodeCanvas", { data: window.CODE_CANVAS_DATA }, "onRun"],
+    compare: ["Comparison", { data: window.COMPARISON_DATA }, "onCancel"],
+    picker: ["Picker", { data: window.PICKER_DATA }, "onCancel"],
+    checklist: ["Checklist", { data: window.CHECKLIST_DATA }, "onCancel"],
+    "file-upload": ["FileUpload", { data: window.FILE_UPLOAD_DATA }, "onCancel"],
+    "table-canvas": ["TableCanvas", { defaultData: window.TABLE_CANVAS_DATA }, "onDataChange"],
+    "table-canvas-card": ["TableCanvas.Card", { data: window.TABLE_CANVAS_DATA }, "onOpen"],
+    "article-canvas": ["ArticleCanvas", { data: window.ARTICLE_CANVAS_DATA }, "onPublish"],
+  };
+  const [name, props, action] = mounts[q.get("c") ?? "kpi"];
+  const file = css === "inline" ? "agentic-ui-inline.mjs" : "agentic-ui.mjs";
+  const json = JSON.stringify({ ...props, locale: "en-US", theme: { mode: q.get("mode") ?? "light", motion: "none" } }).replace(/</g, "\\u003c");
+  window.events = [];
+  window.rendered = null;
+  const frame = document.getElementById("frame");
+  addEventListener("message", (e) => {
+    if (e.source !== frame.contentWindow) return;
+    if (e.data.t === "rendered") window.rendered = e.data;
+    if (e.data.t === "event") window.events.push(e.data);
+  });
+  frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+${css === "link" ? `<link rel="stylesheet" href="${location.origin}/dist/cdn/agentic-ui.css">` : ""}
+</head><body><div id="root"></div>
+<script type="module">
+  import * as lib from "${location.origin}/dist/cdn/${file}";
+  const before = document.querySelectorAll("style").length;
+  const post = (detail) => { parent.postMessage({ t: "event", name: "${action}", detail }, "*"); ${action === "onShowAll" || action === "onCancel" || action === "onCancel" || action === "onLinkClick" ? "return false;" : ""} };
+  lib.${name}.mount(document.getElementById("root"), { ...${json}, ${action}: post });
+  requestAnimationFrame(() => parent.postMessage({ t: "rendered", before, after: document.querySelectorAll("style[data-agentic-ui]").length, origin }, "*"));
+<\/script></body></html>`;
+</script>
+</body></html>

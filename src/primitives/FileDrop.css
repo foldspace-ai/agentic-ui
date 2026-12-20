@@ -1,0 +1,50 @@
+/* FileDrop */
+.aui-drop { display: grid; gap: 4px; min-width: 0; --end: max(28px, var(--k-target) * 3 - 88px); }
+/* ↑ The side of a row's buttons: 28px, or the whole 44px where targets are 44px. */
+.aui-drop__area {
+  appearance: none; display: grid; justify-items: center; gap: 3px; width: 100%; min-height: var(--k-target); margin: 0; padding: 18px 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--k-primary) 45%, var(--k-border)); border-radius: var(--k-r-md);
+  background: color-mix(in srgb, var(--k-tint) 45%, var(--k-paper)); color: var(--k-text); font: inherit; text-align: center; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.aui-drop__area:hover { background: var(--k-tint); }
+.aui-drop[data-over] .aui-drop__area { background: var(--k-tint-2); border-color: var(--k-primary); border-style: solid; }
+.aui-drop__area:disabled { opacity: .55; cursor: default; }
+.aui-drop__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-block-end: 4px; border-radius: 50%; background: var(--k-tint); color: var(--k-primary); }
+.aui-drop__text b { font-weight: 600; color: color-mix(in srgb, var(--k-primary) 85%, var(--k-text)); }
+.aui-drop__hint { font-size: .93em; color: var(--k-text-2); overflow-wrap: anywhere; }
+.aui-drop__error { margin-block-start: 2px; }
+/* With files under it: one line, and a long hint takes a second one. */
+.aui-drop__area[data-small] { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 5px 10px; text-align: start; }
+.aui-drop__area[data-small] .aui-drop__icon { width: 24px; height: 24px; margin: 0; }
+.aui-drop__area[data-small] .aui-drop__hint { margin-inline-start: auto; }
+
+.aui-drop__files { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 8px; margin: 0; padding: 0; list-style: none; }
+.aui-drop__file { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; }
+.aui-drop__kind {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
+  background: var(--k-sunken); color: var(--k-text-2); font-size: .73em; font-weight: 600; letter-spacing: .03em;
+}
+.aui-drop__file:focus-visible { outline-offset: -1px; border-radius: var(--k-r-md); }
+.aui-drop__what { flex: 1; min-width: 0; }
+.aui-drop__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.aui-drop__note { display: block; font-size: .93em; color: var(--k-text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.aui-drop__bar { height: 4px; margin-block-start: 5px; }
+.aui-drop__ready { flex: none; color: var(--k-success); }
+.aui-drop__file[data-status="failed"] .aui-drop__kind { border-color: transparent; background: color-mix(in srgb, var(--k-error) 11%, var(--k-paper)); color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-drop__file[data-status="failed"] .aui-drop__note { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-drop__btn {
+  appearance: none; flex: none; display: grid; place-items: center; width: var(--end); height: var(--end); margin: 0; padding: 0;
+  border: 0; border-radius: var(--k-r-md); background: none; color: var(--k-text-2); cursor: pointer; transition: background .15s, color .15s;
+}
+.aui-drop__btn:hover { background: var(--k-hover); color: var(--k-text); }
+.aui-drop__btn + .aui-drop__btn { margin-inline-start: -8px; }
+@container (width >= 500px) {
+  .aui-drop__files { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .aui-drop__area:not([data-small]) { padding: 22px; }
+}
+@media (forced-colors: active) {
+  .aui-drop__btn { border: 1px solid; }
+  .aui-drop__bar { border: 1px solid; }
+  .aui-drop__bar .aui-progress__fill { forced-color-adjust: none; background: Highlight; }
+}

@@ -1,0 +1,181 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CustomCanvasData",
+  "definitions": {
+    "CustomCanvasData": {
+      "type": "object",
+      "properties": {
+        "canvasTitle": {
+          "type": "string",
+          "description": "The canvas's title where you show it (up to 80 characters). Default: title."
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "The badge above the title, e.g. \"Migration plan\". Default \"Canvas\"."
+        },
+        "title": {
+          "type": "string",
+          "description": "What this is, e.g. \"Move the EU workspace to Frankfurt\"."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "One or two lines under the title."
+        },
+        "status": {
+          "$ref": "#/definitions/CustomCanvasStatus",
+          "description": "A status badge beside the eyebrow, e.g. Draft."
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CustomCanvasBlock"
+          },
+          "description": "The body, top to bottom, up to 50 blocks; more are cut.",
+          "maxItems": 50
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CustomCanvasButton"
+          },
+          "description": "Up to 4 footer buttons; more are cut. Pressing one fires onAction with its id. The last primary one is the main action.",
+          "maxItems": 4
+        },
+        "footnote": {
+          "type": "string",
+          "description": "A line in the footer, e.g. who decides what."
+        }
+      },
+      "required": [
+        "title",
+        "blocks"
+      ],
+      "description": "CustomCanvas data: a title and the blocks the user and the agent shape together. Keep it small (about 3 KB): the agent reads all of it."
+    },
+    "CustomCanvasStatus": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "primary",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Default: neutral."
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "description": "The status badge beside the eyebrow."
+    },
+    "CustomCanvasBlock": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within the canvas. Keep it when you change the block, so the canvas can mark what changed."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "heading",
+            "text",
+            "keyValue",
+            "checklist",
+            "callout"
+          ],
+          "description": "heading, text (paragraphs), keyValue (label and value rows), checklist (things the user ticks) or callout (a note with a tone)."
+        },
+        "text": {
+          "type": "string",
+          "description": "heading, text and callout: the text. Line breaks are kept."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CustomCanvasItem"
+          },
+          "description": "keyValue and checklist: the rows, up to 50; more are cut.",
+          "maxItems": 50
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "callout: info (default), success, warning or error."
+        },
+        "editable": {
+          "type": "boolean",
+          "description": "text and keyValue: the user can edit it in place. A checklist can always be ticked."
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "description": "One piece of the canvas's body."
+    },
+    "CustomCanvasItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within the block. Keep it when you change the row, so the canvas can mark what changed."
+        },
+        "label": {
+          "type": "string",
+          "description": "The row's name (\"Window\") or the thing to do (\"Export the audit log\"). A row without a label is skipped."
+        },
+        "value": {
+          "type": "string",
+          "description": "keyValue: the value, as text. Empty or missing: \"Not set\"."
+        },
+        "done": {
+          "type": "boolean",
+          "description": "checklist: ticked."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A muted line under the label or the value."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "One row of a keyValue or checklist block."
+    },
+    "CustomCanvasButton": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "What onAction receives."
+        },
+        "label": {
+          "type": "string"
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "The filled button. Default: outlined."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "A button in the footer."
+    }
+  }
+}
