@@ -140,7 +140,7 @@
         },
         "avatar": {
           "type": "string",
-          "description": "The person or company whose initials lead the row. Default: the title, or an icon when the title has a number in it."
+          "description": "The person or company whose initials lead the row. Default: the title, or an icon when the title has a number by itself (\"Order 5531\", not \"3M\")."
         },
         "avatarUrl": {
           "type": "string",

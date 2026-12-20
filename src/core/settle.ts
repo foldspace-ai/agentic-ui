@@ -282,7 +282,11 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
           v.settledAt = Date.now();
           paint();
         }),
-        button(label("tryThese", { count: n }), "primary", () => { if (v.phase === "partial") run(v, "submit", paint, retry(failed.map((f) => f.id))); }, again ? label("tryingThese") : undefined)),
+        button(label("tryThese", { count: n }), "primary", () => {
+          if (v.phase !== "partial") return;
+          v.byAgent = false; // this one is the user's
+          run(v, "submit", paint, retry(failed.map((f) => f.id)));
+        }, again ? label("tryingThese") : undefined)),
     ],
   }));
   if (take && !focusIn(root)) focusOn(root.querySelector<HTMLElement>("[tabindex]"));

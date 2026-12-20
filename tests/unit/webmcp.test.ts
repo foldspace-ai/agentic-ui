@@ -744,4 +744,15 @@ describe("your own agent is told who sent it", () => {
     await tick();
     expect(two.screen().text).toBe(`The user approved "${form.default.title}".`);
   });
+
+  it("an agent sent it, part of it failed, and the user pressed Try again: the user", async () => {
+    const el = host(), onSubmit = vi.fn().mockResolvedValueOnce({ status: "partial", done: 1, total: 2, failed: [{ id: "name", label: "Name" }] }).mockResolvedValue(undefined);
+    const handle = FormApproval.mount(el, { data: form.default, onSubmit, ...go });
+    await call(tool(), filled);
+    expect(handle.screen().phase).toBe("partial");
+    click(el.querySelector(".aui-outcome__actions .aui-btn--primary"));
+    await tick();
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(handle.screen().text).toBe(`The user approved "${form.default.title}".`);
+  });
 });

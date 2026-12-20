@@ -452,6 +452,22 @@ describe("a value that is missing", () => {
     expect(row(el, 2)).toBe("Mar0");
   });
 
+  it("the first series has no values at all: the headline and the agent's text are about the next one", () => {
+    const { el, handle } = mount(data([], { labels: ["Jan", "Feb", "Mar"], series: [{ name: "A", values: [null, null, null] }, { name: "B", values: [1, 2, 3] }] }));
+    expect(text(el, ".aui-chart__headline .aui-sr")).toBe("Mar: 3, up 50% vs Feb");
+    expect(handle.screen().text).toContain("Mar: 3");
+  });
+
+  it("a donut: what is missing is said as missing, not as 0", () => {
+    const { el } = mount({ type: "donut", title: "Spend", labels: ["a", "b", "c", "d"], series: [{ name: "Spend", values: [4, null, 6, 0] }], format: { style: "currency" } });
+    const said = el.querySelector(".aui-chart__ring")!.getAttribute("aria-label")!;
+    expect(said).toContain("a 40% ($4)");
+    expect(said).toContain("d 0% ($0)");
+    expect(said).not.toContain("b 0%");
+    expect(said).toContain("b \u2013");
+    expect(row(el, 1)).toBe("b\u2013\u2013");
+  });
+
   it("a series that is all missing, hidden or beside another, breaks nothing", () => {
     const { el } = mount(data([], { series: [{ name: "A", values: [1, 2, 3, 4, 5, 6] }, { name: "B", values: [] }] }));
     click(all(el, ".aui-chart__key")[0]!);
