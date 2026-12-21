@@ -40,8 +40,6 @@ This README describes version 0.1.0. Components in it:
 
 ## Install
 
-> **Coming soon.** Version 0.1.0 isn't on npm yet, so the commands below don't work yet.
-
 With npm:
 
 ```sh

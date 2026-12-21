@@ -99,11 +99,12 @@ describe("changesets", () => {
     expect(pkg.devDependencies).toHaveProperty("@changesets/changelog-github");
   });
 
-  it("one changeset describes the first release, as a minor of the package", () => {
-    const sets = readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md");
-    expect(sets).toHaveLength(1);
-    const text = read(`.changeset/${sets[0]}`);
-    expect(text).toMatch(new RegExp(`^---\\n"${pkg.name}": minor\\n---\\n\\n\\S`));
+  it("the first release's changeset was applied: CHANGELOG.md has 0.1.0 as a minor, with its PR link, and none is pending", () => {
+    expect(readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md")).toEqual([]);
+    const log = read("CHANGELOG.md");
+    expect(log.startsWith(`# ${pkg.name}\n\n## 0.1.0\n\n### Minor Changes\n\n`)).toBe(true);
+    expect(log).toContain("https://github.com/foldspace-ai/agentic-ui/pull/1");
+    expect(log).toContain("First release.");
   });
 
   it("the release PR's version step rebuilds, so README.md (version, CDN URLs, hashes) follows the new version", () => {
