@@ -1,8 +1,9 @@
-# Releases (CONTRIBUTING.md, "Releasing"). On every push to main, changesets/action either
-#   - keeps one "chore(repo): version packages" PR open with the next version, its CHANGELOG and the README rebuilt for
-#     it (while there are changesets), or
-#   - publishes, once that PR is merged: `npm run release` builds dist/ (the package), publishes it to npm and tags it.
-# Publishing needs the NPM_TOKEN secret; without it the workflow only maintains the version PR. The upload to our own
+# Releases (CONTRIBUTING.md, "Releasing"). On every push to main:
+#   - while changesets are pending, it only says so. GitHub Actions may not create pull requests in this repo, so a
+#     maintainer opens the version PR by hand (npm run version-packages on a branch from main).
+#   - once that PR is merged (no changesets left), changesets/action publishes: `npm run release` builds dist/ (the
+#     package), publishes it to npm and tags it.
+# Publishing needs the NPM_TOKEN secret; without it the workflow publishes nothing. The upload to our own
 # CDN comes later (scripts/cdn-upload.mjs is a stub that stops with a message); it needs CDN_UPLOAD_TOKEN and is skipped
 # without it.
 name: Release
@@ -29,8 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write # the version PR's branch and the release tag
-      pull-requests: write # the version PR
+      contents: write # the release tag and the GitHub release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -49,18 +49,21 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           CDN_UPLOAD_TOKEN: ${{ secrets.CDN_UPLOAD_TOKEN }}
+      # A pending changeset means a version PR is due. The action would open it, which this repo doesn't allow: say so instead.
+      - id: pending
+        run: |
+          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" != 0 ]; then
+            echo "::notice::$count changeset(s) wait for a version PR. A maintainer opens it: npm run version-packages on a branch from main (CONTRIBUTING.md, Releasing)."
+          fi
       - id: changesets
+        if: steps.pending.outputs.count == '0'
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          # A PR opened with the default token starts no workflows, so its checks never run. RELEASE_GITHUB_TOKEN (a
-          # fine-grained token or GitHub App token with contents and pull-requests write) fixes that; without it the
-          # default token is used and a maintainer re-runs the checks by closing and reopening the PR.
-          github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || github.token }}
-          version-script: npm run version-packages
-          # Empty without NPM_TOKEN: then the action only maintains the version PR and never publishes.
+          github-token: ${{ github.token }}
+          # Empty without NPM_TOKEN: then nothing is published.
           publish-script: ${{ steps.secrets.outputs.npm == 'true' && 'npm run release' || '' }}
-          pr-title: "chore(repo): version packages"
-          commit-message: "chore(repo): version packages"
           create-github-releases: true
         env:
           # setup-node's registry-url writes an .npmrc that reads this.
