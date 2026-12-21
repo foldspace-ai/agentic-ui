@@ -1,7 +1,7 @@
 Your agent calls a tool; your app shows a component with the tool call's data and gives the agent back what the user did. Any agent framework works: the library only needs the data and your callbacks.
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 /** Shows the card for one tool call. Resolves with the tool's result, for your agent. */
 function askUser(el, input) {
@@ -24,7 +24,7 @@ askUser(el, { title: "Add 5 seats", summary: "Your plan goes from 20 to 25 seats
 3. **In a saved chat, show the answer, not live buttons.** Save what the user answered, and pass it back to Confirm as `answer`. The card shows the line it showed then: no buttons, no callback, no event.
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 const saved = localStorage.getItem("add-5-seats"); // your own storage, one entry per tool call
 const save = (answer) => localStorage.setItem("add-5-seats", JSON.stringify(answer));
@@ -40,7 +40,7 @@ Confirm.mount(document.body.appendChild(document.createElement("div")), {
 4. **On a canvas, pass edits both ways.** Send the new data from `onDataChange` to the agent; call `update({ data })` with the agent's edit, after putting back the paths it doesn't own (`def.owners`):
 
 ```js
-import { OnboardingCanvas } from "@foldspace/agentic-ui";
+import { OnboardingCanvas } from "@foldspace_npm/agentic-ui";
 
 /** Shows the guide. Returns the function to call with your agent's edit: its version of the whole data. */
 function openGuide(el, data, tellAgent) {
@@ -72,7 +72,7 @@ applyEdit({ title: "Set up your workspace", steps: [...steps].reverse(), current
 5. **Tell the agent what is on the screen.** `onScreenChange` (the DOM event `aui-screen-change`) fires when the user picks, types, filters, opens or answers; `handle.screen()` gives the same at any time. `text` is a plain sentence your agent can use as it is. A password or a field marked `sensitive: true` is never in it.
 
 ```js
-import { Picker } from "@foldspace/agentic-ui";
+import { Picker } from "@foldspace_npm/agentic-ui";
 
 const picker = Picker.mount(document.body.appendChild(document.createElement("div")), {
   data: { title: "Pick a time", options: [{ id: "tue-10", label: "Tuesday, 10:00" }, { id: "wed-9", label: "Wednesday, 9:00" }] },
@@ -84,7 +84,7 @@ console.log(picker.screen()); // { component: "Picker", phase: "ready", text: "â
 6. **Say what really happened.** What `onSubmit` returns is what the card says. Nothing, or `{ url }`: done. `{ status: "partial", done, total, failed }`: some of it, with the rows that failed and a button to try only those again. `{ status: "failed", fields }`: a message on each field. `{ status: "unknown" }`, or an error named `TimeoutError`: it was sent and no answer came, so the card offers no second try, only "Check for me" when you pass `onCheck`.
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 Confirm.mount(document.body.appendChild(document.createElement("div")), {
   data: { title: "Charge the card", summary: "$90 for 5 more seats." },
@@ -98,4 +98,4 @@ Confirm.mount(document.body.appendChild(document.createElement("div")), {
 
 {{agents}}
 
-**Where a stylesheet can't load** (a sandboxed iframe, a single-file app), import from `@foldspace/agentic-ui/inline` instead, or the one CDN file `agentic-ui-inline.mjs` (its URL and hash are under Import rules): the same exports, and a component adds the library's stylesheet to its document or shadow root when it mounts, once. Under a CSP that needs a nonce, pass it to `mount`: `Confirm.mount(el, { data, nonce })`. Mount into an element that is already in its shadow root, or the styles go to the document. Everywhere else, use the CSS file: the browser caches it, and the styles are there before the script.
+**Where a stylesheet can't load** (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline` instead, or, without a bundler, the one file `agentic-ui-inline.mjs` (its path and hash are under Import rules): the same exports, and a component adds the library's stylesheet to its document or shadow root when it mounts, once. Under a CSP that needs a nonce, pass it to `mount`: `Confirm.mount(el, { data, nonce })`. Mount into an element that is already in its shadow root, or the styles go to the document. Everywhere else, use the CSS file: the browser caches it, and the styles are there before the script.

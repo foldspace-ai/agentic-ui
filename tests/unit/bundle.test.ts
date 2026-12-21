@@ -107,7 +107,7 @@ describe("the stylesheet text is only where a component adds it", () => {
   it("the built CSS has one comment, the licence line, in every file that carries it; the rules are the source's", () => {
     const strip = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
     const comments = (text: string) => text.match(/\/\*[\s\S]*?\*\//g);
-    expect(comments(css)).toEqual([expect.stringMatching(/^\/\*! @foldspace\/agentic-ui \S+ \| MIT \*\/$/)]);
+    expect(comments(css)).toEqual([expect.stringMatching(/^\/\*! @foldspace_npm\/agentic-ui \S+ \| MIT \*\/$/)]);
     expect(readFileSync("dist/cdn/agentic-ui.css", "utf8")).toBe(css);
     const sources = ["src/core/base.css", "src/primitives/primitives.css", ...readdirSync("src/components").map((c) => `src/components/${c}/styles.css`).filter(existsSync), "src/core/guard.css"];
     for (const f of sources) expect(strip(css), f).toContain(strip(readFileSync(f, "utf8")).trim());

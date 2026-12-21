@@ -48,7 +48,7 @@ describe("AGENTS.md (the contributor one, at the repo root)", () => {
 describe("community files", () => {
   it("CONTRIBUTING.md covers setup, branches, titles, changesets, tests first, PRs, drafts and releasing", () => {
     const c = read("CONTRIBUTING.md");
-    for (const s of ["## Setup", "## Branches", "## Pull request titles", "## Changesets", "## Tests first", "## Pull requests", "draft", "one concern", "issue first", "## Releasing", "NPM_TOKEN", "CDN", "release: snapshot", "no-changeset", "feat/PLG-<number>-", "`primitives`", "`testing`", "The npm release works today", "Our own CDN comes later"]) {
+    for (const s of ["## Setup", "## Branches", "## Pull request titles", "## Changesets", "## Tests first", "## Pull requests", "draft", "one concern", "issue first", "## Releasing", "NPM_TOKEN", "CDN", "release: snapshot", "no-changeset", "feat/PLG-<number>-", "`primitives`", "`testing`", "The npm release works today", "Our own CDN comes later", "A maintainer opens the version PR"]) {
       expect(c, s).toContain(s);
     }
   });
@@ -99,17 +99,18 @@ describe("changesets", () => {
     expect(pkg.devDependencies).toHaveProperty("@changesets/changelog-github");
   });
 
-  it("one changeset describes the first release, as a minor of the package", () => {
-    const sets = readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md");
-    expect(sets).toHaveLength(1);
-    const text = read(`.changeset/${sets[0]}`);
-    expect(text).toMatch(new RegExp(`^---\\n"${pkg.name}": minor\\n---\\n\\n\\S`));
+  it("the first release's changeset was applied: CHANGELOG.md has 0.1.0 as a minor, with its PR link, and none is pending", () => {
+    expect(readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md")).toEqual([]);
+    const log = read("CHANGELOG.md");
+    expect(log.startsWith(`# ${pkg.name}\n\n## 0.1.0\n\n### Minor Changes\n\n`)).toBe(true);
+    expect(log).toContain("https://github.com/foldspace-ai/agentic-ui/pull/1");
+    expect(log).toContain("First release.");
   });
 
-  it("the release PR's version step rebuilds, so README.md (version, CDN URLs, hashes) follows the new version", () => {
+  it("the version step a maintainer runs for a version PR rebuilds, so README.md (version, paths, hashes) follows the new version", () => {
     expect(read("scripts/cdn-upload.mjs")).toContain("Uploading to our own CDN is not part of this release yet");
     expect(pkg.scripts["version-packages"]).toBe("changeset version && npm install --package-lock-only --no-audit --no-fund && npm run build");
-    expect(read(".github/workflows/release.yml")).toContain("version-script: npm run version-packages");
+    expect(read("CONTRIBUTING.md")).toContain("npm run version-packages");
   });
 });
 
@@ -179,10 +180,14 @@ describe("workflows", () => {
     expect(pr).not.toMatch(/run:.*\$\{\{\s*github\.event\.pull_request\.(title|body)/);
   });
 
-  it("release: one Version packages PR; publishing only with NPM_TOKEN; the CDN step only with its own secret", () => {
+  it("release: never opens a PR (a maintainer opens the version PR); publishing only with NPM_TOKEN; the CDN step only with its own secret", () => {
     const r = wf("release.yml");
     expect(r).toMatch(/changesets\/action@[0-9a-f]{40}/);
-    expect(r).toContain("chore(repo): version packages");
+    // GitHub Actions may not create pull requests in this repo: with a changeset pending, the action (which would open the
+    // version PR) doesn't run, and the run says what is waiting.
+    expect(r).not.toMatch(/version-script|pr-title|pull-requests: write/);
+    expect(r).toMatch(/if: steps\.pending\.outputs\.count == '0'/);
+    expect(r).toContain("::notice::");
     expect(r).toContain("NPM_TOKEN");
     expect(r).toContain("CDN_UPLOAD_TOKEN");
     expect(r).toContain("npm run release");

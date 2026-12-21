@@ -1,5 +1,5 @@
 "use client";
-// @foldspace/agentic-ui/react: typed React components and ThemeProvider. StrictMode safe.
+// @foldspace_npm/agentic-ui/react: typed React components and ThemeProvider. StrictMode safe.
 // On the server each component draws a frame of the live size (its data as bones, or its state); the real component mounts after hydration.
 import { createContext, createElement, Fragment, useContext, useId, useRef, type ReactNode } from "react";
 import { KpiTiles as KpiTilesComponent } from "../components/kpi-tiles/index.ts";

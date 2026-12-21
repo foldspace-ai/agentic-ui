@@ -1,4 +1,4 @@
-// React 18 and React 19 apps (StrictMode on) using the built @foldspace/agentic-ui/react.
+// React 18 and React 19 apps (StrictMode on) using the built @foldspace_npm/agentic-ui/react.
 import { expect, test } from "@playwright/test";
 
 for (const v of ["18", "19"]) {

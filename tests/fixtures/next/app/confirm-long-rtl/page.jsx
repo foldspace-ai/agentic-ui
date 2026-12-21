@@ -1,5 +1,5 @@
 // Confirm in Hebrew, right to left.
-import { Confirm } from "@foldspace/agentic-ui/react";
+import { Confirm } from "@foldspace_npm/agentic-ui/react";
 import { hebrew } from "../confirm-long/data.js";
 import "../fixture.css";
 

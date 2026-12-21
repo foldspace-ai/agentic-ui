@@ -27,8 +27,8 @@ function snippetsFromMd(md: string) {
 /** A consumer project in a temp folder: node_modules links to the packed package (npm pack ./dist) and to React. */
 function consumer() {
   const dir = mkdtempSync(join(tmpdir(), "aui-snippets-"));
-  mkdirSync(join(dir, "node_modules/@foldspace"), { recursive: true });
-  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace/agentic-ui"), "dir");
+  mkdirSync(join(dir, "node_modules/@foldspace_npm"), { recursive: true });
+  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace_npm/agentic-ui"), "dir");
   for (const m of ["react", "react-dom", "@types"]) symlinkSync(join(root, "node_modules", m), join(dir, "node_modules", m), "dir");
   return dir;
 }
@@ -41,18 +41,19 @@ function tsc(dir: string, config: object, files: string[]) {
 
 const BASE = { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", lib: ["ES2023", "DOM", "DOM.Iterable"], noEmit: true, skipLibCheck: false, types: [] };
 
-/** Serves a page on ORIGIN and the CDN files from dist/cdn (CORS on, so integrity + crossorigin work). */
+/** Serves a page on ORIGIN, with the package's cdn/ files where the snippets load them from: the app's own server. */
 async function serve(page: Page, html: string, files: Record<string, { body: string | Buffer; type: string }> = {}) {
-  await page.route(`${json.cdn.base}**`, (route) => {
-    const file = route.request().url().slice(json.cdn.base.length);
-    const type = file.endsWith(".css") ? "text/css" : "text/javascript";
-    return route.fulfill({ body: readFileSync(join(root, "dist/cdn", file)), headers: { "content-type": type, "access-control-allow-origin": "*" } });
-  });
   await page.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ body: `<!doctype html>\n<html lang="en-US"><head><meta charset="utf-8"><title>snippet</title></head><body>\n${html}\n</body></html>`, contentType: "text/html" });
     const f = files[path];
     return f ? route.fulfill({ body: f.body, headers: { "content-type": f.type } }) : route.fulfill({ status: 404, body: "" });
+  });
+  // After the page's route: the last one added answers first.
+  await page.route(`${ORIGIN}${json.cdn.base}**`, (route) => {
+    const file = new URL(route.request().url()).pathname.slice(json.cdn.base.length);
+    const type = file.endsWith(".css") ? "text/css" : "text/javascript";
+    return route.fulfill({ body: readFileSync(join(root, "dist/cdn", file)), headers: { "content-type": type, "access-control-allow-origin": "*" } });
   });
 }
 
@@ -123,7 +124,7 @@ test("agentic-ui-inline.mjs from llms-full.txt: its URL and hash in a CDN import
   const c = components.find((x) => x.name === "KpiTiles");
   const row = readFileSync("dist/llms-full.txt", "utf8").split("\n").find((l) => l.startsWith("|") && l.includes("/agentic-ui-inline.mjs`"))!;
   expect(row, "llms-full.txt has the file in a table").toBeTruthy();
-  const [url, hash] = [/`(https:[^`]+)`/.exec(row)![1]!, /`(sha384-[^`]+)`/.exec(row)![1]!];
+  const [url, hash] = [/`(\/agentic-ui\/[^`]+)`/.exec(row)![1]!, /`(sha384-[^`]+)`/.exec(row)![1]!];
   const html = c.snippets.cdnImport.code.replace(/<link [^>]*>\n/, "")
     .replaceAll(json.cdn.files["agentic-ui.mjs"], url).replace(json.cdn.integrity["agentic-ui.mjs"], hash);
   expect(html).not.toContain("<link");
@@ -153,7 +154,7 @@ for (const c of components) {
       await serve(page, `${snippets.scriptTag!.code}\n<p id="after">After the snippet</p>\n<script>window.afterRan = true;</script>`);
       let release!: () => void;
       const arrived = new Promise<void>((r) => (release = r));
-      await page.route(`${json.cdn.base}agentic-ui.js`, async (route) => {
+      await page.route(`${ORIGIN}${json.cdn.base}agentic-ui.js`, async (route) => {
         await arrived;
         await route.fulfill({ body: readFileSync(join(root, "dist/cdn/agentic-ui.js")), headers: { "content-type": "text/javascript", "access-control-allow-origin": "*" } });
       });

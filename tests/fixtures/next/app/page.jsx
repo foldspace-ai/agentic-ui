@@ -1,5 +1,5 @@
-// A server component page: KpiTiles from @foldspace/agentic-ui/react ("use client" inside) with plain JSON props.
-import { KpiTiles } from "@foldspace/agentic-ui/react";
+// A server component page: KpiTiles from @foldspace_npm/agentic-ui/react ("use client" inside) with plain JSON props.
+import { KpiTiles } from "@foldspace_npm/agentic-ui/react";
 import { data } from "./data.js";
 import "./fixture.css";
 

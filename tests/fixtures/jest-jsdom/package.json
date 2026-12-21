@@ -2,7 +2,7 @@
   "name": "agentic-ui-fixture-jest-jsdom",
   "private": true,
   "type": "module",
-  "description": "An app's own Jest + jsdom + Testing Library tests against @foldspace/agentic-ui. React and react-dom come from the repo root; the package is the packed dist, copied into node_modules by scripts/fixtures-install.mjs, and resolves them there too: one copy.",
+  "description": "An app's own Jest + jsdom + Testing Library tests against @foldspace_npm/agentic-ui. React and react-dom come from the repo root; the package is the packed dist, copied into node_modules by scripts/fixtures-install.mjs, and resolves them there too: one copy.",
   "scripts": { "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --ci" },
   "dependencies": {
     "@testing-library/dom": "10.4.2",

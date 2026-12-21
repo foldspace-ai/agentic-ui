@@ -1,6 +1,6 @@
 # Agentic-UI: working on this repo
 
-`@foldspace/agentic-ui` is a set of UI components an AI agent shows to a user (chat cards and canvases), in four forms: script tag, JS mount, CDN import and React. It is neutral: no code for one agent platform, only metadata any host can read (`Component.def`). This file is for people and agents changing the repo. The package ships its own `AGENTS.md` (generated, for apps using it); never confuse the two. `CONTRIBUTING.md` has the full process.
+`@foldspace_npm/agentic-ui` is a set of UI components an AI agent shows to a user (chat cards and canvases), in four forms: script tag, JS mount, import map and React. It is neutral: no code for one agent platform, only metadata any host can read (`Component.def`). This file is for people and agents changing the repo. The package ships its own `AGENTS.md` (generated, for apps using it); never confuse the two. `CONTRIBUTING.md` has the full process.
 
 ## Commands
 
@@ -42,7 +42,7 @@
 - Never rename or remove a shipped export, prop, event, CSS class, CSS variable or tag, because apps and agents we can't see break.
 - Deprecate first (JSDoc `@deprecated` and a dev warning), remove only in a later major.
 - Mark a breaking change with `!` in the PR title and a `major` changeset.
-- Keep `import "@foldspace/agentic-ui"` free of side effects: no DOM access, nothing on `window`.
+- Keep `import "@foldspace_npm/agentic-ui"` free of side effects: no DOM access, nothing on `window`.
 - Build DOM with `h()`; never use `innerHTML` or HTML strings.
 - Never put a `style` attribute in server output, because strict CSP pages refuse it; set styles through the CSSOM after mount.
 - Keep `src/` free of any agent platform's names, variables and events (`tests/unit/neutral.test.ts` checks).

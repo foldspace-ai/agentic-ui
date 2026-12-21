@@ -11,7 +11,7 @@ Both need the same callback, `onUpload(file, { progress, signal, field })`. It r
 - **Return `{ id, url? }`**: how your app finds the file again. Throw or reject: the file shows your error's message, and the user can try it again.
 
 ```js
-import { FileUpload } from "@foldspace/agentic-ui";
+import { FileUpload } from "@foldspace_npm/agentic-ui";
 
 /** Sends one file to your server, which answers with { "id": "file_81" }. */
 const onUpload = (file, { progress, signal }) => new Promise((resolve, reject) => {

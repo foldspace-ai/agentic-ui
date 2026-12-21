@@ -2,7 +2,7 @@
 // (the names come from the component's labels), and with motion "none" the snapshots are the same on every run.
 import { jest } from "@jest/globals";
 import { fireEvent, screen, within } from "@testing-library/dom";
-import { KpiTiles } from "@foldspace/agentic-ui";
+import { KpiTiles } from "@foldspace_npm/agentic-ui";
 import { data } from "./data.js";
 
 const props = { data, locale: "en-US", theme: { motion: "none" } };

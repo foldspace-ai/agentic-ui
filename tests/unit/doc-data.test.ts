@@ -58,7 +58,7 @@ const outside: Plugin = { name: "outside", setup(b) {
 async function runModule(code: string) {
   const out = await build({ stdin: { contents: code, loader: "tsx" }, bundle: true, write: false, format: "cjs", jsx: "automatic", logLevel: "silent", plugins: [outside] });
   const module = { exports: {} as Record<string, any> };
-  const load = (id: string) => modules[id.replace("@foldspace/agentic-ui", "") || "."] ?? require(id);
+  const load = (id: string) => modules[id.replace("@foldspace_npm/agentic-ui", "") || "."] ?? require(id);
   new Function("module", "exports", "require", "console", out.outputFiles[0]!.text)(module, module.exports, load, { log() {} });
   for (const [name, C] of Object.entries(module.exports)) {
     if (typeof C !== "function" || !/^([A-Z]|default$)/.test(name)) continue;

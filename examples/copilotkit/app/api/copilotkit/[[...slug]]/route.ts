@@ -1,5 +1,5 @@
 import { BuiltInAgent, CopilotRuntime, createCopilotRuntimeHandler, defineTool } from "@copilotkit/runtime/v2";
-import type { KpiTilesData } from "@foldspace/agentic-ui";
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { z } from "zod";
 
 // Runs here. What it returns is the card's data, and what the model reads. A throw reaches both as "Error: …": keep secrets out of it.

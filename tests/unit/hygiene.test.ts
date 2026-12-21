@@ -178,7 +178,8 @@ describe("hygiene scan", () => {
     for (const f of ["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", ".changeset/config.json", ".github/pull_request_template.md", ".github/CODEOWNERS",
       ".github/ISSUE_TEMPLATE/bug.yml", ".github/ISSUE_TEMPLATE/feature.yml", ".github/ISSUE_TEMPLATE/new-component.yml", ".github/ISSUE_TEMPLATE/config.yml",
       ".github/workflows/pr.yml", ".github/workflows/release.yml", ".github/workflows/snapshot.yml", ".github/workflows/claude-review.yml"]) expect(files, f).toContain(f);
-    expect(files.some((f) => /^\.changeset\/[a-z0-9-]+\.md$/.test(f) && !f.endsWith("README.md")), "the first release's changeset").toBe(true);
+    // The release notes are public too: the changesets while they wait, then CHANGELOG.md once a version PR applies them.
+    expect(files, "CHANGELOG.md").toContain("CHANGELOG.md");
   });
 });
 

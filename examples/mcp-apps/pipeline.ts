@@ -1,4 +1,4 @@
-import { applyTheme, KpiTiles, type KpiTilesData } from "@foldspace/agentic-ui/inline"; // the styles are inside
+import { applyTheme, KpiTiles, type KpiTilesData } from "@foldspace_npm/agentic-ui/inline"; // the styles are inside
 import { App } from "@modelcontextprotocol/ext-apps";
 
 const app = new App({ name: "pipeline", version: "1.0.0" });

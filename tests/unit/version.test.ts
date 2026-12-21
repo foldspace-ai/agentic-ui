@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain .mjs script
 import { bump, nextVersion, releaseVersion } from "../../scripts/version.mjs";
 
-const NAME = "@foldspace/agentic-ui";
+const NAME = "@foldspace_npm/agentic-ui";
 const cs = (body: string) => `---\n${body}\n---\n\nSomething changed.\n`;
 
 describe("nextVersion", () => {
@@ -43,12 +43,13 @@ describe("nextVersion", () => {
   });
 });
 
-describe("this repo before its first release", () => {
+describe("this repo at its first release", () => {
   const root = JSON.parse(readFileSync("package.json", "utf8"));
 
-  it("package.json is 0.0.0 and the first-release changeset makes it 0.1.0", () => {
-    expect(root.version).toBe("0.0.0");
+  it("package.json is 0.1.0, no changeset moves it, and the README no longer says it's coming soon", () => {
+    expect(root.version).toBe("0.1.0");
     expect(releaseVersion(".", {})).toBe("0.1.0");
+    expect(readFileSync("README.md", "utf8")).not.toContain("Coming soon");
   });
 
   it("the docs, the package and the bundles name 0.1.0, never 0.0.0", () => {
@@ -61,10 +62,10 @@ describe("this repo before its first release", () => {
     expect(JSON.parse(readFileSync("dist/package.json", "utf8")).version).toBe("0.1.0");
   });
 
-  it("the CDN URLs name 0.1.0 and their integrity hashes are those of the files the release publishes", () => {
+  it("the script-tag URLs name 0.1.0 and their integrity hashes are those of the files the release publishes", () => {
     const json = JSON.parse(readFileSync("dist/components.json", "utf8"));
     expect(json.version).toBe("0.1.0");
-    expect(json.cdn.base).toBe(`https://cdn.jsdelivr.net/npm/${NAME}@0.1.0/cdn/`);
+    expect(json.cdn.base).toBe("/agentic-ui/0.1.0/");
     const readme = readFileSync("README.md", "utf8");
     for (const [file, sri] of Object.entries<string>(json.cdn.integrity)) {
       expect(sri, file).toBe(`sha384-${createHash("sha384").update(readFileSync(join("dist/cdn", file))).digest("base64")}`);

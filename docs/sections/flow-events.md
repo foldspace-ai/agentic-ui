@@ -1,7 +1,7 @@
 Every component defines its flow events (its `tracks`, listed per component under "Flow events"). Each fires at most once per flow (Confirm's `confirmed` and `failed`: once per attempt), in order, as the DOM event `aui-track` (bubbles, crosses shadow roots, not cancelable) and as `onTrack(detail)`, with the same detail object:
 
 ```tsx
-import type { TrackDetail } from "@foldspace/agentic-ui";
+import type { TrackDetail } from "@foldspace_npm/agentic-ui";
 
 // step?: string, stepIndex?: number, outcome?: string and values?: Record<string, unknown> are there when they apply.
 const detail: TrackDetail = { component: "Confirm", flowId: "3f2a…", event: "confirmed", at: 1765000000000, msSinceShown: 4200, surface: "card", outcome: "confirmed" };
@@ -19,7 +19,7 @@ console.log(detail);
 **The library sends nothing by itself.** With nobody listening, nothing leaves the page. Listen with `onTrack` or `addEventListener("aui-track", …)` and send the events where you want. `redact(detail)` changes an event before it fires, or drops it (return `null`):
 
 ```js
-import { Confirm } from "@foldspace/agentic-ui";
+import { Confirm } from "@foldspace_npm/agentic-ui";
 
 const el = document.body.appendChild(document.createElement("div"));
 /** @type {unknown[]} */
@@ -33,10 +33,10 @@ Confirm.mount(el, {
 
 When redact returns null the event goes nowhere: not to your listeners, not to `createReporter`.
 
-**To send them, opt in:** `createReporter` (its own entry, `@foldspace/agentic-ui/reporter`, never in the main bundle) listens for `aui-track` on the document (or `root`) and sends the events in batches to your `endpoint`, one POST each with the JSON body `{ apiKey, events }`. The endpoint must be an https URL (plain http only for `localhost` and `127.0.0.1`; anything else throws when the reporter is created).
+**To send them, opt in:** `createReporter` (its own entry, `@foldspace_npm/agentic-ui/reporter`, never in the main bundle) listens for `aui-track` on the document (or `root`) and sends the events in batches to your `endpoint`, one POST each with the JSON body `{ apiKey, events }`. The endpoint must be an https URL (plain http only for `localhost` and `127.0.0.1`; anything else throws when the reporter is created).
 
 ```js
-import { createReporter } from "@foldspace/agentic-ui/reporter";
+import { createReporter } from "@foldspace_npm/agentic-ui/reporter";
 
 const reporter = createReporter({ endpoint: "https://collect.example.com/flow-events", apiKey: "YOUR_PUBLIC_KEY" });
 // reporter.flush() sends what is waiting now; reporter.stop() sends it and stops listening.

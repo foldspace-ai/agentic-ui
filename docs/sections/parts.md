@@ -1,7 +1,7 @@
-The pieces the components are built from, to use in a card of your own. Each is a function from `@foldspace/agentic-ui` that takes props and returns an element. Put it in an element with the class `aui`, which carries the theme. Like the components, a part needs the stylesheet, which the app imports once, in its entry: `import "@foldspace/agentic-ui/agentic-ui.css"`.
+The pieces the components are built from, to use in a card of your own. Each is a function from `@foldspace_npm/agentic-ui` that takes props and returns an element. Put it in an element with the class `aui`, which carries the theme. Like the components, a part needs the stylesheet, which the app imports once, in its entry: `import "@foldspace_npm/agentic-ui/agentic-ui.css"`.
 
 ```js
-import { DownloadButton, toCsv } from "@foldspace/agentic-ui";
+import { DownloadButton, toCsv } from "@foldspace_npm/agentic-ui";
 
 const columns = [{ key: "number", label: "Invoice" }, { key: "total", label: "Total" }];
 const invoices = [{ number: "1042", total: 129.5 }, { number: "1043", total: 80 }];

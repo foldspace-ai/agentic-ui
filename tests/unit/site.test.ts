@@ -44,7 +44,7 @@ describe("the pages", () => {
   });
 
   it("a page for coding agents: the line for a project's AGENTS.md, and the guide on the site for one that hasn't installed it", () => {
-    const html = read("agents/index.html"), line = /Read node_modules\/@foldspace\/agentic-ui\/AGENTS\.md first/;
+    const html = read("agents/index.html"), line = /Read node_modules\/@foldspace_npm\/agentic-ui\/AGENTS\.md first/;
     expect(html).toMatch(line);
     expect(readFileSync("README.md", "utf8")).toMatch(line); // the same one
     for (const f of ["llms.txt", "llms-full.txt", "AGENTS.md", "components.json"]) expect(html).toContain(`href="../${f}"`);

@@ -1,5 +1,5 @@
 // Long numbers: the server's skeleton has as many tiles in a row as the live card, at every width.
-import { KpiTiles } from "@foldspace/agentic-ui/react";
+import { KpiTiles } from "@foldspace_npm/agentic-ui/react";
 import "../fixture.css";
 
 const usd = { style: "currency", currency: "USD", digits: 2 }, trend = [3, 5, 4, 7], delta = { value: 12.4, vs: "vs Q3" };

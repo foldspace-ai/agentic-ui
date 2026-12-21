@@ -44,8 +44,8 @@ export default async function globalSetup() {
   mkdirSync(`${out}/v2`, { recursive: true });
   for (const f of ["agentic-ui.js", "agentic-ui.mjs"]) {
     const code = readFileSync(`dist/cdn/${f}`, "utf8");
-    if (!code.startsWith("/*! @foldspace/agentic-ui ")) throw new Error(`dist/cdn/${f} has no version banner`);
-    writeFileSync(`${out}/v2/${f}`, code.replace(/^\/\*! @foldspace\/agentic-ui [^ ]+/, "/*! @foldspace/agentic-ui 9.9.0-two-versions"));
+    if (!code.startsWith("/*! @foldspace_npm/agentic-ui ")) throw new Error(`dist/cdn/${f} has no version banner`);
+    writeFileSync(`${out}/v2/${f}`, code.replace(/^\/\*! @foldspace_npm\/agentic-ui [^ ]+/, "/*! @foldspace_npm/agentic-ui 9.9.0-two-versions"));
   }
   await build({ ...common, entryPoints: ["tests/fixtures/shared/every-data.ts"], outfile: `${out}/every-data.js`, format: "iife" });
   // Production React, like an app's real build (React's development build is several times slower).

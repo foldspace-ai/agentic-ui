@@ -1,10 +1,10 @@
-`@foldspace/agentic-ui/react` is `"use client"`, and nothing touches `document` or `window` on import. On the server each component draws what you pass it, at the size the live one will have: its data as a skeleton (one tile per metric, the title), or its `state` (loading, empty or error) as the live component draws it. The live component mounts after hydration, in place. No data yet? Pass `state="loading"`. A Confirm with a saved `answer` renders its answered line itself. `mode: "auto"` and `size: "auto"` resolve in the browser, so there is no hydration mismatch. Until then the stylesheet lays the skeleton out by its width; a canvas sends both its page and the small box it is where it has no room, and shows the one that fits. Set `size` to send only one.
+`@foldspace_npm/agentic-ui/react` is `"use client"`, and nothing touches `document` or `window` on import. On the server each component draws what you pass it, at the size the live one will have: its data as a skeleton (one tile per metric, the title), or its `state` (loading, empty or error) as the live component draws it. The live component mounts after hydration, in place. No data yet? Pass `state="loading"`. A Confirm with a saved `answer` renders its answered line itself. `mode: "auto"` and `size: "auto"` resolve in the browser, so there is no hydration mismatch. Until then the stylesheet lays the skeleton out by its width; a canvas sends both its page and the small box it is where it has no room, and shows the one that fits. Set `size` to send only one.
 
 To keep dark mode from flashing when the user's choice is saved by your app (or to follow the OS before any script loads), set `data-aui-mode` on `<html>` before the first paint. Next.js App Router:
 
 ```jsx
 // app/layout.jsx
-import "@foldspace/agentic-ui/agentic-ui.css";
+import "@foldspace_npm/agentic-ui/agentic-ui.css";
 
 // Before the first paint: the user's saved mode ("light" or "dark"), else "auto" (the OS setting).
 // Read it from wherever your app keeps the choice; "aui-mode" in localStorage is only an example.
@@ -35,7 +35,7 @@ export default function RootLayout({ children }) {
 ```jsx
 // app/page.jsx
 import { headers } from "next/headers";
-import { KpiTiles, ThemeProvider } from "@foldspace/agentic-ui/react";
+import { KpiTiles, ThemeProvider } from "@foldspace_npm/agentic-ui/react";
 
 const data = { title: "Pipeline this quarter", metrics: [{ label: "Open pipeline", value: 1284000 }, { label: "Win rate", value: 31.5 }] };
 

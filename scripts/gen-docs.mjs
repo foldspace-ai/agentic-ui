@@ -39,8 +39,9 @@ const NAME = pkg.name;
 const REPO = pkg.repository.url.replace(/^git\+|\.git$/g, "");
 /** The version the next release publishes (package.json moved by the pending changesets): what the docs describe. */
 const VERSION = releaseVersion(ROOT);
-/** Where the CDN serves this exact version (one line to change when our own CDN exists). The package root is dist/. */
-const CDN_BASE = `https://cdn.jsdelivr.net/npm/${NAME}@${VERSION}/cdn/`;
+/** Where a page without a bundler loads the package's cdn/ files from: the app's own server, so no other domain is in its
+ * Content-Security-Policy (one line to change when our own CDN exists). */
+const CDN_BASE = `/agentic-ui/${VERSION}/`;
 // agentic-ui-inline.mjs: the components with the stylesheet inside, for places the CSS file can't load.
 const CDN_FILES = ["agentic-ui.js", "agentic-ui.mjs", "agentic-ui.css", "agentic-ui-inline.mjs"];
 const IMPORTS = { core: NAME, react: `${NAME}/react`, elements: `${NAME}/elements`, inline: `${NAME}/inline`, css: `${NAME}/agentic-ui.css` };
@@ -681,7 +682,7 @@ function componentMd(c, level = 1) {
     }
     throw new Error(`gen-docs: ${c.name}'s example data isn't in its snippet`);
   };
-  const titles = [["scriptTag", "script-tag", "Plain HTML, Vue, anything: one script tag"], ["jsMount", "js-mount", "JavaScript (npm)"], ["cdnImport", "cdn-import", "The same import from the CDN (no npm, no bundler)"], ["react", "react", "React (Next.js too)"]];
+  const titles = [["scriptTag", "script-tag", "Plain HTML, Vue, anything: one script tag"], ["jsMount", "js-mount", "JavaScript (npm)"], ["cdnImport", "cdn-import", "The same import without a bundler"], ["react", "react", "React (Next.js too)"]];
   for (const [key, marker, title] of titles) {
     lines.push(`${h(3)} ${title}`, "", `<!-- snippet: ${marker} -->`, `\`\`\`${c.snippets[key].lang}`, named(c.snippets[key].code), "```", "");
   }
@@ -801,7 +802,7 @@ export function readme(json, released = isReleased(ROOT)) {
   const kpi = json.components.find((c) => c.name === "KpiTiles");
   const values = {
     name: NAME, version: VERSION, description: pkg.description, license: pkg.license,
-    soon: released ? "" : `> **Coming soon.** Version ${VERSION} isn't on npm or the CDN yet, so the commands and links below don't work yet.`,
+    soon: released ? "" : `> **Coming soon.** Version ${VERSION} isn't on npm yet, so the commands below don't work yet.`,
     components: table(["Component", "Tag", "Kind", "Use it when"], json.components.map((c) => [`**${c.name}**`, code(`<${c.tag}>`), c.surface === "canvas" ? "canvas, desktop only" : `${c.kind} card`, c.whenToUse])),
   };
   const out = readFileSync(r("docs/readme.md"), "utf8")

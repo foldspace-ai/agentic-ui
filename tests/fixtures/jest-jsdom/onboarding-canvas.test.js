@@ -1,10 +1,10 @@
 // An app's own tests of a page with the onboarding guide (OnboardingCanvas) and its box for the chat
 // (OnboardingCanvas.Card). Testing Library finds every control by role and name; with motion "none" the snapshots are
-// the same every run. The data is the package's own example data (@foldspace/agentic-ui/testing).
+// the same every run. The data is the package's own example data (@foldspace_npm/agentic-ui/testing).
 import { jest } from "@jest/globals";
 import { fireEvent, screen, within } from "@testing-library/dom";
-import { OnboardingCanvas } from "@foldspace/agentic-ui";
-import { fixtures } from "@foldspace/agentic-ui/testing";
+import { OnboardingCanvas } from "@foldspace_npm/agentic-ui";
+import { fixtures } from "@foldspace_npm/agentic-ui/testing";
 
 const still = { locale: "en-US", theme: { motion: "none" } };
 

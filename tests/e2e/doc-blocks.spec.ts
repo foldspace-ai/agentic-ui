@@ -48,8 +48,8 @@ const isBrowser = (b: Block) => CODE.has(b.lang) && !b.file && !/from "next\//.t
 /** A consumer project: node_modules links to the packed package (npm pack ./dist), React and its types, Node's types and Next. */
 function consumer() {
   const dir = mkdtempSync(join(tmpdir(), "aui-doc-blocks-"));
-  mkdirSync(join(dir, "node_modules/@foldspace"), { recursive: true });
-  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace/agentic-ui"), "dir");
+  mkdirSync(join(dir, "node_modules/@foldspace_npm"), { recursive: true });
+  symlinkSync(join(root, "tests/fixtures/.build/package"), join(dir, "node_modules/@foldspace_npm/agentic-ui"), "dir");
   for (const m of ["react", "react-dom", "@types"]) symlinkSync(join(root, "node_modules", m), join(dir, "node_modules", m), "dir");
   const next = join(root, "tests/fixtures/next/node_modules/next");
   if (existsSync(next)) symlinkSync(next, join(dir, "node_modules/next"), "dir");
@@ -69,7 +69,7 @@ test("the doc blocks are found, and a block in a language with no check fails", 
 
 test("a Markdown block (the line for a project's AGENTS.md) names files and folders the package has", () => {
   for (const b of blocks.filter((x) => x.lang === "md")) {
-    const paths = [...b.code.matchAll(/node_modules\/@foldspace\/agentic-ui\/([\w./-]*\w\/?)/g)].map((m) => m[1]!);
+    const paths = [...b.code.matchAll(/node_modules\/@foldspace_npm\/agentic-ui\/([\w./-]*\w\/?)/g)].map((m) => m[1]!);
     expect(paths.length, name(b)).toBeGreaterThan(0);
     for (const f of paths) expect(existsSync(join("tests/fixtures/.build/package", f)), `${name(b)}: ${f}`).toBe(true);
   }

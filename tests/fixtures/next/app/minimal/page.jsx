@@ -1,5 +1,5 @@
 // The same card with only what is required: no subtitle, no deltas, no trends, no footer.
-import { KpiTiles } from "@foldspace/agentic-ui/react";
+import { KpiTiles } from "@foldspace_npm/agentic-ui/react";
 import "../fixture.css";
 
 const data = {

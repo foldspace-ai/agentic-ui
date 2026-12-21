@@ -8,8 +8,8 @@ shadcn/ui keeps its colors in CSS variables, and the class `dark` on `<html>` ch
 
 ```tsx
 "use client";
-import { ThemeProvider } from "@foldspace/agentic-ui/react";
-import type { Theme } from "@foldspace/agentic-ui";
+import { ThemeProvider } from "@foldspace_npm/agentic-ui/react";
+import type { Theme } from "@foldspace_npm/agentic-ui";
 import { useSyncExternalStore, type ReactNode } from "react";
 
 const colors: Theme = {
@@ -45,7 +45,7 @@ It looks at the class, so it works with `next-themes` and with the Vite `ThemePr
 **Another look for one component**: give it its own `theme`. Your variables work there too.
 
 ```tsx
-import { Confirm } from "@foldspace/agentic-ui/react";
+import { Confirm } from "@foldspace_npm/agentic-ui/react";
 
 export const DeleteCard = () => (
   <Confirm
@@ -62,7 +62,7 @@ Set the library's variables in your CSS, from Tailwind's. `@variant dark` follow
 ```css
 @layer theme, base, agentic-ui, components, utilities;
 @import "tailwindcss";
-@import "@foldspace/agentic-ui/agentic-ui.css";
+@import "@foldspace_npm/agentic-ui/agentic-ui.css";
 
 :root {
   --aui-primary: var(--color-teal-700);

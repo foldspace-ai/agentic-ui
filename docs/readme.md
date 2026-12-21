@@ -1,4 +1,4 @@
-<!-- The README's source. scripts/gen-docs.mjs fills in the {{…}} values (this version, its CDN URLs and integrity
+<!-- The README's source. scripts/gen-docs.mjs fills in the {{…}} values (this version, its script-tag URLs and integrity
      hashes, KpiTiles' generated snippets) and writes README.md. Edit this file, then run npm run build. -->
 # {{name}}
 
@@ -11,7 +11,7 @@ Works with [WebMCP](https://developer.chrome.com/docs/ai/webmcp): an agent in th
 Agentic-UI is a set of UI components an AI agent shows to a user: chat cards (a few numbers, a change to approve) and
 canvases beside the chat (a setup guide). Each component takes plain JSON `data` with a JSON Schema, so an agent can
 fill it, and draws its own loading, empty and error states. One contract, four ways to use it: a script tag, a JS
-call, a CDN import, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
+call, an import map, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
 and no inline styles (it runs under a strict Content-Security-Policy).
 
 This README describes version {{version}}. Components in it:
@@ -28,7 +28,9 @@ With npm:
 npm install {{name}}
 ```
 
-Or from the CDN, with this exact version and its integrity hashes (the same files and hashes as in the snippets below):
+Without a bundler, serve the files of the package's `cdn/` folder from your own server. No other domain is involved, so your Content-Security-Policy stays as it is. Copy
+`node_modules/{{name}}/cdn/` to `public/agentic-ui/{{version}}/`, or wherever your app keeps static files. The snippets
+below load them from `/agentic-ui/{{version}}/`, with these integrity hashes (change the path if yours is another):
 
 | File | URL | Integrity |
 |---|---|---|
@@ -37,8 +39,8 @@ Or from the CDN, with this exact version and its integrity hashes (the same file
 | ES module | `{{cdn:agentic-ui.mjs}}` | `{{integrity:agentic-ui.mjs}}` |
 | ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `{{cdn:agentic-ui-inline.mjs}}` | `{{integrity:agentic-ui-inline.mjs}}` |
 
-Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you.
-Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or unreachable CDN then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
+Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
+Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
 
 ## Four ways to use a component
 
@@ -52,7 +54,7 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 
 {{snippet:jsMount}}
 
-**3. CDN import**: the npm imports, from the CDN through an import map.
+**3. Import map**: the npm imports, without a bundler.
 
 {{snippet:cdnImport}}
 
@@ -112,8 +114,8 @@ an answer that never came: [Say what really happened](https://github.com/foldspa
 A read-only card (KpiTiles) has no answer: let the agent go on. Each component's page says what its callbacks mean and
 what to pass on.
 
-Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `{{name}}/inline`, or from its one
-CDN file, `{{cdn:agentic-ui-inline.mjs}}`. They are the same components, and they bring their styles with them (pass
+Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `{{name}}/inline`, or, without a
+bundler, from the one file `{{cdn:agentic-ui-inline.mjs}}`. They are the same components, and they bring their styles with them (pass
 `mount` your `nonce` if your Content-Security-Policy needs one).
 
 **Building a Foldspace agent?** These components have built-in support in the Foldspace SDK; you don't need this section.
@@ -169,9 +171,9 @@ Claude Code, Cursor, Codex and others don't look for a guide inside a package by
 `AGENTS.md` or `CLAUDE.md`:
 
 ```md
-For chat UI (cards, forms, approvals, canvases) use @foldspace/agentic-ui.
-Read node_modules/@foldspace/agentic-ui/AGENTS.md first,
-then the page of each component you use in node_modules/@foldspace/agentic-ui/docs/.
+For chat UI (cards, forms, approvals, canvases) use @foldspace_npm/agentic-ui.
+Read node_modules/@foldspace_npm/agentic-ui/AGENTS.md first,
+then the page of each component you use in node_modules/@foldspace_npm/agentic-ui/docs/.
 ```
 
 The guide is for this exact version. In the package's folder (`node_modules/{{name}}/`):
@@ -190,7 +192,7 @@ For tests, `{{name}}/testing` has example props for every component (`default`, 
 - **0.x** (now): only the latest release gets fixes. Any 0.x release may change how a component looks.
 - **1.x** (from 1.0): the latest 1.x by default, or pin an exact version. Patch and minor releases never change how
   anything looks; 2.x only when you choose it.
-- On your own pages, pin: npm pins through your lockfile, and the CDN snippets above use an exact version with its
+- On your own pages, pin: npm pins through your lockfile, and the script-tag snippets above use an exact version with its
   integrity hash.
 
 ## Contributing

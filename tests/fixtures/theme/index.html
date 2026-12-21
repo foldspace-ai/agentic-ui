@@ -3,13 +3,13 @@
 <html lang="en"><head><meta charset="utf-8"><title>Theme</title>
 <link rel="stylesheet" href="/dist/agentic-ui.css">
 <script src="/tests/fixtures/.build/kpi-data.js"></script>
-<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<script type="importmap">{ "imports": { "@foldspace_npm/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
 <style>body { margin: 16px; } .box { max-width: 720px; margin-block-end: 16px; }</style>
 </head><body>
 <div class="box" id="plain"></div>
 <div class="box" id="scope"><div id="scoped"></div></div>
 <script type="module">
-  import { KpiTiles, applyTheme } from "@foldspace/agentic-ui";
+  import { KpiTiles, applyTheme } from "@foldspace_npm/agentic-ui";
   const mode = new URLSearchParams(location.search).get("mode");
   if (mode) applyTheme(document.documentElement, { mode, motion: "none" });
   else applyTheme(document.documentElement, { motion: "none" });

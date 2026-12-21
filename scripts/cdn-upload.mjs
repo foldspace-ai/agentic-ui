@@ -12,7 +12,7 @@ export function plan(json) {
 }
 
 function upload() {
-  throw new Error("cdn-upload: Uploading to our own CDN is not part of this release yet. Nothing was uploaded; npm has the release, and the public CDN serves it from there.");
+  throw new Error("cdn-upload: Uploading to our own CDN is not part of this release yet. Nothing was uploaded; npm has the release, with these files in its cdn/ folder.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

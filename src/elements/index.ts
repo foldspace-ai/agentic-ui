@@ -1,4 +1,4 @@
-// @foldspace/agentic-ui/elements: registers <aui-…> for every component. Importing this file is the side effect.
+// @foldspace_npm/agentic-ui/elements: registers <aui-…> for every component. Importing this file is the side effect.
 // One generic element per definition: properties = props (camelCase), JSON attributes (kebab-case), callbacks = DOM events.
 import { kebab } from "../core/define.ts";
 import { DEV, warn } from "../core/dev.ts";

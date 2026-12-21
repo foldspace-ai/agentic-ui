@@ -2,7 +2,7 @@
 import { jest } from "@jest/globals";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { KpiTiles } from "@foldspace/agentic-ui/react";
+import { KpiTiles } from "@foldspace_npm/agentic-ui/react";
 import { data } from "./data.js";
 
 let consoleProblems;

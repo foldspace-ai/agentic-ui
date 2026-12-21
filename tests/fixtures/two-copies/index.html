@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="/dist/agentic-ui.css">
 <script src="/tests/fixtures/.build/kpi-data.js"></script>
 <script src="/dist/cdn/agentic-ui.js"></script>
-<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<script type="importmap">{ "imports": { "@foldspace_npm/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
 </head><body>
 <aui-kpi-tiles id="tag"></aui-kpi-tiles>
 <div id="second"></div>
 <script type="module">
   window.first = window.AgenticUI;
-  const second = await import("@foldspace/agentic-ui");
+  const second = await import("@foldspace_npm/agentic-ui");
   document.getElementById("tag").data = window.KPI_DATA;
   second.KpiTiles.mount(document.getElementById("second"), { data: window.KPI_DATA });
   window.firstMount = window.AgenticUI.KpiTiles.mount(document.body.appendChild(document.createElement("div")), { data: window.KPI_DATA });

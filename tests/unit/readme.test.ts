@@ -3,7 +3,7 @@
 // hashes and the snippets are always this build's. What it is, install (npm, and the CDN with the exact version and
 // SRI), the four ways to use a component (KpiTiles' generated snippets, verbatim), theme and mode, customizing
 // (classNames, labels, the CSS layer line), the AI files, the versions policy and the license. No internal names.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain .mjs script
 import { scanText } from "../../scripts/hygiene.mjs";
@@ -30,14 +30,21 @@ describe("README.md", () => {
     for (const c of json.components) expect(readme).toContain(c.name);
   });
 
-  it("install: npm, and the CDN with the exact version and its SRI hashes", () => {
+  it("install: npm, and the files to serve yourself with the exact version and their SRI hashes", () => {
     expect(readme).toContain(`npm install ${pkg.name}`);
+    expect(readme).toContain(`\`node_modules/${pkg.name}/cdn/\` to \`public/agentic-ui/${pkg.version}/\``);
     for (const f of ["agentic-ui.css", "agentic-ui.js", "agentic-ui.mjs", "agentic-ui-inline.mjs"]) {
       expect(readme).toContain(json.cdn.files[f]);
-      expect(json.cdn.files[f]).toContain(`@${pkg.version}/`);
+      expect(json.cdn.files[f]).toContain(`/${pkg.version}/`);
       expect(readme).toContain(json.cdn.integrity[f]);
     }
     expect(readme).not.toMatch(/agentic-ui@0\//); // the moving @0 link isn't suggested
+  });
+
+  it("no page the package ships or the site builds from loads the library from someone else's domain", () => {
+    for (const f of ["README.md", "dist/README.md", "dist/AGENTS.md", "dist/llms.txt", "dist/llms-full.txt", "dist/components.json", ...readdirSync("dist/docs", { recursive: true }).map(String).filter((x) => x.endsWith(".md")).map((x) => `dist/docs/${x}`)]) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/jsdelivr|unpkg|esm\.sh/i);
+    }
   });
 
   it("the four forms are KpiTiles' generated snippets, verbatim", () => {

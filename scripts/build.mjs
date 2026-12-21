@@ -21,7 +21,7 @@ const partCss = readdirSync("src/primitives").sort().filter((f) => f.endsWith(".
 const css = ["src/core/base.css", "src/primitives/primitives.css", ...partCss, ...componentCss].map(rules).join("\n");
 // Then, outside the layer, the guard against the host page's global element rules (src/core/guard.css explains it).
 const guard = rules("src/core/guard.css");
-const layered = `/*! @foldspace/agentic-ui ${pkg.version} | MIT */\n@layer agentic-ui {\n${css}\n}\n${guard}\n`;
+const layered = `/*! @foldspace_npm/agentic-ui ${pkg.version} | MIT */\n@layer agentic-ui {\n${css}\n}\n${guard}\n`;
 writeFileSync("dist/agentic-ui.css", layered);
 writeFileSync("dist/cdn/agentic-ui.css", layered);
 /** `import css from "agentic-ui:css"`: that whole stylesheet as text (./inline, and injectStyles in the CDN script). */
@@ -50,7 +50,7 @@ if (!react.startsWith('"use client"')) writeFileSync("dist/react.js", `"use clie
 // development checks on); it's module-scoped, so it adds no global.
 const cdn = {
   ...common, plugins: [cssModule], minify: true, inject: ["src/cdn/env.ts"], define: { "process.env.NODE_ENV": "__aui_node_env" }, platform: "browser",
-  banner: { js: `/*! @foldspace/agentic-ui ${pkg.version} | MIT */` },
+  banner: { js: `/*! @foldspace_npm/agentic-ui ${pkg.version} | MIT */` },
 };
 await build({ ...cdn, entryPoints: ["src/cdn/esm.ts"], outfile: "dist/cdn/agentic-ui.mjs", format: "esm" });
 await build({ ...cdn, entryPoints: ["src/cdn/iife.ts"], outfile: "dist/cdn/agentic-ui.js", format: "iife" });

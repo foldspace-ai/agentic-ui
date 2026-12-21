@@ -42,9 +42,9 @@
   setInterval(() => window.ticks++, 20);
   window.hostReady = true;
 </script>
-<script type="importmap">{ "imports": { "@foldspace/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
+<script type="importmap">{ "imports": { "@foldspace_npm/agentic-ui": "/dist/cdn/agentic-ui.mjs" } }</script>
 <script type="module">
-  import { KpiTiles } from "@foldspace/agentic-ui";
+  import { KpiTiles } from "@foldspace_npm/agentic-ui";
   KpiTiles.mount(document.getElementById("esm-slot"), { data: window.KPI_DATA, locale: "en-US" });
   window.esmMounted = true;
 </script>

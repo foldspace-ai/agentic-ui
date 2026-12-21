@@ -1,6 +1,6 @@
 import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, streamText, tool, toUIMessageStream } from "ai";
 import type { InferUITools, UIDataTypes, UIMessage } from "ai";
-import type { KpiTilesData } from "@foldspace/agentic-ui";
+import type { KpiTilesData } from "@foldspace_npm/agentic-ui";
 import { z } from "zod";
 
 /** An error in words you wrote for the user. */

@@ -1,4 +1,4 @@
-// @foldspace/agentic-ui: every component, the primitives, applyTheme, validate and the types. No side effects on import.
+// @foldspace_npm/agentic-ui: every component, the primitives, applyTheme, validate and the types. No side effects on import.
 export { KpiTiles } from "./components/kpi-tiles/index.ts";
 export { Confirm } from "./components/confirm/index.ts";
 export type { ConfirmChange, ConfirmData, ConfirmLabel, ConfirmPart, ConfirmProps, ConfirmResult } from "./components/confirm/index.ts";

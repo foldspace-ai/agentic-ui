@@ -1,4 +1,4 @@
-// @foldspace/agentic-ui/inline: everything in ".", for places a stylesheet can't load (a sandboxed frame, a single-file
+// @foldspace_npm/agentic-ui/inline: everything in ".", for places a stylesheet can't load (a sandboxed frame, a single-file
 // app). Each component adds the library's stylesheet to its root node (the document, or the shadow root it is in) the
 // first time one mounts there; `nonce` goes on that <style>. Nothing happens on import. Everywhere else, use "." and
 // the CSS file: it is cached, and the styles are there before the script.
