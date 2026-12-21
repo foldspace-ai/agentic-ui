@@ -43,12 +43,13 @@ describe("nextVersion", () => {
   });
 });
 
-describe("this repo before its first release", () => {
+describe("this repo at its first release", () => {
   const root = JSON.parse(readFileSync("package.json", "utf8"));
 
-  it("package.json is 0.0.0 and the first-release changeset makes it 0.1.0", () => {
-    expect(root.version).toBe("0.0.0");
+  it("package.json is 0.1.0, no changeset moves it, and the README no longer says it's coming soon", () => {
+    expect(root.version).toBe("0.1.0");
     expect(releaseVersion(".", {})).toBe("0.1.0");
+    expect(readFileSync("README.md", "utf8")).not.toContain("Coming soon");
   });
 
   it("the docs, the package and the bundles name 0.1.0, never 0.0.0", () => {
