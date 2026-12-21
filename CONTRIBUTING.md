@@ -102,9 +102,11 @@ Maintainers only. Releases come from changesets, through one pull request. The n
 the version the next release publishes: that version moved by the pending changesets (`scripts/version.mjs`), so the
 first release, `0.1.0`, is what `README.md`, `llms.txt` and the script-tag paths and hashes already describe.
 
-1. As changesets land on `main`, the release workflow (`.github/workflows/release.yml`) keeps one PR open, titled
-   `chore(repo): version packages`. It shows the next version and its changelog, and it rebuilds the README for
-   that version (the script-tag paths and integrity hashes follow it).
+1. As changesets land on `main`, the release workflow (`.github/workflows/release.yml`) only reports them: GitHub
+   Actions may not open pull requests in this repo. A maintainer opens the version PR: on a branch from `main`, run
+   `npm run version-packages` (with `GITHUB_TOKEN` set, for the changelog's PR links), commit, and open a PR titled
+   `chore(repo): version <version>`. It moves the version, writes the changelog and rebuilds the README for that
+   version (the script-tag paths and integrity hashes follow it).
 2. Merging that PR is the release: the workflow builds `dist/`, publishes it to npm on the `latest` tag, tags the
    commit and writes the GitHub release.
 3. Later, once our own CDN exists, the same run uploads `dist/cdn/` for that exact version.
@@ -117,7 +119,7 @@ first release, `0.1.0`, is what `README.md`, `llms.txt` and the script-tag paths
 
 | Secret or variable | Used by | Without it |
 |---|---|---|
-| `NPM_TOKEN` (secret): an npm automation token that can publish `@foldspace_npm/agentic-ui` | release, snapshot | The release workflow still keeps the version PR up to date but publishes nothing; the snapshot workflow skips. |
+| `NPM_TOKEN` (secret): an npm automation token that can publish `@foldspace_npm/agentic-ui` | release, snapshot | The release workflow publishes nothing; the snapshot workflow skips. |
 | `CDN_UPLOAD_TOKEN` (secret): the credential for our own CDN, later | release | The CDN step is skipped. The upload itself is not written yet: `scripts/cdn-upload.mjs` stops with a clear message until that CDN exists. |
 | `ANTHROPIC_API_KEY` (secret) | Claude review | The review is skipped. |
 
