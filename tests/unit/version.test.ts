@@ -4,7 +4,7 @@
 // AGENTS.md, README.md, the CDN URLs, their integrity hashes, the bundles' banner and dist/package.json all name the
 // version the "version packages" PR will publish, never the current one.
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -43,29 +43,33 @@ describe("nextVersion", () => {
   });
 });
 
-describe("this repo at its first release", () => {
+describe("this repo since its first release", () => {
   const root = JSON.parse(readFileSync("package.json", "utf8"));
+  const next: string = releaseVersion(".", {});
 
-  it("package.json is 0.1.0, no changeset moves it, and the README no longer says it's coming soon", () => {
-    expect(root.version).toBe("0.1.0");
-    expect(releaseVersion(".", {})).toBe("0.1.0");
+  it("package.json has a released version, only a pending changeset moves it, and the README no longer says it's coming soon", () => {
+    expect(root.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(root.version).not.toMatch(/^0\.0\./);
+    const pending = readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md");
+    if (pending.length) expect(["patch", "minor", "major"].map((type) => bump(root.version, type))).toContain(next);
+    else expect(next).toBe(root.version);
     expect(readFileSync("README.md", "utf8")).not.toContain("Coming soon");
   });
 
-  it("the docs, the package and the bundles name 0.1.0, never 0.0.0", () => {
+  it("the docs, the package and the bundles name the next release, never 0.0.0", () => {
     const files = ["README.md", "dist/AGENTS.md", "dist/llms.txt", "dist/components.json", "dist/agentic-ui.css", "dist/cdn/agentic-ui.js", "dist/cdn/agentic-ui.mjs", "dist/cdn/agentic-ui.css", "dist/cdn/agentic-ui-inline.mjs"];
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/0\.0\.0/);
-    expect(readFileSync("dist/llms.txt", "utf8").split("\n")[0]).toBe(`# ${NAME} 0.1.0`);
-    expect(readFileSync("dist/AGENTS.md", "utf8").split("\n")[0]).toBe(`# ${NAME} 0.1.0`);
-    expect(readFileSync("README.md", "utf8")).toContain("This README describes version 0.1.0.");
-    expect(readFileSync("dist/cdn/agentic-ui.js", "utf8")).toContain(`/*! ${NAME} 0.1.0 | MIT */`);
-    expect(JSON.parse(readFileSync("dist/package.json", "utf8")).version).toBe("0.1.0");
+    expect(readFileSync("dist/llms.txt", "utf8").split("\n")[0]).toBe(`# ${NAME} ${next}`);
+    expect(readFileSync("dist/AGENTS.md", "utf8").split("\n")[0]).toBe(`# ${NAME} ${next}`);
+    expect(readFileSync("README.md", "utf8")).toContain(`This README describes version ${next}.`);
+    expect(readFileSync("dist/cdn/agentic-ui.js", "utf8")).toContain(`/*! ${NAME} ${next} | MIT */`);
+    expect(JSON.parse(readFileSync("dist/package.json", "utf8")).version).toBe(next);
   });
 
-  it("the script-tag URLs name 0.1.0 and their integrity hashes are those of the files the release publishes", () => {
+  it("the script-tag URLs name the next release and their integrity hashes are those of the files the release publishes", () => {
     const json = JSON.parse(readFileSync("dist/components.json", "utf8"));
-    expect(json.version).toBe("0.1.0");
-    expect(json.cdn.base).toBe("/agentic-ui/0.1.0/");
+    expect(json.version).toBe(next);
+    expect(json.cdn.base).toBe(`/agentic-ui/${next}/`);
     const readme = readFileSync("README.md", "utf8");
     for (const [file, sri] of Object.entries<string>(json.cdn.integrity)) {
       expect(sri, file).toBe(`sha384-${createHash("sha384").update(readFileSync(join("dist/cdn", file))).digest("base64")}`);
