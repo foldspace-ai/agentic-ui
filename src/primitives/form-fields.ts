@@ -243,7 +243,7 @@ export function formField(f: Field, d: FieldDrawing): HTMLElement {
 export function fieldBox(f: Field, { id, part, mark, error, needed }: Pick<FieldDrawing, "id" | "part" | "mark" | "error" | "needed">, control: Child, problem: Child): HTMLElement {
   const ids = idsOf(id), files = f.type === "file"; // several controls: their group has the name
   return h("div", {
-    key: f.id, "data-field": f.id,
+    key: f.id, "data-field": f.id, "data-sensitive": files && f.sensitive, // its rows say the names of the files
     class: ["aui-field", "aui-formfield", f.wide && "aui-field--wide", mark && !mark.edited && "aui-field--ai", error && "aui-field--invalid", part("field")],
   },
   h("div", { class: "aui-field__top" },

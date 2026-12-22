@@ -192,6 +192,41 @@ for (const device of ["desktop", "phone"] as const) {
       expect(out[2].values).toEqual({ how: "slow", on: true });
     });
 
+    test("names that look alike: a testId wins over a title, and ids in Hebrew stay apart", async ({ page }) => {
+      await open(page);
+      await add(page, "Confirm", { data: { title: "Seat 3", changes: [] } });
+      expect((await snapshot(page)).cards[0].ref).toBe("seat-3");
+      await add(page, "Confirm", { data: { title: "Other", changes: [] }, testId: "seat-3" });
+      expect((await snapshot(page)).cards.map((c: Any) => [c.ref, c.text.includes("Other")])).toEqual([["seat-3-2", false], ["seat-3", true]]);
+      await add(page, "Checklist", { data: { title: "Pick", items: [{ id: "כן", label: "כן" }, { id: "לא", label: "לא" }] } });
+      const names = (await snapshot(page)).cards[2].controls.filter((c: Any) => c.name.startsWith("option:")).map((c: Any) => c.name);
+      expect(new Set(names).size).toBe(2);
+      expect((await act(page, "pick", names[1], true)).card.selected.ids).toEqual(["לא"]);
+    });
+
+    test("a card nobody can see is hidden, also with opacity 0", async ({ page }) => {
+      await open(page);
+      await add(page, "Confirm", { data: { title: "Faded", changes: [] } });
+      await page.evaluate(() => { document.querySelector<HTMLElement>("#app > div")!.style.opacity = "0"; });
+      expect(await act(page, "faded", "cancel")).toMatchObject({ ok: false, text: expect.stringContaining("is hidden"), card: { phase: "ready" } });
+    });
+
+    test("the name of a sensitive file isn't shown, and an upload isn't tried again without permission", async ({ page }) => {
+      await open(page);
+      await add(page, "FormApproval", { size: "full", data: { title: "Papers", fields: [{ id: "id", label: "ID card", type: "file", sensitive: true }] } });
+      await page.locator('[data-fs-control="field:id"]').setInputFiles({ name: "SECRET-name.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") });
+      await expect(page.getByText("SECRET-name.pdf").first()).toBeVisible();
+      expect(JSON.stringify(await snapshot(page))).not.toContain("SECRET-name");
+
+      await page.evaluate(() => { const w = window as Any; w.add("FileUpload", { data: { title: "Send files" }, onUpload: () => { w.sent.push("upload"); throw new Error("No connection"); } }); });
+      await page.locator('[data-fs-control="files"]').setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+      await expect(page.locator('[data-fs-control^="files:"][data-fs-control$=":retry"]')).toBeVisible();
+      const retry = (await snapshot(page)).cards[1].controls.find((c: Any) => c.name.endsWith(":retry"));
+      expect(retry.kind).toBe("commit");
+      expect(await act(page, "send-files", retry.name)).toMatchObject({ ok: false, text: expect.stringContaining('allowSubmit: "always"') });
+      expect(await sent(page)).toEqual(["upload"]);
+    });
+
     test("in an open shadow root, and what isn't there is refused with what is", async ({ page }) => {
       await open(page);
       await page.evaluate(async () => {

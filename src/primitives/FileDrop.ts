@@ -138,7 +138,7 @@ export function FileDrop(props: FileDropProps): HTMLElement {
     const known = Number.isFinite(f.size) && f.size! >= 0 ? sizes(f.size!, locale, at) : null;
     const percent = `${Math.round(at * 100)}%`;
     const button = (name: "remove" | "cancel" | "retry", icon: "x" | "refresh", run: (box: HTMLElement, id: string) => void) => h("button", {
-      ...control("input", own, f.id, name === "retry" ? "retry" : "remove"),
+      ...(name === "retry" ? control("commit", own, f.id, "retry") : control("input", own, f.id, "remove")),
       key: name === "retry" ? "retry" : "remove",
       class: `aui-drop__btn aui-drop__btn--${name === "retry" ? "retry" : "remove"}`, type: "button",
       "aria-label": word(name, { name: f.name }), title: word(name, { name: f.name }), onclick: (e: Event) => run(root(e), f.id),

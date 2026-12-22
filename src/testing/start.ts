@@ -69,6 +69,8 @@ export interface TestingApi {
 const MAX_CONTROLS = 200, MAX_OPTIONS = 50, MAX_TEXT = 200, BUSY_MS = 10_000;
 /** A press on a receipt's link this soon after the answer counts as the end of a double-click (core/settle.ts). */
 const DOUBLE_CLICK_MS = 500;
+/** What just came may still be fading in. */
+const FADE_MS = 400;
 const HIDDEN = "(hidden)";
 
 type Control = HTMLElement & Partial<Pick<HTMLInputElement, "checked" | "readOnly" | "type" | "value" | "labels">>;
@@ -100,7 +102,14 @@ function cards(): Found[] {
     // A title can change (the user edits an article): the name an agent has keeps working. Not when the app gives it an id.
     return { root, is, from, ref: known && (!id || known.from === id) ? known.ref : undefined };
   });
-  const used = new Set(all.map((c) => c.ref).filter(Boolean));
+  // The app's own ids first: a title that reads the same makes way.
+  const ids = new Set(all.map((c) => c.is.testId()).filter(Boolean));
+  for (const c of all) if (c.ref && !c.is.testId() && ids.has(c.ref)) c.ref = undefined;
+  const used = new Set([...all.map((c) => c.ref), ...ids].filter(Boolean));
+  for (const c of all) {
+    const id = c.is.testId();
+    if (id && !c.ref && ids.delete(id) && !all.some((o) => o.ref === id)) refs.set(c.root, { from: id, ref: c.ref = id });
+  }
   return all.map(({ root, is, from, ref }) => {
     if (!ref) {
       ref = from;
@@ -121,7 +130,7 @@ const seenOf = (el: Control): HTMLElement => (isTick(el) && el.labels?.[0]) || e
 
 function shows(el: HTMLElement): boolean {
   if (!el.getClientRects().length) return false;
-  for (let at: Element | null = el; at; at = at.parentElement ?? (at.getRootNode() as Partial<ShadowRoot>).host ?? null) if (at.getAttribute("aria-hidden") === "true") return false;
+  for (let at: Element | null = el; at; at = at.parentElement ?? (at.getRootNode() as Partial<ShadowRoot>).host ?? null) if (at.getAttribute("aria-hidden") === "true" || getComputedStyle(at).opacity === "0") return false;
   return getComputedStyle(el).visibility === "visible";
 }
 const isOff = (el: Element) => el.matches(":disabled, [aria-disabled=true], [aria-busy=true]") || !!el.closest("[inert]");
@@ -130,6 +139,7 @@ const blockedBy = (el: Control): TestControl["blocked"] => (!shows(seenOf(el)) ?
 const byIds = (el: Element, attr: string) => (el.getAttribute(attr) ?? "").split(/\s+/).filter(Boolean).map((id) => (el.getRootNode() as Document | ShadowRoot).getElementById(id)).filter((x) => !!x);
 /** Its words. Never its value: that may be secret. */
 function labelOf(el: Control): string {
+  if (el.matches(".aui-formfield[data-sensitive] .aui-drop__file button")) return HIDDEN; // it has the file's name
   const row = el.querySelector(".aui-formrow__name"); // a field of a form in a chat, folded to one line
   return short(byIds(el, "aria-labelledby").map((x) => x.textContent).join(" ") || el.getAttribute("aria-label") || row?.textContent || el.labels?.[0]?.textContent
     || (isText(el) ? el.getAttribute("placeholder") : el.getAttribute("role") === "gridcell" ? "" : el.textContent));
@@ -246,7 +256,8 @@ export function startTesting(options: TestingOptions = {}): TestingApi {
 
     const [el, second] = named(name);
     if (!el) return no(`"${ref}" has no "${name}". It has: ${list(controlsOf(root).map(nameOf)) || "no controls"}`);
-    if (second) return no(`"${ref}" has two controls called "${name}". Give their records ids that differ in more than capitals and signs`);
+    if (second) return no(`"${ref}" has two controls called "${name}". Give their records ids that differ in more than capitals, spaces and punctuation`);
+    if (blockedBy(el) === "hidden") await wait(FADE_MS);
     const why = refusal(el);
     if (why) return no(`"${name}" ${why}`);
     const kind = el.getAttribute(KIND);
