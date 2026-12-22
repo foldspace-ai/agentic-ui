@@ -1,3 +1,4 @@
+import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -195,7 +196,7 @@ function paint(v: View): void {
     return h("div", { key: it.id, class: part("item"), role: "columnheader", "data-on": it === on && "", "data-off": why && "" },
       selectable ? h("label", { class: "aui-compare__pick" },
         h("input", {
-          class: "aui-compare__input", type: "radio", name: v.id, value: it.id, checked: it === on, disabled: off || !!why,
+          ...control("input", "item", it.id), class: "aui-compare__input", type: "radio", name: v.id, value: it.id, checked: it === on, disabled: off || !!why,
           onchange: () => { v.pick = it.id; redraw(); },
         }), inside) : inside);
   };
@@ -223,6 +224,7 @@ function paint(v: View): void {
 
   const busy = phase === "busy";
   const choose = selectable && h("button", {
+    ...control("commit", "submit"),
     class: `aui-btn aui-btn--primary ${part("choose")}`, type: "button", disabled: off || !on, "aria-busy": busy && "true",
     onclick: () => {
       if (v.phase !== "idle" || !on) return;
@@ -233,6 +235,7 @@ function paint(v: View): void {
 
   const link = obj<NonNullable<ComparisonData["link"]>>(d.link), href = hrefOf(link.href), linkText = str(link.label);
   const way = !selectable && href && linkText && h("a", {
+    ...control("leave", "link"),
     class: `aui-btn aui-btn--link ${part("link")}`, href, ...linkTarget(href),
     onclick: (e: Event) => {
       ctx.track("link_clicked");
@@ -246,7 +249,7 @@ function paint(v: View): void {
     reason && !brief && h("p", { class: part("note"), id: noteId }, h("b", {}, `${rec!.name}: `), reason),
     same > 0 && !brief && h("div", { class: "aui-compare__tools" },
       h("button", {
-        class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
+        ...control("input", "only-differences"), class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
         onclick: () => { v.onlyDiff = !onlyDiff; redraw(); },
       }, h("span", { class: "aui-compare__track", "aria-hidden": "true" }), label("onlyDifferences")),
       h("span", { class: part("count"), "aria-live": "polite" }, label(onlyDiff ? "differHidden" : "differ", counts))),

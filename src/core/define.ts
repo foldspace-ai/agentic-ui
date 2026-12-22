@@ -3,6 +3,7 @@
 // its metadata (reports, canvas, owners, tracks) tells an agent's host what to do with it. Nothing here runs on import.
 import { DEV, warn } from "./dev.ts";
 import { devChecks, type DevMemo } from "./dev-checks.ts";
+import { markMounted } from "./mounted.ts";
 import { createFormat } from "./format.ts";
 import { labelText } from "./label.ts";
 import { schemaRegistry, type Schema } from "./schema-registry.ts";
@@ -181,6 +182,8 @@ export function defineComponent<D, R, P extends BaseProps<D>>(def: ComponentDef<
       root.toggleAttribute("data-canvas", def.kind === "canvas" && size() === "full");
       if (props.dir === "ltr" || props.dir === "rtl") root.setAttribute("dir", props.dir);
       else root.removeAttribute("dir");
+      if (props.testId) root.setAttribute("data-testid", props.testId);
+      else root.removeAttribute("data-testid");
       if (props.locale) root.setAttribute("lang", props.locale);
       else root.removeAttribute("lang");
       try {
@@ -249,6 +252,7 @@ export function defineComponent<D, R, P extends BaseProps<D>>(def: ComponentDef<
       }
     }
 
+    markMounted(root, { screen, secrets: tracker.secrets, title: () => (currentData() as { title?: unknown } | null | undefined)?.title, testId: () => props.testId });
     watchSize();
     draw();
     const unwatch = watchScreen(root, screen, (s) => emit("screenChange", s));

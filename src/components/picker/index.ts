@@ -1,3 +1,4 @@
+import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
@@ -235,7 +236,7 @@ function paint(v: View): void {
     return h("label", { class: part("option"), key: o.id, for: id, "data-on": on && "", "data-disabled": o.off && "", "data-locked": locked && "" },
       // Over the whole option: a finger and a screen reader find it where it is drawn.
       h("input", {
-        class: "aui-picker__input", type: multiple ? "checkbox" : "radio", name: v.id, id, value: o.id, checked: on, disabled: o.off || locked || off,
+        ...control("input", "option", o.id), class: "aui-picker__input", type: multiple ? "checkbox" : "radio", name: v.id, id, value: o.id, checked: on, disabled: o.off || locked || off,
         // Its name is the label, the badge and the price; its line is read after it.
         "aria-labelledby": `${id}-l${meta || metaSub ? ` ${id}-m` : ""}`, "aria-describedby": line && `${id}-d`,
         onchange: (e: Event) => toggle(o.id, (e.currentTarget as HTMLInputElement).checked),
@@ -251,7 +252,7 @@ function paint(v: View): void {
   };
 
   const button = (name: "submit", text: string, ready: boolean) => h("button", {
-    class: `aui-btn aui-btn--primary ${part(name)}`, type: "button", disabled: off || !ready, "aria-busy": busy && "true", onclick: submit,
+    ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part(name)}`, type: "button", disabled: off || !ready, "aria-busy": busy && "true", onclick: submit,
   }, busy ? [Spinner(), str(d.busyLabel) ?? label("busy")] : text);
 
   /** A label with its count in bold. */
@@ -266,7 +267,7 @@ function paint(v: View): void {
 
   const ownField: Child = writing && h("div", { key: "own", class: part("own"), onkeydown },
     TextField({
-      label: str(other!.question) ?? label("otherQuestion"), value: v.own, placeholder: str(other!.placeholder), disabled: off, error: v.fields.other,
+      label: str(other!.question) ?? label("otherQuestion"), value: v.own, placeholder: str(other!.placeholder), disabled: off, error: v.fields.other, control: "other-answer",
       onInput: (value) => { v.own = value; v.error = null; v.fields = {}; redraw(); },
     }));
   const choose: Child = !writing && [
@@ -295,7 +296,7 @@ function paint(v: View): void {
       }, rows.slice(0, count).map(draw)),
     }),
     h("p", { class: part("none"), hidden: rows.length > 0 || !term }, !rows.length && term && label("noMatch", { query: v.query.trim() })),
-    other && h("button", { class: `aui-more__btn aui-rec__edge ${part("other")}`, type: "button", disabled: off, onclick: () => turn(true) }, str(other.label) ?? label("other")),
+    other && h("button", { ...control("input", "other"), class: `aui-more__btn aui-rec__edge ${part("other")}`, type: "button", disabled: off, onclick: () => turn(true) }, str(other.label) ?? label("other")),
   ];
 
   patch(root, Card({
@@ -305,7 +306,7 @@ function paint(v: View): void {
     body: [ownField, choose, errorBox(v)],
     footer: writing
       ? h("footer", { class: ["aui-rec__foot", part("actions")] },
-        h("button", { key: "back", class: `aui-btn aui-btn--ghost ${part("back")}`, type: "button", disabled: off, onclick: () => turn(false) }, label("back")),
+        h("button", { ...control("input", "back"), key: "back", class: `aui-btn aui-btn--ghost ${part("back")}`, type: "button", disabled: off, onclick: () => turn(false) }, label("back")),
         button("submit", label("useThis"), !!own))
       : h("footer", { class: ["aui-rec__foot", part("actions")] },
         h("span", { class: part("status"), "aria-live": multiple && "polite" }, status),

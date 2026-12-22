@@ -50,6 +50,10 @@ export interface BaseProps<D> {
    * typed and opened stays when the size changes.
    */
   size?: "auto" | "compact" | "full";
+  /**
+   * On the root, as `data-testid`: how your tests tell two of the same card apart. startTesting() calls the card by it too.
+   */
+  testId?: string;
   /** Your class on any named part. */
   classNames?: Partial<Record<string, string>>;
   /** On the root. */

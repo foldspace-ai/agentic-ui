@@ -440,6 +440,8 @@ exports[`snapshot with motion off 1`] = `
         </span>
         <a
           class="aui-btn aui-btn--link aui-kpi__link"
+          data-fs-control="link"
+          data-fs-kind="leave"
           href="/reports/pipeline"
         >
           Open report

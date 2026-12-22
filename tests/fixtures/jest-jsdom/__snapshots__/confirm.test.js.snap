@@ -275,12 +275,16 @@ exports[`snapshot with motion off 1`] = `
       >
         <button
           class="aui-btn aui-btn--ghost aui-confirm__cancel"
+          data-fs-control="cancel"
+          data-fs-kind="input"
           type="button"
         >
           Cancel
         </button>
         <button
           class="aui-btn aui-btn--primary aui-confirm__confirm"
+          data-fs-control="confirm"
+          data-fs-kind="commit"
           type="button"
         >
           <svg

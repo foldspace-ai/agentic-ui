@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { focusOn } from "../core/focus.ts";
 import { uid } from "../core/ids.ts";
@@ -64,6 +65,8 @@ export interface FileDropProps {
   /** For the sizes. Default: the browser's. */
   locale?: string;
   labels?: Words<typeof FILE_DROP_LABELS>;
+  /** Its name for tests, `data-fs-control`: of the file input, and what its buttons' names start with. Default "files". */
+  control?: string;
   className?: string;
 }
 
@@ -90,7 +93,7 @@ const rowOf = (box: Element, id: string) => [...box.querySelectorAll<HTMLElement
 
 /** Where files are dropped, browsed or pasted, and a row for each one the component took. It never reads or sends them. */
 export function FileDrop(props: FileDropProps): HTMLElement {
-  const { label, hint, accept, multiple = true, onFiles, files = [], onRemove, onRetry, full, error, disabled, locale, className } = props;
+  const { label, hint, accept, multiple = true, onFiles, files = [], onRemove, onRetry, full, error, disabled, locale, control: own = "files", className } = props;
   const word = words(FILE_DROP_LABELS, props.labels);
   const id = uid("aui-drop");
   const root = (e: Event) => (e.currentTarget as HTMLElement).closest<HTMLElement>(".aui-drop")!;
@@ -135,6 +138,7 @@ export function FileDrop(props: FileDropProps): HTMLElement {
     const known = Number.isFinite(f.size) && f.size! >= 0 ? sizes(f.size!, locale, at) : null;
     const percent = `${Math.round(at * 100)}%`;
     const button = (name: "remove" | "cancel" | "retry", icon: "x" | "refresh", run: (box: HTMLElement, id: string) => void) => h("button", {
+      ...control("input", own, f.id, name === "retry" ? "retry" : "remove"),
       key: name === "retry" ? "retry" : "remove",
       class: `aui-drop__btn aui-drop__btn--${name === "retry" ? "retry" : "remove"}`, type: "button",
       "aria-label": word(name, { name: f.name }), title: word(name, { name: f.name }), onclick: (e: Event) => run(root(e), f.id),
@@ -163,6 +167,7 @@ export function FileDrop(props: FileDropProps): HTMLElement {
     onpaste: (e: ClipboardEvent) => take(e, e.clipboardData, "paste"),
   },
   !full && h("button", {
+    ...control("input", own, "browse"),
     class: "aui-drop__area", type: "button", disabled, "data-small": files.length > 0,
     "aria-describedby": error ? `${id}-error` : null,
     onclick: (e: Event) => root(e).querySelector<HTMLInputElement>("input[type=file]")!.click(),
@@ -171,7 +176,7 @@ export function FileDrop(props: FileDropProps): HTMLElement {
   h("span", { class: "aui-drop__text" }, h("b", {}, word(multiple ? "drop" : "dropOne")), " ", word("browse")),
   hint && h("small", { class: "aui-drop__hint" }, hint)),
   h("input", {
-    type: "file", hidden: true, accept, multiple, disabled, "aria-label": label, "aria-invalid": error ? "true" : null,
+    ...control("input", own), type: "file", hidden: true, accept, multiple, disabled, "aria-label": label, "aria-invalid": error ? "true" : null,
     onchange: (e: Event) => {
       const input = e.currentTarget as HTMLInputElement, picked = [...(input.files ?? [])];
       // So that picking the same file again is a change too.

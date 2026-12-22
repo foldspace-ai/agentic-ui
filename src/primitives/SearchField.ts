@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { uid } from "../core/ids.ts";
 import { Icon } from "./Icon.ts";
@@ -44,7 +45,7 @@ export function SearchField({ label, value, placeholder, onInput, found, total, 
       Icon("search", 15),
       h("input", {
         // The placeholder is never empty: while it shows, the button to clear hides (in the stylesheet).
-        type: "search", value: value ?? null, placeholder: placeholder || label, "aria-label": label, disabled,
+        ...control("input", "search"), type: "search", value: value ?? null, placeholder: placeholder || label, "aria-label": label, disabled,
         autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "aria-invalid": error ? "true" : null, "aria-describedby": note, ...attrs,
         class: ["aui-input aui-search__input", attrs?.class].filter(Boolean).join(" "),
         oninput: (e: Event) => onInput?.(valueOf(e)),
@@ -59,6 +60,7 @@ export function SearchField({ label, value, placeholder, onInput, found, total, 
         },
       }),
       !disabled && h("button", {
+        ...control("input", "search", "clear"),
         class: "aui-search__clear", type: "button", "aria-label": word("clear"), title: word("clear"),
         onclick: (e: Event) => {
           const input = (e.currentTarget as HTMLElement).parentElement!.querySelector("input")!;

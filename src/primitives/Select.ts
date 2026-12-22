@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { uid } from "../core/ids.ts";
 import { Icon } from "./Icon.ts";
@@ -13,6 +14,7 @@ export interface SelectProps extends Omit<FieldProps, "placeholder"> {
 export function Select(props: SelectProps): HTMLElement {
   const id = uid("aui-field");
   const select = h("select", {
+    ...(props.control && control("input", props.control)),
     class: "aui-input aui-select__control", id, name: props.name, required: props.required, disabled: props.disabled,
     "aria-invalid": props.error ? "true" : null, "aria-describedby": props.error ?? props.hint ? `${id}-note` : null,
     onchange: (e: Event) => props.onChange?.(valueOf(e), e), oninput: (e: Event) => props.onInput?.(valueOf(e), e),

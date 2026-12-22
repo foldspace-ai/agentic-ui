@@ -3,6 +3,7 @@
 // never more: done, partly done (which rows, and why), not confirmed (sent, and no answer: it may have happened, so there is
 // no second try before a check) or failed (the card stays open with everything in it). An answer the app saved
 // (props.answer) wins over all of it.
+import { control } from "./control.ts";
 import { DEV, warn } from "./dev.ts";
 import { h, patch, safeUrl, type Child } from "./dom.ts";
 import { fire, reasonOf } from "./fire.ts";
@@ -250,7 +251,8 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
     v.focused = take;
   }
   const busy = again || v.phase === "checking";
-  const button = (text: string, look: string, onclick: () => void, working?: string) => h("button", {
+  const button = (name: Record<string, string>, text: string, look: string, onclick: () => void, working?: string) => h("button", {
+    ...name,
     class: `aui-btn aui-btn--${look}`, type: "button", disabled: busy, "aria-busy": working && "true", onclick,
   }, working ? [Spinner(), working] : text);
 
@@ -259,7 +261,7 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
     const check = typeof (props as { onCheck?: unknown }).onCheck === "function";
     patch(root, Receipt({
       status: "unknown", title: label("unknownTitle"), text: v.message ?? label(v.still ? "stillUnknown" : "unknownText"), focused: v.focused,
-      actions: check && button(label("check"), "primary", () => { if (v.phase === "unknown") run(v, "check", paint, v.sent ?? v.result); }, busy ? label("checking") : undefined),
+      actions: check && button(control("input", "check"), label("check"), "primary", () => { if (v.phase === "unknown") run(v, "check", paint, v.sent ?? v.result); }, busy ? label("checking") : undefined),
     }));
     return true;
   }
@@ -274,7 +276,7 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
       n > MAX_ROWS && h("li", { key: "\0more", class: "aui-outcome__row" }, h("small", {}, label("moreFailed", { count: n - MAX_ROWS })))),
       errorBox(v),
       h("div", { class: "aui-outcome__actions" },
-        button(label("leaveOut", { count: n }), "ghost", () => {
+        button(control("input", "leave-out"), label("leaveOut", { count: n }), "ghost", () => {
           if (v.phase !== "partial") return;
           v.from = focusIn(root);
           v.error = null;
@@ -282,7 +284,7 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
           v.settledAt = Date.now();
           paint();
         }),
-        button(label("tryThese", { count: n }), "primary", () => {
+        button(control("commit", "retry-failed"), label("tryThese", { count: n }), "primary", () => {
           if (v.phase !== "partial") return;
           v.byAgent = false; // this one is the user's
           run(v, "submit", paint, retry(failed.map((f) => f.id)));
@@ -303,6 +305,7 @@ export const errorBox = (v: Asking): HTMLElement =>
 export const cancelButton = (v: Asking, text: string, cancel: () => void): HTMLElement => {
   const cancelling = v.phase === "cancelling";
   return h("button", {
+    ...control("input", "cancel"),
     class: `aui-btn aui-btn--ghost ${v.ctx.part("cancel")}`, type: "button", disabled: v.phase !== "idle",
     "aria-busy": cancelling ? "true" : null, onclick: () => { if (v.phase === "idle") cancel(); },
   }, cancelling ? [Spinner(), v.ctx.label("cancelling")] : text);
@@ -331,6 +334,7 @@ export const drawAnswer = (v: Asking, phase: "done" | "cancelled", line: { text:
 /** The receipt's link, if there is one that is safe to follow. The second click of a double-click on Submit isn't followed. */
 export const receiptLink = (v: Asking, href: string | null | undefined, text: string, look = "link"): Child =>
   href && h("a", {
+    ...control("leave", "done-link"),
     class: `aui-btn aui-btn--${look} ${v.ctx.part("link")}`, href, target: "_top",
     onclick: (e: MouseEvent) => { if (e.detail > 1 || Date.now() - v.settledAt < DOUBLE_CLICK_MS) e.preventDefault(); },
   }, text, Icon("external", 14));

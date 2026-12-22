@@ -6,7 +6,7 @@
 | `@foldspace_npm/agentic-ui/elements/jsx`, `@foldspace_npm/agentic-ui/elements/vue` | Typings only: `<aui-…>` in React 19 JSX and Vue templates. | None. |
 | `@foldspace_npm/agentic-ui/inline` | The same exports as `@foldspace_npm/agentic-ui`, for places a stylesheet can't load (a sandboxed iframe, a single-file app). `mount` also takes a `nonce`. | None on import; the first component that mounts adds the stylesheet to its document or shadow root. |
 | `@foldspace_npm/agentic-ui/reporter` | `createReporter`, an opt-in helper that sends the flow events to your endpoint. | None until you call it. |
-| `@foldspace_npm/agentic-ui/testing` | Example props for every component, for your tests. | None. |
+| `@foldspace_npm/agentic-ui/testing` | `startTesting()`, for an AI agent that tests the page, and example props for every component. | None. |
 | `@foldspace_npm/agentic-ui/agentic-ui.css` | The one stylesheet (all inside `@layer agentic-ui`). Import it once, in the app's entry or root layout. | A stylesheet. |
 
 Without a bundler, use the same build as four files. They are in the package's `cdn/` folder: serve them from your own server, at the paths below (or change the paths in the snippets).

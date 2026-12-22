@@ -174,6 +174,7 @@ Claude Code, Cursor, Codex and others don't look for a guide inside a package by
 For chat UI (cards, forms, approvals, canvases) use @foldspace_npm/agentic-ui.
 Read node_modules/@foldspace_npm/agentic-ui/AGENTS.md first,
 then the page of each component you use in node_modules/@foldspace_npm/agentic-ui/docs/.
+To test them in a browser, use startTesting() (AGENTS.md, "Testing"), not selectors.
 ```
 
 The guide is for this exact version. In the package's folder (`node_modules/{{name}}/`):
@@ -184,6 +185,11 @@ The guide is for this exact version. In the package's folder (`node_modules/{{na
 - `docs/<tag>.md`: one page per component, with its data, props, events, labels and snippets; `docs/themes/`: your app's theme; `custom-elements.json`: the web-components manifest.
 
 Code for connecting a component to the Vercel AI SDK, CopilotKit, assistant-ui or MCP Apps: [docs/agents](https://github.com/foldspace-ai/agentic-ui/tree/main/docs/agents).
+
+**An agent that tests your page** doesn't need selectors. Call `startTesting()` from `{{name}}/testing` on your test pages, and
+`window.agenticUiTesting` lists every component with its state and controls (`snapshot()`), and presses and fills them in
+(`act("new-deal", "field:amount", 5000)`). Submits are refused unless you start it with `allowSubmit: "always"`. More in the
+package's `AGENTS.md`, under Testing.
 
 For tests, `{{name}}/testing` has example props for every component (`default`, `empty`, `error`, `loading`, `bad`).
 

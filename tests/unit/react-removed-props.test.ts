@@ -90,6 +90,7 @@ const VALUES: Record<string, unknown> = {
   size: "compact",
   classNames: { root: "my-root", card: "my-card" },
   className: "mine",
+  testId: "mine",
   style: { marginTop: "7px" },
   stepHeight: "own",
   answer: { confirmed: true, approved: true, chosen: "team", selected: ["team"], files: [{ id: "f1", name: "a.pdf" }] },

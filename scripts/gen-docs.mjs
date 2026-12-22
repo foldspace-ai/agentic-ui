@@ -57,7 +57,7 @@ const SECTIONS = [
   ["Styling", "styling.md"],
   ["Parts", "parts.md"],
   ["Flow events", "flow-events.md"],
-  ["Testing (Jest, jsdom, Testing Library)", "testing.md"],
+  ["Testing (an AI agent, Playwright, Jest, Testing Library)", "testing.md"],
 ];
 /** What each view state shows (shared by every component; the values come from the ViewState type). */
 const STATE_SHOWS = {

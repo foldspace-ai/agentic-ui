@@ -1,5 +1,6 @@
 // RecordsList: a read-only chat card with a list of records of one type; a row opens its record in your app. A chat starts with
 // the first rows and opens the others in place.
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { hrefOf, linkTarget, list, num, numbered, obj, picture, shown, str, toneOf } from "../../core/records.ts";
@@ -32,14 +33,14 @@ function lead(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square"): HTM
   return picture(name ?? r.title!, r.avatarUrl, shape, ctx.part("avatar"), name ? undefined : numbered(r.title!));
 }
 
-function row(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square"): HTMLElement {
+function row(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square", at: number): HTMLElement {
   const { part } = ctx;
   const href = hrefOf(r.href);
   const opens = !!href || typeof ctx.props.onRecordClick === "function";
   const value = shown(ctx.format, r.value, r.format);
   const status = obj<NonNullable<ListRecord["status"]>>(r.status);
   const props = {
-    class: part("row"), "data-opens": opens,
+    ...(opens && control("leave", "row", str(r.id) ?? at, "open")), class: part("row"), "data-opens": opens,
     onclick: opens && ((e: Event) => {
       ctx.track("record_clicked");
       if (!ctx.emit("recordClick", { record: r })) e.preventDefault();
@@ -61,7 +62,7 @@ function row(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square"): HTML
 
 function showAll(ctx: Ctx, href: string | undefined, text: string): HTMLElement {
   const props = {
-    class: `aui-btn aui-btn--link ${ctx.part("showAll")}`,
+    ...control("leave", "show-all"), class: `aui-btn aui-btn--link ${ctx.part("showAll")}`,
     onclick: (e: Event) => {
       ctx.track("show_all_clicked");
       if (!ctx.emit("showAll", href ? { href } : {})) e.preventDefault();
@@ -158,7 +159,7 @@ function render(ctx: Ctx): void {
           showAll: () => (all ? label("showRest", { count: format.number(records.length - first) }) : label("showRows", { total: format.number(records.length) })),
           showLess: () => label("showLess"), notShown: () => label("notShown", { count: format.number(missing) }),
         },
-        rows: () => h("ul", { class: part("list") }, records.slice(0, count).map((r, i) => h("li", { key: keys[i], style: { animationDelay: `${Math.min(i, 8) * 40}ms` } }, row(ctx, r, shape)))),
+        rows: () => h("ul", { class: part("list") }, records.slice(0, count).map((r, i) => h("li", { key: keys[i], style: { animationDelay: `${Math.min(i, 8) * 40}ms` } }, row(ctx, r, shape, i)))),
       })
       : h("p", { class: part("none") }, str(d.emptyText) ?? label("none", { noun })),
     footer: (note || all) && h("footer", { class: ["aui-rec__foot", part("footer")] }, note && h("span", { class: `aui-rec__text ${part("footnote")} aui-num` }, note), all),

@@ -1,6 +1,7 @@
 // CustomCanvas: a canvas drawn from simple blocks (headings, text, key values, checklists, callouts) the user and the agent
 // shape together, and CustomCanvas.Card, an optional box about it for the chat. The user ticks checklists and edits what is editable in
 // place: shared after a pause (core/draft.ts) and merged with what the app sends meanwhile.
+import { control } from "../../core/control.ts";
 import { holdCaret } from "../../core/caret.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -320,7 +321,7 @@ function body(v: View, b: Block, i: number): Child {
     if (!b.editable) return h("p", { key: "body", class: part("text") }, b.text);
     const above = draft.model.blocks[i - 1];
     return h("textarea", {
-      key: "body", class: part("field"), rows: 3, "data-block": b.id, placeholder: label("placeholder"),
+      ...control("input", "block", b.id), key: "body", class: part("field"), rows: 3, "data-block": b.id, placeholder: label("placeholder"),
       "aria-label": above?.type === "heading" ? above.text : label("text"),
     }, b.text);
   }
@@ -329,7 +330,7 @@ function body(v: View, b: Block, i: number): Child {
       h("dt", {}, b.editable ? h("label", { for: id(r) }, r.label) : r.label),
       h("dd", {},
         b.editable
-          ? h("input", { class: part("input"), type: "text", id: id(r), value: r.value, "data-block": b.id, "data-item": r.id, autocomplete: "off", placeholder: label("notSet"), "aria-describedby": r.hint ? `${id(r)}-h` : null })
+          ? h("input", { ...control("input", "block", b.id, r.id), class: part("input"), type: "text", id: id(r), value: r.value, "data-block": b.id, "data-item": r.id, autocomplete: "off", placeholder: label("notSet"), "aria-describedby": r.hint ? `${id(r)}-h` : null })
           : value(ctx, r),
         r.hint && h("small", { class: part("hint"), id: `${id(r)}-h` }, r.hint)))));
   }
@@ -338,7 +339,7 @@ function body(v: View, b: Block, i: number): Child {
     b.items.length > 0 && h("ul", { class: part("list") }, b.items.map((r) => {
       const isNew = v.fresh.has(keyOf(b.id, r.id));
       return h("li", { key: r.id }, h("label", { class: part("item"), for: id(r), "data-done": r.done || null, "data-new": isNew || null },
-        h("input", { class: part("check"), type: "checkbox", id: id(r), checked: r.done, "data-block": b.id, "data-item": r.id, "aria-describedby": r.hint ? `${id(r)}-h` : null }),
+        h("input", { ...control("input", "block", b.id, r.id), class: part("check"), type: "checkbox", id: id(r), checked: r.done, "data-block": b.id, "data-item": r.id, "aria-describedby": r.hint ? `${id(r)}-h` : null }),
         h("span", { class: "aui-custom__words" }, h("b", {}, r.label), r.hint && h("small", { class: part("hint"), id: `${id(r)}-h` }, r.hint)),
         isNew && h("span", { class: part("new") }, label("newItem"))));
     })));
@@ -376,7 +377,7 @@ function page(v: View): HTMLElement {
         h("span", { key: "share", class: part("share"), "data-state": shared ? "shared" : "sharing" },
           shared ? Icon("check", 12) : h("span", { class: "aui-custom__pulse", "aria-hidden": "true" }), label(shared ? "shared" : "sharing"))),
       d.buttons.length > 0 && h("div", { class: "aui-custom__buttons" }, d.buttons.map((b) => h("button", {
-        key: b.id, class: `aui-btn aui-btn--${b.primary ? "primary" : "ghost"} ${part("button")}`, type: "button",
+        ...control("commit", "button", b.id), key: b.id, class: `aui-btn aui-btn--${b.primary ? "primary" : "ghost"} ${part("button")}`, type: "button",
         "aria-busy": v.busy === b.id ? "true" : null, "aria-disabled": v.busy ? "true" : null, onclick: () => void press(v, b),
       }, v.busy === b.id && h("span", { class: "aui-spinner", "aria-hidden": "true" }), b.label))))),
     h("div", { class: "aui-sr aui-custom__live", role: "status", "aria-live": "polite" }, v.say));

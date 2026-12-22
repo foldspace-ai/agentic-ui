@@ -1,5 +1,6 @@
 // CodeCanvas: an editor where the user and the agent write a query, a formula or a payload together, and
 // CodeCanvas.Card, an optional box about it for the chat. It colors and checks the code and never runs it: the app does (onRun), and it shows the result.
+import { control } from "../../core/control.ts";
 import { setFieldValue, shift } from "../../core/caret.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -493,9 +494,9 @@ function note(v: View): HTMLElement {
   const link = (props: object, ...children: Child[]) => h("button", { class: "aui-code__link", type: "button", ...props }, children);
   return h("div", { key: "note", class: part("note") }, Icon("sparkle", 14),
     h("span", {}, words.startsWith(who) ? [h("b", {}, who), words.slice(who.length)] : words, v.replaced && ` ${label("replaced")}`),
-    link({ "aria-pressed": String(v.diff), onclick: () => toggleDiff(v) }, Icon(v.diff ? "pencil" : "eye", 13), label(v.diff ? "backToEditing" : "showChanges")),
-    link({ onclick: () => undo(v) }, Icon("undo", 13), label("undo")),
-    link({ "aria-label": label("dismiss"), title: label("dismiss"), onclick: () => dismiss(v) }, Icon("x", 13)));
+    link({ ...control("input", "show-changes"), "aria-pressed": String(v.diff), onclick: () => toggleDiff(v) }, Icon(v.diff ? "pencil" : "eye", 13), label(v.diff ? "backToEditing" : "showChanges")),
+    link({ ...control("input", "undo-agent"), onclick: () => undo(v) }, Icon("undo", 13), label("undo")),
+    link({ ...control("input", "dismiss-note"), "aria-label": label("dismiss"), title: label("dismiss"), onclick: () => dismiss(v) }, Icon("x", 13)));
 }
 
 function changes(v: View): HTMLElement {
@@ -524,7 +525,7 @@ function editor(v: View): HTMLElement {
         h("div", { class: "aui-code__sheet" },
           h("div", { class: "aui-code__colors", "aria-hidden": "true", "data-flash": v.flash ? String(v.flash % 2) : null }, lines.map((l, i) => h("div", marks(i), l))),
           h("textarea", {
-            class: part("field"), spellcheck: "false", autocapitalize: "off", autocomplete: "off", wrap: "off",
+            ...control("input", "code"), class: part("field"), spellcheck: "false", autocapitalize: "off", autocomplete: "off", wrap: "off",
             "aria-label": label("editor", label(d.language)), "aria-describedby": `${v.id}-s ${v.id}-k`, "aria-invalid": String(!!bad),
             placeholder: d.language === "sql" ? label("placeholderSql") : d.language === "json" ? label("placeholderJson") : null,
             oninput: () => typed(v), onkeydown: (e: Event) => key(v, e as KeyboardEvent), onblur: () => left(v),
@@ -536,7 +537,7 @@ function editor(v: View): HTMLElement {
       h("span", { class: part("keys"), id: `${v.id}-k`, title: label("keys") }, label("keys")),
       h("span", { class: part("share"), "data-state": shared ? "shared" : "sharing" }, shared ? Icon("check", 12) : dot(), label(shared ? "shared" : "sharing")),
       bad?.line
-        ? h("button", { ...status, type: "button", onclick: () => goToProblem(v) }, Icon("alert", 13), h("span", { title: words }, words))
+        ? h("button", { ...status, ...control("input", "problem"), type: "button", onclick: () => goToProblem(v) }, Icon("alert", 13), h("span", { title: words }, words))
         : h("span", status, v.checking ? dot() : Icon(bad ? "alert" : "check", 13), h("span", { title: bad && words }, words))));
 }
 
@@ -570,7 +571,7 @@ function results(v: View): HTMLElement {
           : r?.ok && [Icon("check", 13), [r.result.rows ? countRows(ctx, r.result.count) : label("done"), label("took", ctx.format.number(r.ms)), r.result.note].filter(Boolean).join(" · ")]),
       r && !v.running && r.code !== d.code && h("span", { class: part("stale") }, Icon("info", 12), label("stale")),
       // Here and not under the message: in a low canvas, or after a long message, it would be out of view.
-      state === "bad" && typeof ctx.props.onRun === "function" && h("button", { key: "retry", class: "aui-btn aui-btn--ghost aui-code__retry", type: "button", onclick: () => run(v) }, Icon("refresh", 14), label("retry"))),
+      state === "bad" && typeof ctx.props.onRun === "function" && h("button", { ...control("commit", "run-again"), key: "retry", class: "aui-btn aui-btn--ghost aui-code__retry", type: "button", onclick: () => run(v) }, Icon("refresh", 14), label("retry"))),
     h("div", { key: state, class: "aui-code__results-body", ...scrolls },
       state === "running" ? h("div", { class: "aui-code__sk-results", "aria-hidden": "true" }, boneTable(4, [40, 22, 18, 14]))
         : !r ? h("div", { class: "aui-code__idle" }, Icon("play", 18), h("span", {}, typeof ctx.props.onRun === "function"
@@ -591,10 +592,10 @@ function page(v: View): HTMLElement {
         h("h2", { class: part("title") }, d.title),
         d.intro && h("p", { class: part("intro") }, d.intro)),
       h("div", { class: part("actions") },
-        typeof ctx.props.onSave === "function" && h("button", { key: "save", class: `aui-btn aui-btn--ghost ${part("save")}`, type: "button", "aria-busy": v.saving === "saving" ? "true" : null, onclick: () => save(v) },
+        typeof ctx.props.onSave === "function" && h("button", { ...control("commit", "save"), key: "save", class: `aui-btn aui-btn--ghost ${part("save")}`, type: "button", "aria-busy": v.saving === "saving" ? "true" : null, onclick: () => save(v) },
           v.saving === "saving" ? spinner() : v.saving && Icon("check", 14), label(v.saving ?? "save")),
         h("button", {
-          key: "run", class: `aui-btn aui-btn--primary ${part("run")}`, type: "button", disabled: typeof ctx.props.onRun !== "function", "aria-busy": v.running ? "true" : null,
+          ...control("commit", "run"), key: "run", class: `aui-btn aui-btn--primary ${part("run")}`, type: "button", disabled: typeof ctx.props.onRun !== "function", "aria-busy": v.running ? "true" : null,
           title: label("runKeys", runs, mac ? "⌘" : "Ctrl"), onclick: () => run(v),
         }, v.running ? [spinner(), label("running")] : [Icon("play", 13), runs, h("span", { class: "aui-code__kbd", "aria-hidden": "true" }, mac ? "⌘" : "Ctrl ", enterSign())]))),
     editor(v),

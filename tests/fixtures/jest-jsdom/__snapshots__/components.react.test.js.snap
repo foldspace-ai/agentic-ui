@@ -278,12 +278,16 @@ exports[`snapshots with motion off: confirm 1`] = `
         >
           <button
             class="aui-btn aui-btn--ghost aui-confirm__cancel"
+            data-fs-control="cancel"
+            data-fs-kind="input"
             type="button"
           >
             Cancel
           </button>
           <button
             class="aui-btn aui-btn--primary aui-confirm__confirm"
+            data-fs-control="confirm"
+            data-fs-kind="commit"
             type="button"
           >
             <svg
@@ -443,6 +447,8 @@ exports[`snapshots with motion off: guide 1`] = `
                 <button
                   aria-expanded="false"
                   class="aui-onboarding__toggle"
+                  data-fs-control="step:profile"
+                  data-fs-kind="input"
                   type="button"
                 >
                   <span
@@ -506,6 +512,8 @@ exports[`snapshots with motion off: guide 1`] = `
                 <button
                   aria-expanded="false"
                   class="aui-onboarding__toggle"
+                  data-fs-control="step:invite"
+                  data-fs-kind="input"
                   type="button"
                 >
                   <span
@@ -557,6 +565,8 @@ exports[`snapshots with motion off: guide 1`] = `
                   aria-controls="aui-onb-3-s2"
                   aria-expanded="true"
                   class="aui-onboarding__toggle"
+                  data-fs-control="step:calendar"
+                  data-fs-kind="input"
                   type="button"
                 >
                   <span
@@ -584,6 +594,8 @@ exports[`snapshots with motion off: guide 1`] = `
                   >
                     <button
                       class="aui-btn aui-btn--primary aui-onboarding__cta"
+                      data-fs-control="step:calendar:go"
+                      data-fs-kind="leave"
                       data-primary=""
                       type="button"
                     >
@@ -631,6 +643,8 @@ exports[`snapshots with motion off: guide 1`] = `
                 <button
                   aria-expanded="false"
                   class="aui-onboarding__toggle"
+                  data-fs-control="step:project"
+                  data-fs-kind="input"
                   type="button"
                 >
                   <span
@@ -682,6 +696,8 @@ exports[`snapshots with motion off: guide 1`] = `
                 <button
                   aria-expanded="false"
                   class="aui-onboarding__toggle"
+                  data-fs-control="step:notify"
+                  data-fs-kind="input"
                   type="button"
                 >
                   <span

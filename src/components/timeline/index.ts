@@ -1,6 +1,7 @@
 // Timeline: a read-only chat card with what happened to one record, newest first, grouped by day.
 // The days come from the data's dates as written, so the same data always makes the same groups. Words that depend on today
 // ("Today", "2 hours ago") replace the date's text after the drawing, so a page drawn on a server has nothing to move.
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { hrefOf, linkTarget, list, num, obj, picture, str } from "../../core/records.ts";
@@ -67,7 +68,7 @@ function eventRow(ctx: Ctx, x: Item, fresh: boolean): HTMLElement {
 
   const link = (cls: string, inner: Child, name?: string) => {
     const props = {
-      class: cls, "aria-label": name,
+      ...control("leave", "event", x.key, "open"), class: cls, "aria-label": name,
       onclick: (ev: Event) => {
         ctx.track("event_clicked");
         if (!ctx.emit("eventClick", { event: e })) ev.preventDefault();
@@ -182,6 +183,7 @@ function render(ctx: Ctx): void {
     footer: (note || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
       note && h("span", { class: ["aui-rec__text", part("footnote")] }, note),
       href && text && h("a", {
+        ...control("leave", "link"),
         class: `aui-btn aui-btn--ghost ${part("link")}`, href, ...linkTarget(href),
         onclick: (e: Event) => {
           ctx.track("link_clicked");

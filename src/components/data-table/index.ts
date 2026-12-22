@@ -1,5 +1,6 @@
 // DataTable: a read-only chat card with rows to compare across columns. The card sorts them itself. A chat starts with the
 // first rows and opens all of them in place; a page has a pager. Columns that don't fit scroll, with the rows' names in view.
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { hrefOf, linkTarget, list, num, obj, str, toneOf } from "../../core/records.ts";
@@ -185,7 +186,7 @@ function render(ctx: Ctx): void {
     const ico = h("span", { class: `aui-table__arrow${on ? ` aui-table__arrow--${dir}` : ""}` }, Icon(on ? "chevron" : "sort", 11));
     const sorts = c.sortable !== false;
     return h("th", { ...attrs(c, "headCell"), key: c.id, scope: "col", "aria-sort": on ? (dir === "asc" ? "ascending" : "descending") : null },
-      sorts ? h("button", { class: "aui-table__sort", type: "button", onclick: () => press(c), onfocus: reveal }, c.end && ico, h("span", {}, c.label), !c.end && ico)
+      sorts ? h("button", { ...control("input", "sort", c.id), class: "aui-table__sort", type: "button", onclick: () => press(c), onfocus: reveal }, c.end && ico, h("span", {}, c.label), !c.end && ico)
         : h("span", { class: "aui-table__sort" }, c.label));
   };
   const table = () => h("table", {
@@ -233,6 +234,7 @@ function render(ctx: Ctx): void {
         onDownload: () => ctx.track("downloaded"),
       }),
       href && text && h("a", {
+        ...control("leave", "link"),
         class: `aui-btn aui-btn--ghost ${part("link")}`, href, ...linkTarget(href),
         onclick: (e: Event) => {
           ctx.track("link_clicked");

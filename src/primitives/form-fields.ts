@@ -1,6 +1,7 @@
 // The fields of a form (internal: FormApproval, Wizard, FormCanvas and TableCanvas): what a field may hold, how it is
 // checked, how it is drawn and how a value reads. Built on the fields' own styles (.aui-field, .aui-input, .aui-select).
 // What the user types is the component's (its values map): a redraw never writes into a control unless the value changed.
+import { control } from "../core/control.ts";
 import { h, type Child, type Props } from "../core/dom.ts";
 import type { FormatApi, NumberFormat } from "../core/types.ts";
 import { sentences, type ToolField, type ToolFieldType, type ToolValue } from "../core/webmcp.ts";
@@ -215,15 +216,15 @@ export function formField(f: Field, d: FieldDrawing): HTMLElement {
   const { id, part, mark, error } = d;
   const ids = idsOf(id);
   const props: Props = {
-    id, name: f.id, class: `aui-input${d.mono ? " aui-input--mono" : ""} ${part("input")}`, required: f.required, disabled: d.disabled, "data-sensitive": f.sensitive,
+    ...control("input", "field", f.id), id, name: f.id, class: `aui-input${d.mono ? " aui-input--mono" : ""} ${part("input")}`, required: f.required, disabled: d.disabled, "data-sensitive": f.sensitive,
     spellcheck: d.mono || f.type === "email" || f.type === "url" ? "false" : null, "aria-invalid": error ? "true" : null, "aria-describedby": [mark && ids.mark, f.hint && ids.hint, error && ids.error].filter(Boolean).join(" ") || null, ...d.on,
   };
-  let control: Child;
+  let box: Child;
   if (f.type === "textarea") {
     // The box grows with its text in CSS: the same text, unseen, in the same cell (so the server's first frame is as high).
-    control = h("div", { class: "aui-grow", "data-text": d.value }, h("textarea", { ...props, class: `${props.class} aui-input--area`, rows: f.rows, placeholder: f.placeholder }, d.first));
+    box = h("div", { class: "aui-grow", "data-text": d.value }, h("textarea", { ...props, class: `${props.class} aui-input--area`, rows: f.rows, placeholder: f.placeholder }, d.first));
   } else if (f.type === "select") {
-    control = h("div", { class: "aui-select" },
+    box = h("div", { class: "aui-select" },
       h("select", { ...props, class: `${props.class} aui-select__control` },
         h("option", { value: "", disabled: f.required, selected: !f.options.some((o) => o.value === d.first) }, f.placeholder ?? d.choose),
         f.options.map((o) => h("option", { key: o.value, value: o.value, selected: o.value === d.first }, o.label))),
@@ -233,10 +234,10 @@ export function formField(f: Field, d: FieldDrawing): HTMLElement {
       ...props, type: f.type, value: d.first || null, placeholder: f.placeholder, autocomplete: "off",
       inputmode: f.type === "number" ? "decimal" : null, step: f.type === "number" ? "any" : null,
     });
-    control = !f.prefix ? input
+    box = !f.prefix ? input
       : h("div", { class: "aui-affix", "data-chars": f.prefix.length }, h("span", { class: "aui-affix__text", "aria-hidden": "true" }, f.prefix), input);
   }
-  return fieldBox(f, d, control, errorLine(d, ids.error));
+  return fieldBox(f, d, box, errorLine(d, ids.error));
 }
 /** What every field has around its control: the name, the mark, the hint and what is wrong. */
 export function fieldBox(f: Field, { id, part, mark, error, needed }: Pick<FieldDrawing, "id" | "part" | "mark" | "error" | "needed">, control: Child, problem: Child): HTMLElement {

@@ -61,7 +61,7 @@ export const components = [
 ] as const;
 
 /** Props the element exposes as properties. className and style stay the element's own (they style the host). */
-const PROPS = ["data", "defaultData", "state", "labels", "theme", "locale", "dir", "size", "classNames", "redact"] as const;
+const PROPS = ["data", "defaultData", "state", "labels", "theme", "locale", "dir", "size", "classNames", "testId", "redact"] as const;
 /** Attributes read as JSON (other attributes are plain strings). */
 const JSON_ATTRS = new Set(["data", "defaultData", "theme", "labels", "classNames"]);
 const camel = (s: string) => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
