@@ -1,4 +1,5 @@
 // EntityCard: a read-only chat card with one record at a glance: what it is, its status and the fields that matter.
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { hrefOf, isExternal, linkTarget, list, num, numbered, obj, picture, shown, str, toneOf } from "../../core/records.ts";
@@ -44,7 +45,7 @@ function wideRows(fields: Partial<EntityField>[]): boolean[] {
   return wide;
 }
 
-function field(ctx: Ctx, f: Partial<EntityField>, wide: boolean): HTMLElement {
+function field(ctx: Ctx, f: Partial<EntityField>, wide: boolean, at: number): HTMLElement {
   const { part, format } = ctx;
   const label = f.label!;
   const value = shown(format, f.value, f.format);
@@ -54,7 +55,7 @@ function field(ctx: Ctx, f: Partial<EntityField>, wide: boolean): HTMLElement {
   return h("div", { class: part("field"), "data-wide": wide },
     h("dt", { class: part("label") }, str(f.icon) && Icon(f.icon!, 13), label),
     h("dd", { class: part("value") },
-      h("span", { class: "aui-num" }, href ? h("a", { href, ...linkTarget(href), onclick: onClick(ctx, { label, href }) }, value) : value),
+      h("span", { class: "aui-num" }, href ? h("a", { ...control("leave", "field", at, "link"), href, ...linkTarget(href), onclick: onClick(ctx, { label, href }) }, value) : value),
       str(f.hint) && h("span", { class: part("hint") }, f.hint),
       pct !== undefined && h("span", {
         class: part("meter"), role: "meter", "data-tone": toneOf(f.tone, "primary"),
@@ -71,7 +72,7 @@ function footerLinks(ctx: Ctx, d: Partial<EntityCardData>): HTMLElement[] {
   return links.map(({ label, href, id, icon }, i) => {
     const look = i === primary ? "primary" : primary >= 0 ? "ghost" : "link";
     const detail: EntityLinkClick = { label: label!, ...(id && { id }), ...(href && { href }) };
-    const props = { class: `aui-btn aui-btn--${look} ${ctx.part("link")}`, onclick: onClick(ctx, detail) };
+    const props = { ...control(href ? "leave" : "commit", "link", id ?? `#${i}`), class: `aui-btn aui-btn--${look} ${ctx.part("link")}`, onclick: onClick(ctx, detail) };
     const inner: Child[] = [str(icon) && Icon(icon!, 14), label, !str(icon) && look === "link" && Icon(href && isExternal(href) ? "external" : "chevron", 14)];
     return href ? h("a", { ...props, href, ...linkTarget(href) }, inner) : h("button", { ...props, type: "button" }, inner);
   });
@@ -166,7 +167,7 @@ function render(ctx: Ctx): void {
       fields.length > 0 && ShowMore({
         className: "aui-rec__edge", label: name || kind || label("card", { kind: "", name: "" }), total: fields.length, first, all: ctx.size === "full", open,
         onToggle: (on) => { if (on) opened.add(ctx.root); else opened.delete(ctx.root); render(ctx); }, notShown, labels: moreWords(ctx),
-        rows: () => h("dl", { class: part("fields") }, showing.map((f, i) => field(ctx, f, wide[i]!))),
+        rows: () => h("dl", { class: part("fields") }, showing.map((f, i) => field(ctx, f, wide[i]!, i))),
       }),
       tags.length > 0 && h("ul", { class: ["aui-rec__edge", part("tags")], "aria-label": label("tags") }, tags.map((t) => h("li", { class: part("tag") }, t))),
     ],

@@ -1,4 +1,5 @@
 // Chart: a read-only chat card with one chart: a trend (line), amounts per period (bar) or parts of a whole (donut).
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, safeUrl } from "../../core/dom.ts";
 import { countUp } from "../../core/motion.ts";
@@ -120,6 +121,7 @@ export const Chart = /* @__PURE__ */ defineComponent<ChartData, never, ChartProp
 
     const href = typeof d.link?.href === "string" ? safeUrl(d.link.href) : null;
     const link = href != null && typeof d.link!.label === "string" ? h("a", {
+      ...control("leave", "link"),
       class: `aui-btn aui-btn--link ${part("link")}`, href,
       onclick: (e: Event) => {
         ctx.track("link_clicked");

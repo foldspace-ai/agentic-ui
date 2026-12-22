@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h, safeUrl, type Child } from "../core/dom.ts";
 import { Icon, type IconName } from "./Icon.ts";
 
@@ -42,6 +43,7 @@ export function Receipt({ status = "done", title, text, link, actions, focused, 
     h("p", { class: "aui-receipt__title" }, title),
     text && h("p", { class: "aui-receipt__text" }, text)),
   linked && h(href != null ? "a" : "button", {
+    ...control("leave", "done-link"),
     class: "aui-receipt__link", href, target: href != null ? "_top" : null, type: href != null ? null : "button", onclick: link.onClick,
   }, link.label, Icon("external", 13)),
   actions && h("div", { class: "aui-receipt__actions" }, actions));

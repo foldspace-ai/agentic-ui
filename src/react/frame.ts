@@ -1,4 +1,5 @@
 // What every React component is made of: the wrapper that mounts the live component, and the frame the server sends for it.
+import { CONTROL, KIND } from "../core/control.ts";
 import { createElement, Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { iconPaths, type IconName } from "../primitives/Icon.ts";
 import { createFormat } from "../core/format.ts";
@@ -119,7 +120,7 @@ export const rootProps = (block: string, p: SkProps) => ({ className: [`aui-ssr 
 function element(tag: string, { class: cls, style, ...props }: Props, children: Child[]) {
   const attrs: Props = { className: [cls].flat().filter(Boolean).join(" ") };
   for (const [k, v] of Object.entries(props)) {
-    if (v != null && v !== false && typeof v !== "function") attrs[/^(aria|data)-/.test(k) ? k : k.replace(/-(.)/g, (_, c: string) => c.toUpperCase())] = v;
+    if (v != null && v !== false && typeof v !== "function" && k !== CONTROL && k !== KIND) attrs[/^(aria|data)-/.test(k) ? k : k.replace(/-(.)/g, (_, c: string) => c.toUpperCase())] = v;
   }
   if (style) {
     const { width, height, "--aui-delay": delay } = style as Record<string, string>;
@@ -185,7 +186,7 @@ function liveElement(tag: string, { text, ...props }: Props, children: Child[]):
   const attrs: Props = { suppressHydrationWarning: true };
   for (const [k, v] of Object.entries(props)) {
     // A style has no place in server HTML (a strict CSP): what gives a component its size is a class or an attribute.
-    if (k === "class" || k === "style" || NOT_SENT.test(k) || v == null || v === false || typeof v === "function") continue;
+    if (k === "class" || k === "style" || NOT_SENT.test(k) || k === CONTROL || k === KIND || v == null || v === false || typeof v === "function") continue;
     const value = typeof v === "string" ? v.replace(MARKS, "") : v;
     if (/^(href|src|action|formaction)$/.test(k) && safeUrl(String(value), "download" in props) == null) continue;
     const name = /^(aria|data)-/.test(k) ? k : REACT_NAMES[k] ?? k.replace(/[-:](.)/g, (_, c: string) => c.toUpperCase());

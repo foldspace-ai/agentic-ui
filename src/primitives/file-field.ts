@@ -1,6 +1,7 @@
 // A form's field of type "file" (internal: FormApproval, Wizard and FormCanvas): FileDrop under the field's name, and the
 // uploads behind it. Its value is a text like every other field's (encodeFiles): the references of the files that are uploaded.
 // A file that is on its way, or whose upload failed, makes the field "bad", so the form waits for it.
+import { controlName } from "../core/control.ts";
 import { focusIn, focusOn } from "../core/focus.ts";
 import type { RenderContext } from "../core/types.ts";
 import { FILE_DROP_LABELS, FileDrop } from "./FileDrop.ts";
@@ -63,6 +64,7 @@ export function fileField(v: FilesView, f: Field, d: Omit<FieldDrawing, "value" 
   const word = (key: string, values?: unknown) => label(name(key), values);
   const own = d.told ? null : d.error;
   return fieldBox(f, d, FileDrop({
+    control: controlName("field", f.id),
     label: f.label, hint: uploadHint(rule, word, locale), accept: rule.accept, multiple: rule.maxFiles !== 1, files: uploadRows(up, rule, word, locale),
     full: up.full(), disabled: d.disabled, locale, error: own ?? (held.folder ? word("folder") : undefined),
     labels: Object.fromEntries(Object.keys(FILE_DROP_LABELS).map((key) => [key, (values: unknown) => word(key, values)])),

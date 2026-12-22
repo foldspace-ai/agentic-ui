@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { Icon } from "./Icon.ts";
 import { Spinner } from "./Spinner.ts";
@@ -48,7 +49,7 @@ export function ErrorState({ title, text, details, retry, labels = {} }: ErrorSt
       note.hidden = false;
     }
   };
-  const btn = h("button", { class: "aui-btn aui-btn--ghost aui-error__retry", type: "button", onclick }, idle());
+  const btn = h("button", { ...control("input", "retry"), class: "aui-btn aui-btn--ghost aui-error__retry", type: "button", onclick }, idle());
   const note = h("p", { class: "aui-error__note", role: "status", hidden: true });
   return h("div", { class: "aui-error", role: "alert" },
     h("div", { class: "aui-error__main" },
@@ -57,5 +58,5 @@ export function ErrorState({ title, text, details, retry, labels = {} }: ErrorSt
         h("p", { class: "aui-error__title" }, h("span", { class: "aui-sr" }, L.errorPrefix), title ?? L.errorTitle),
         text && h("p", { class: "aui-error__text" }, text))),
     retry && h("div", { class: "aui-error__actions" }, btn, note),
-    details && h("details", { class: "aui-error__details" }, h("summary", {}, Icon("chevron", 12), L.details), h("pre", {}, details)));
+    details && h("details", { class: "aui-error__details" }, h("summary", control("input", "error-details"), Icon("chevron", 12), L.details), h("pre", {}, details)));
 }

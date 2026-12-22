@@ -1,6 +1,7 @@
 // FormCanvas: a long form beside the chat (a canvas) that the user and the agent fill in together, and
 // FormCanvas.Card, an optional box about it for the chat. What the user types is the form's own until it is handed over (600 ms after the typing stops, or
 // when they leave the field): no redraw, update, change of size, failed submit or removal loses it.
+import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, errorBox, receiptLink, settle, type Asking } from "../../core/settle.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
@@ -389,7 +390,7 @@ function navItem(v: View, s: Section): HTMLElement {
   const status = countText(v, n, false);
   const name = !n.total || n.toFix || complete(n) ? label("sectionStatus", { section: s.title, status }) : label("sectionProgress", { section: s.title, done: format.number(n.done), total: format.number(n.total) });
   return h("li", { key: s.id },
-    h("button", { class: part("navItem"), type: "button", "aria-label": name, "aria-current": s.id === v.active ? "true" : null, onclick: () => goSection(v, s.id) },
+    h("button", { ...control("input", "section", s.id), class: part("navItem"), type: "button", "aria-label": name, "aria-current": s.id === v.active ? "true" : null, onclick: () => goSection(v, s.id) },
       ring(v, n),
       h("span", { class: "aui-form-canvas__navText" },
         h("span", { class: part("navTitle") }, s.title), " ", // the name has what is seen, word for word
@@ -405,7 +406,7 @@ function top(v: View, d: Clean): HTMLElement {
     d.intro && h("p", { class: part("intro") }, d.intro),
     n > 0 && h("div", { class: part("note") }, Icon("sparkle", 16),
       h("span", {}, n === 1 ? label("filledInOne") : label("filledIn", { count: format.number(n) })),
-      h("button", { class: `aui-btn aui-btn--link ${part("review")}`, type: "button", disabled: v.phase !== "idle", onclick: () => review(v) }, label("review"), Icon("arrowRight", 14))));
+      h("button", { ...control("input", "review-next"), class: `aui-btn aui-btn--link ${part("review")}`, type: "button", disabled: v.phase !== "idle", onclick: () => review(v) }, label("review"), Icon("arrowRight", 14))));
 }
 
 /** The form: its header, the section buttons, the sections, and the footer with the progress and the submit button. */
@@ -432,7 +433,7 @@ function page(v: View, d: Clean): HTMLElement {
             all.toFix > 0 && h("span", { class: part("attention") }, Icon("alert", 12), h("span", {}, all.toFix === 1 ? label("attentionOne") : label("attention", { count: format.number(all.toFix) }))),
             h("span", { class: part("shared") }, label("shared"))),
           all.total > 0 && bar(v, all)),
-        h("button", { class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle", "aria-busy": busy ? "true" : null, onclick: () => submit(v) },
+        h("button", { ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle", "aria-busy": busy ? "true" : null, onclick: () => submit(v) },
           busy ? [Spinner(), d.busyLabel ?? label("busy")] : [d.submitLabel ?? label("submit"), Icon("arrowRight", 16)])))),
     h("p", { class: `aui-sr ${part("live")}`, "aria-live": "polite" }, v.said));
 }
@@ -452,7 +453,7 @@ function drawDone(v: View, d: Clean): void {
     h("p", { class: part("finishedText") }, v.message ?? (left ? label("leftOut", { count: left.failed.length }) : d.doneText ?? label("submittedText"))),
     shown.length > 0 && h("dl", { class: part("receipt") }, shown.map((f) => [h("dt", { key: `t-${f.id}` }, f.label), h("dd", { key: `d-${f.id}`, class: "aui-num" }, display(f, v.values[f.id], format, label("notSet")))])),
     h("div", { class: part("actions") }, link,
-      h("button", { class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish"))))));
+      h("button", { ...control("commit", "finish"), class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish"))))));
   if (first && v.focused) focusOn(root.querySelector<HTMLElement>("h2"));
 }
 

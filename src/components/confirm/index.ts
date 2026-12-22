@@ -1,5 +1,6 @@
 // Confirm: an input card. Before a consequential change the user sees exactly what changes and confirms or cancels it.
 // How it waits, fails and settles is core/settle.ts, the same for every input card.
+import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
 import { uid } from "../../core/ids.ts";
@@ -137,7 +138,7 @@ function card(v: View, d: Clean): HTMLElement {
     h("label", { for: ids.word }, typeLabel(ctx, d.word)),
     h("div", { class: "aui-confirm__wrap" },
       h("input", {
-        id: ids.word, class: `aui-input ${part("input")}`, type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+        ...control("input", "confirm-word"), id: ids.word, class: `aui-input ${part("input")}`, type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
         "aria-describedby": ids.hint, disabled: v.phase !== "idle", oninput: (e: Event) => onType(v, e),
         onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" && !e.isComposing) onConfirm(v, e); },
       }),
@@ -166,7 +167,7 @@ function card(v: View, d: Clean): HTMLElement {
     h("div", { class: `aui-formbar ${part("actions")}` },
       cancel(v, d),
       h("button", {
-        class: `aui-btn ${d.danger ? "aui-btn--danger" : "aui-btn--primary"} ${part("confirm")}`, type: "button", onclick: (e: Event) => onConfirm(v, e),
+        ...control("commit", "confirm"), class: `aui-btn ${d.danger ? "aui-btn--danger" : "aui-btn--primary"} ${part("confirm")}`, type: "button", onclick: (e: Event) => onConfirm(v, e),
         disabled: v.phase !== "idle" || !ok, "aria-busy": busy ? "true" : null,
       }, busy ? [Spinner(), d.busyLabel ?? label("busy")] : idle)));
 }

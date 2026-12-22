@@ -1,5 +1,6 @@
 // The donut: a ring of slices with the largest one's share in the middle, and a list of them. A slice in the list (or the
 // ring) can be picked; under the pointer or in focus it shows in the middle.
+import { control } from "../../core/control.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import type { NumberFormat, RenderContext } from "../../core/types.ts";
 import { amount, numbersTable, type Series } from "../../primitives/plot.ts";
@@ -67,7 +68,7 @@ export function donut(ctx: RenderContext<any, any, any>, d: { title: string; lab
         h("div", { class: "aui-chart__center", "aria-hidden": "true" }, h("b", { class: "aui-num" }, share(mid.value)), h("span", { title: mid.name }, mid.name))),
       h("div", { class: part("slices"), role: "group", "aria-label": label("slices"), "data-on": on >= 0 },
         slices.map((s, i) => h("button", {
-          key: i, type: "button", class: part("slice"), "aria-pressed": String(i === pick), "data-on": i === on, title: s.name,
+          ...control("input", "slice", i), key: i, type: "button", class: part("slice"), "aria-pressed": String(i === pick), "data-on": i === on, title: s.name,
           onpointerenter: hover(i), onpointerleave: hover(-1), onfocus: hover(i), onblur: hover(-1), onclick: press(i),
         },
           h("span", { class: `aui-chart__dot aui-plot--s${i}`, "aria-hidden": "true" }),

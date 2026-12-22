@@ -2,6 +2,7 @@
 // ArticleCanvas.Card, an optional box about it for the chat. Each block is one editable element whose content only the user's browser and fill() write (patch() leaves
 // it alone); markdown.ts turns it into the block's text and back, selection.ts keeps the caret. What the user writes is shared
 // after a pause (core/draft.ts) and merged with what the app sends meanwhile.
+import { control } from "../../core/control.ts";
 import { setFieldValue, shift } from "../../core/caret.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -652,14 +653,14 @@ function toolbar(v: View): HTMLElement {
   const b = v.publishing ? undefined : blockOf(v, v.current);
   const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
   const tool = (name: "bold" | "italic" | "link", on: boolean, letter: string, run: () => void) => h("button", {
-    key: name, class: part("tool"), type: "button", "aria-label": label(name), title: label("withKeys", label(name), mac ? `⌘${letter}` : `Ctrl+${letter}`),
+    ...control("input", "format", name), key: name, class: part("tool"), type: "button", "aria-label": label(name), title: label("withKeys", label(name), mac ? `⌘${letter}` : `Ctrl+${letter}`),
     "aria-pressed": name === "link" ? null : String(!!b && v[name]), "aria-haspopup": name === "link" ? "dialog" : null, "aria-expanded": name === "link" ? String(!!link) : null,
     // The press doesn't take the focus, nor the selection, from the text.
     disabled: !on, onmousedown: (e: Event) => e.preventDefault(), onclick: run,
   }, Icon(name, 16));
   return h("div", { class: part("toolbar"), role: "toolbar", "aria-label": label("toolbar") },
     h("select", {
-      class: part("type"), "aria-label": label("blockType"), disabled: !b, onchange: (e: Event) => convert(v, (e.target as HTMLSelectElement).value as ArticleCanvasBlockType, v.at),
+      ...control("input", "block-type"), class: part("type"), "aria-label": label("blockType"), disabled: !b, onchange: (e: Event) => convert(v, (e.target as HTMLSelectElement).value as ArticleCanvasBlockType, v.at),
     }, TYPES.map((t) => h("option", { value: t, selected: t === (b?.type ?? "p") }, label(t)))),
     tool("bold", canMark(b, "bold"), "B", () => mark(v, "bold")),
     tool("italic", canMark(b, "italic"), "I", () => mark(v, "italic")),
@@ -686,11 +687,11 @@ function toolbar(v: View): HTMLElement {
       },
     },
       h("input", {
-        class: part("linkinput"), type: "url", "data-link": true, value: link.href, placeholder: label("linkPlaceholder"), "aria-label": label("linkAddress"),
+        ...control("input", "link-url"), class: part("linkinput"), type: "url", "data-link": true, value: link.href, placeholder: label("linkPlaceholder"), "aria-label": label("linkAddress"),
         autocomplete: "off", "aria-invalid": link.error ? "true" : null, "aria-describedby": link.error ? `${v.id}-e` : null,
       }),
-      h("button", { key: "set", class: "aui-btn aui-btn--primary aui-btn--sm", type: "button", onclick: () => setLink(v) }, label(link.href ? "linkSave" : "linkAdd")),
-      link.href && h("button", { key: "remove", class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", onclick: () => removeLink(v) }, label("linkRemove")),
+      h("button", { ...control("input", "link-save"), key: "set", class: "aui-btn aui-btn--primary aui-btn--sm", type: "button", onclick: () => setLink(v) }, label(link.href ? "linkSave" : "linkAdd")),
+      link.href && h("button", { ...control("input", "link-remove"), key: "remove", class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", onclick: () => removeLink(v) }, label("linkRemove")),
       link.error && h("p", { key: "error", class: part("linkerror"), id: `${v.id}-e`, role: "alert" }, label("linkError"))));
 }
 
@@ -701,16 +702,16 @@ function bar(v: View, words: number): HTMLElement {
     h("div", { class: "aui-article__tools" },
       toolbar(v),
       h("div", { class: "aui-article__right" },
-        v.agent.size > 0 && h("button", { key: "note", class: part("note"), type: "button", onclick: () => show(v, ctx.root.querySelector<HTMLElement>("[data-agent]"), "center") }, Icon("sparkle", 12), v.note),
+        v.agent.size > 0 && h("button", { ...control("input", "review-next"), key: "note", class: part("note"), type: "button", onclick: () => show(v, ctx.root.querySelector<HTMLElement>("[data-agent]"), "center") }, Icon("sparkle", 12), v.note),
         h("span", { key: "words", class: `aui-num ${part("words")}` }, label("words", words, format.number(words))),
         h("span", { key: "share", class: part("share"), "data-state": shared ? "shared" : "sharing" }, shared
           ? [Icon("check", 14), h("span", { class: "aui-article__long" }, label("saved")), h("span", { class: "aui-article__short" }, label("savedShort"))]
           : [pulse(), label("saving")]),
         typeof ctx.props.onPublish === "function" && h("button", {
-          key: "publish", class: `aui-btn aui-btn--primary ${part("publish")}`, type: "button", disabled: !d.title.trim(), "aria-busy": v.publishing ? "true" : null, onclick: () => void publish(v),
+          ...control("commit", "publish"), key: "publish", class: `aui-btn aui-btn--primary ${part("publish")}`, type: "button", disabled: !d.title.trim(), "aria-busy": v.publishing ? "true" : null, onclick: () => void publish(v),
         }, v.publishing ? [spinner(), label(again ? "updating" : "publishing")] : label(again ? "update" : "publish")))),
     v.error && h("div", { key: "alert", class: part("alert"), role: "alert" }, Icon("alert", 15), h("span", {}, v.error),
-      h("button", { class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", onclick: () => void publish(v) }, label("retry"))));
+      h("button", { ...control("commit", "publish-again"), class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", onclick: () => void publish(v) }, label("retry"))));
 }
 
 /** The content of a block's element. */
@@ -727,7 +728,7 @@ function block(v: View, b: Block, i: number, all: Block[]): HTMLElement {
     edited(v, key),
     b.type === "callout" && h("span", { key: "icon", class: "aui-article__info" }, Icon("info", 18)),
     h("div", {
-      key: "edit", opaque: true, class: part("edit"), "data-edit": b.id, role: "textbox", "aria-multiline": "true", spellcheck: "true",
+      ...control("input", "block", b.id), key: "edit", opaque: true, class: part("edit"), "data-edit": b.id, role: "textbox", "aria-multiline": "true", spellcheck: "true",
       contenteditable: v.publishing ? "false" : "true", tabindex: 0 /* a dialog that keeps the focus in looks for it */, "aria-readonly": v.publishing ? "true" : null,
       "aria-label": label("block", label(b.type), format.number(i + 1), format.number(all.length)), "data-placeholder": isList(b.type) ? null : label(placeholder),
     }, content(b)));
@@ -739,7 +740,7 @@ function field(v: View, key: "title" | "subtitle"): HTMLElement {
   return h("div", { class: `aui-article__block aui-article__block--${key}`, ...agentMark(v, key) },
     edited(v, key),
     h("div", { key: "field", class: "aui-article__grow", "data-value": value || placeholder },
-      h("textarea", { class: part(key), rows: 1, "data-field": key, "aria-label": label(key), placeholder, spellcheck: "true", readonly: v.publishing }, value)));
+      h("textarea", { ...control("input", key), class: part(key), rows: 1, "data-field": key, "aria-label": label(key), placeholder, spellcheck: "true", readonly: v.publishing }, value)));
 }
 
 /** "Type ## for a heading": the label's {0}, {1} and {2} as keys. */
@@ -764,11 +765,11 @@ function page(v: View): HTMLElement {
           d.tags.length > 0 && h("span", { class: part("tags") }, d.tags.map((t) => h("span", { class: part("tag") }, t)))),
         h("hr", { class: "aui-article__rule" }),
         h("div", { class: part("body"), "data-blank": d.blocks.length === 1 && !d.blocks[0]!.text }, d.blocks.map((b, i, all) => block(v, b, i, all))),
-        h("button", { class: part("add"), type: "button", disabled: v.publishing || d.blocks.length >= MAX, onclick: () => add(v) }, Icon("plus", 14), label("add")),
+        h("button", { ...control("input", "add-paragraph"), class: part("add"), type: "button", disabled: v.publishing || d.blocks.length >= MAX, onclick: () => add(v) }, Icon("plus", 14), label("add")),
         h("p", { class: part("hint") }, Icon("message", 14), h("span", {}, hint(ctx)))),
       heads.length > 1 && h("nav", { class: part("outline"), "aria-label": label("outline") }, h("p", { "aria-hidden": "true" }, label("outline")),
         h("ul", {}, heads.map((b) => h("li", { key: b.id }, h("button", {
-          type: "button", "data-level": b.type, onclick: () => show(v, editOf(v, b.id)?.closest<HTMLElement>(".aui-article__block"), "start"),
+          ...control("input", "toc", b.id), type: "button", "data-level": b.type, onclick: () => show(v, editOf(v, b.id)?.closest<HTMLElement>(".aui-article__block"), "start"),
         }, plain(b.text))))))),
     h("div", { class: "aui-sr aui-article__live", role: "status", "aria-live": "polite" }, v.say));
 }

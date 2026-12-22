@@ -2,6 +2,7 @@
 // an optional box about it for the chat. The table is a grid with one tab stop; the arrow keys move inside it. What the user changes is
 // the table's own until it is handed over (600 ms after the last change): no redraw, update, change of size, failed submit
 // or removal loses it.
+import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, errorBox, receiptLink, settle, type Asking } from "../../core/settle.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
@@ -646,19 +647,19 @@ function toolbar(v: View, n: Count): HTMLElement {
   const off = v.phase !== "idle", still = !open(v);
   const agent = v.d.rows.reduce((t, r) => t + v.d.columns.filter((c) => cellOf(v, r.id, c.id)?.prev !== undefined).length, 0);
   const picked = rowsOn(v, SELECTED);
-  const filter = (f: Filter, name: string, many: number, icon?: IconName) => h("button", { key: f, class: part("filter"), type: "button", disabled: still, "aria-pressed": String(v.filter === f), onclick: () => setFilter(v, f) },
+  const filter = (f: Filter, name: string, many: number, icon?: IconName) => h("button", { ...control("input", "filter", f), key: f, class: part("filter"), type: "button", disabled: still, "aria-pressed": String(v.filter === f), onclick: () => setFilter(v, f) },
     icon && Icon(icon, 13), name, h("span", { class: part("filterCount"), "data-state": f !== "all" && many ? f : null }, format.number(many)));
   return h("div", { class: part("toolbar") },
     h("div", { key: "filters", class: part("filters"), role: "group", "aria-label": label("show") },
       filter("all", label("all"), n.total), filter("fix", label("needsFix"), n.fix, "alert"),
       (agent > 0 || v.filter === "agent") && filter("agent", label("agentEdits"), agent, "sparkle")),
-    agent > 0 && h("button", { key: "review", class: part("review"), type: "button", disabled: still, onclick: () => review(v), "aria-label": agent === 1 ? label("reviewNameOne") : label("reviewName", { count: format.number(agent) }) },
+    agent > 0 && h("button", { ...control("input", "review-next"), key: "review", class: part("review"), type: "button", disabled: still, onclick: () => review(v), "aria-label": agent === 1 ? label("reviewNameOne") : label("reviewName", { count: format.number(agent) }) },
       Icon("sparkle", 13), label("review"), Icon("arrowRight", 13)),
     picked.length > 0 && h("div", { key: "selection", class: part("selection"), role: "group", "aria-label": label("selection") },
       h("strong", { class: "aui-num" }, label("selected", counted(v, picked.length))),
-      picked.some((id) => !isOn(v, id, SKIPPED)) && h("button", { key: "x", class: part("exclude"), type: "button", disabled: off, onclick: () => exclude(v, picked, true) }, Icon("minus", 13), label("exclude")),
-      picked.some((id) => isOn(v, id, SKIPPED)) && h("button", { key: "i", class: part("include"), type: "button", disabled: off, onclick: () => exclude(v, picked, false) }, Icon("plus", 13), label("include")),
-      h("button", { key: "c", class: part("clear"), type: "button", disabled: off, "aria-label": label("clear"), title: label("clear"), onclick: () => { setFlag(v, picked, SELECTED, false); changed(v, saySelected(v)); } }, Icon("x", 13))));
+      picked.some((id) => !isOn(v, id, SKIPPED)) && h("button", { ...control("input", "exclude"), key: "x", class: part("exclude"), type: "button", disabled: off, onclick: () => exclude(v, picked, true) }, Icon("minus", 13), label("exclude")),
+      picked.some((id) => isOn(v, id, SKIPPED)) && h("button", { ...control("input", "include"), key: "i", class: part("include"), type: "button", disabled: off, onclick: () => exclude(v, picked, false) }, Icon("plus", 13), label("include")),
+      h("button", { ...control("input", "clear-selection"), key: "c", class: part("clear"), type: "button", disabled: off, "aria-label": label("clear"), title: label("clear"), onclick: () => { setFlag(v, picked, SELECTED, false); changed(v, saySelected(v)); } }, Icon("x", 13))));
 }
 
 /** The bar above the table: where the user is, what the whole cell holds, what is wrong with it, and the keys. */
@@ -685,7 +686,7 @@ function cellbar(v: View): Child[] {
     ref(`${letter(col - 1)}${num}`),
     h("span", { class: "aui-table-canvas__where", ...hidden }, h("b", {}, c.label), h("span", { class: "aui-table-canvas__whole", title: value }, value),
       what && said("bad", "alert", what), prev !== undefined && said("agent", "sparkle", label("changedFrom", { value: prev || label("empty") }))),
-    prev !== undefined && h("button", { class: part("revert"), type: "button", disabled: !canEdit(v, row), "aria-label": label("revertName", { column: c.label, row: num }), onclick: () => revert(v, row, c.id) }, Icon("undo", 12), label("revert")),
+    prev !== undefined && h("button", { ...control("input", "revert"), class: part("revert"), type: "button", disabled: !canEdit(v, row), "aria-label": label("revertName", { column: c.label, row: num }), onclick: () => revert(v, row, c.id) }, Icon("undo", 12), label("revert")),
     v.editing ? keys([enter, "keySaves"], [label("keyEscape"), "keyCancels"]) : canEdit(v, row) && keys([enter, "keyEdits"], ...(v.phase === "idle" ? [[label("keySpace"), "keySelects"] as [string, string]] : [])),
   ];
 }
@@ -701,12 +702,12 @@ function head(v: View): HTMLElement {
   return h("tr", { role: "row", "aria-rowindex": 1 },
     h("th", { role: "columnheader", scope: "col", class: "aui-table-canvas__c0", tabindex: tab(v, null, 0), "aria-label": label("selectColumn") },
       h("span", { class: "aui-table-canvas__c0in" }, h("input", {
-        class: part("check"), type: "checkbox", tabindex: "-1", checked: all, "data-some": shown > 0 && !all, disabled: v.phase !== "idle", "aria-label": label("selectAll"), onchange: () => selectShown(v),
+        ...control("input", "select-all"), class: part("check"), type: "checkbox", tabindex: "-1", checked: all, "data-some": shown > 0 && !all, disabled: v.phase !== "idle", "aria-label": label("selectAll"), onchange: () => selectShown(v),
       }))),
     v.d.columns.map((c, i) => {
       const dir = v.sort?.col === c.id ? v.sort.dir : 0;
       return h("th", { key: c.id, role: "columnheader", scope: "col", class: i ? null : "aui-table-canvas__c1", tabindex: tab(v, null, i + 1), "aria-sort": dir ? (dir === 1 ? "ascending" : "descending") : null },
-        h("button", { class: part("sort"), type: "button", tabindex: "-1", disabled: !open(v), onclick: () => toggleSort(v, c.id) },
+        h("button", { ...control("input", "sort", c.id), class: part("sort"), type: "button", tabindex: "-1", disabled: !open(v), onclick: () => toggleSort(v, c.id) },
           h("span", { class: "aui-table-canvas__type", "aria-hidden": "true" }, Icon(c.icon, 13)),
           h("span", { class: "aui-table-canvas__name", title: c.label }, c.label, c.required && [h("span", { class: "aui-field__req", "aria-hidden": "true" }, " *"), h("span", { class: "aui-sr" }, label("requiredColumn"))]),
           h("span", { class: "aui-table-canvas__arrow", "aria-hidden": "true" }, Icon(dir ? "chevron" : "sort", 13))));
@@ -719,7 +720,7 @@ function editor(v: View, e: Editing, c: Column): Child[] {
   const tip = `${v.id}-tip`;
   const read = (ev: Event) => { e.text = (ev.currentTarget as HTMLInputElement).value; };
   const props = {
-    key: "editor", class: part("editor"), "data-editor": "", "data-sensitive": c.sensitive, "aria-label": label("cellName", { column: c.label, row: numberOf(v, e.row) }), "aria-describedby": what ? tip : null, "aria-invalid": what ? "true" : null,
+    ...control("input", "cell", e.row, c.id, "edit"), key: "editor", class: part("editor"), "data-editor": "", "data-sensitive": c.sensitive, "aria-label": label("cellName", { column: c.label, row: numberOf(v, e.row) }), "aria-describedby": what ? tip : null, "aria-invalid": what ? "true" : null,
     oninput: (ev: Event) => { read(ev); paint(v); },
     onkeydown: (ev: KeyboardEvent) => onEditorKey(v, ev),
     onblur: (ev: FocusEvent) => {
@@ -746,7 +747,7 @@ function cell(v: View, row: string, c: Column, i: number): HTMLElement {
   const what = v.issues.get(row)?.get(c.id);
   const e = v.editing?.row === row && v.editing.col === c.id ? v.editing : null;
   return h("td", {
-    key: c.id, role: "gridcell", class: [part("cell"), !i && "aui-table-canvas__c1"], tabindex: tab(v, row, i + 1), "data-type": c.type, "data-agent": prev !== undefined, "data-flash": flash, "data-editing": !!e,
+    ...control("input", "cell", row, c.id), "data-sensitive": c.sensitive, key: c.id, role: "gridcell", class: [part("cell"), !i && "aui-table-canvas__c1"], tabindex: tab(v, row, i + 1), "data-type": c.type, "data-agent": prev !== undefined, "data-flash": flash, "data-editing": !!e,
     "aria-invalid": what ? "true" : null, "aria-readonly": canEdit(v, row) ? null : "true",
     title: what ?? (prev !== undefined ? label("editedTitle", { value: prev || label("empty") }) : null),
   },
@@ -764,7 +765,7 @@ function row(v: View, id: string, i: number): HTMLElement {
   const name = label("rowName", { row: num });
   return h("tr", { key: id, role: "row", "data-row": id, "data-done": !!v.partial && !skip && !failed(v, id), "data-skipped": skip, "aria-rowindex": i + 2, "aria-label": name, "aria-selected": String(on) },
     h("td", { role: "gridcell", class: "aui-table-canvas__c0", tabindex: tab(v, id, 0) }, h("span", { class: "aui-table-canvas__c0in" },
-      h("input", { class: part("check"), type: "checkbox", tabindex: "-1", checked: on, disabled: v.phase !== "idle", "aria-label": label("selectRow", { row: num }), onchange: () => select(v, id) }),
+      h("input", { ...control("input", "row", id, "select"), class: part("check"), type: "checkbox", tabindex: "-1", checked: on, disabled: v.phase !== "idle", "aria-label": label("selectRow", { row: num }), onchange: () => select(v, id) }),
       h("span", { class: "aui-table-canvas__num aui-num", "aria-hidden": "true" }, num),
       skip ? statusMark(v, "skip", label("rowExcluded", { row: num }))
         : failed(v, id) ? statusMark(v, "bad", `${name}: ${reason(v, id)}`) : v.partial ? statusMark(v, "ok", label("rowDone", { row: num }))
@@ -806,7 +807,7 @@ function footer(v: View, n: Count): HTMLElement {
           n.skip > 0 && h("span", {}, Icon("minus", 13), strong(format.number(n.skip)), " ", label("rowsExcluded")),
           h("span", { class: part("shared"), "data-state": v.dirty ? "wait" : "ok" }, v.dirty ? h("i", { "aria-hidden": "true" }) : Icon("check", 13), label(v.dirty ? "sharing" : "shared"))),
         meter(v, n)),
-      h("button", { class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle" || !go, "aria-busy": busy ? "true" : null, onclick: () => submit(v) },
+      h("button", { ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle" || !go, "aria-busy": busy ? "true" : null, onclick: () => submit(v) },
         busy ? [Spinner(), label("busy")] : [h("span", {}, own ?? label("submit", counted(v, go))), Icon("arrowRight", 15)])));
 }
 
@@ -858,7 +859,7 @@ function drawDone(v: View, d: Clean): void {
     h("h2", { class: part("finishedTitle"), tabindex: "-1" }, sentWords(v, n)),
     h("p", { class: part("finishedText") }, [v.message ?? (some && label("leftOut", { count: some.failed.length })), left > 0 && label(left === 1 ? "rowsLeftOutOne" : "rowsLeftOut", counted(v, left)), label("submittedText")].filter(Boolean).join(" ")),
     h("div", { class: part("actions") }, receiptLink(v, v.receipt?.url ?? d.submitted?.url, label("openRows", { noun: noun(v, 2) }), "ghost"),
-      h("button", { class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish"))))));
+      h("button", { ...control("commit", "finish"), class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish"))))));
   if (first && v.focused) focusOn(root.querySelector<HTMLElement>("h2"));
 }
 

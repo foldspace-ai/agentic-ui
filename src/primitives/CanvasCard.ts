@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h, patch } from "../core/dom.ts";
 import { renderState, viewKind } from "../core/state.ts";
 import type { EventDoc, RenderContext, ScreenState, TrackDoc } from "../core/types.ts";
@@ -49,7 +50,7 @@ export function CanvasCard({ title, line, open, onOpen, loading, labels, classNa
     // Open, it is the same button (same classes, not disabled): the one the user just pressed keeps the focus.
     !loading && canOpen({ open, onOpen }) && Button({
       label: action, variant: "primary", className: "aui-canvas-card__btn", onClick: () => { if (!open) onOpen?.(); },
-      attrs: { "aria-label": word("openName", { action, title }).trim(), "aria-disabled": open ? "true" : null },
+      attrs: { ...control("input", "open"), "aria-label": word("openName", { action, title }).trim(), "aria-disabled": open ? "true" : null },
     }));
 }
 

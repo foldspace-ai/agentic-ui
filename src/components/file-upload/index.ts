@@ -1,3 +1,4 @@
+import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -157,7 +158,7 @@ function paint(v: View): void {
     attrs: { "aria-label": title || null, "aria-busy": off && "true", "data-phase": phase },
     body: [
       str(d.note) && h("p", { class: part("note") }, d.note),
-      href && template && h("a", { class: `aui-btn aui-btn--link ${part("template")}`, href, target: "_top", download: "" }, Icon("download", 14), template),
+      href && template && h("a", { ...control("leave", "template"), class: `aui-btn aui-btn--link ${part("template")}`, href, target: "_top", download: "" }, Icon("download", 14), template),
       ShowMore({
         className: part("files"), label: title || label("drop"), total: Math.max(1, rows.length), first: FIRST, all, rows: draw,
         open: v.open, onToggle: (open) => { v.open = open; redraw(); },
@@ -168,12 +169,13 @@ function paint(v: View): void {
     footer: h("footer", { class: part("actions") },
       h("span", { class: part("status"), role: "status" }, status),
       onWay > 1 && !off && h("button", {
+        ...control("input", "stop-all"),
         class: `aui-btn aui-btn--link ${part("stop")}`, type: "button",
         onclick: () => up.cancelAll(),
       }, label("stopAll")),
       cancel,
       h("button", {
-        class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: off || busy || !ready.length, "aria-busy": sending && "true", onclick: submit,
+        ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: off || busy || !ready.length, "aria-busy": sending && "true", onclick: submit,
       }, sending ? [Spinner(), str(d.busyLabel) ?? label("busy")] : str(d.submitLabel) ?? label("submit", { count: total }))),
   }));
   if (stopping && !focusIn(root)) {

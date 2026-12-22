@@ -1,5 +1,6 @@
 // The drawing Chart and ReportCanvas share: lines and bars on an axis (plain SVG), their legend, the readout under the
 // pointer or the arrow keys, what a screen reader hears, and every number as a table.
+import { control } from "../core/control.ts";
 import { h, patch, type Child } from "../core/dom.ts";
 import { uid } from "../core/ids.ts";
 import type { NumberFormat, RenderContext } from "../core/types.ts";
@@ -406,7 +407,7 @@ export function plot(ctx: Ctx, d: PlotInput): Plot {
     return d.series.map((s) => {
       const off = memory.off.has(s.name), last = !off && !s.compare && left <= 1;
       return h("button", {
-        key: s.name, type: "button", class: `aui-plot__key ${part("key")}`, "aria-pressed": String(!off), "aria-disabled": last ? "true" : null,
+        ...control("input", "series", d.series.indexOf(s)), key: s.name, type: "button", class: `aui-plot__key ${part("key")}`, "aria-pressed": String(!off), "aria-disabled": last ? "true" : null,
         title: last ? label("lastSeries") : label(off ? "show" : "hide", { name: s.name }),
         onclick: () => {
           if (last) return;

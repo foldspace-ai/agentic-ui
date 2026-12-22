@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h, patch, type Child } from "../core/dom.ts";
 import { uid } from "../core/ids.ts";
 import { words, type Words } from "./words.ts";
@@ -52,6 +53,7 @@ export function ShowMore(props: ShowMoreProps): HTMLElement {
     }, props.rows(button && !open ? first : total)),
     rest > 0 && h("p", { class: "aui-more__rest" }, word("notShown", { count: rest })),
     button && h("button", {
+      ...control("input", "more"),
       class: "aui-more__btn", type: "button", "aria-expanded": String(open), "aria-controls": id,
       onclick: (e: Event) => {
         // From the page, not a closure: a part that keeps this itself has drawn itself again since.

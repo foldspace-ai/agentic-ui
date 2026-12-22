@@ -1,6 +1,7 @@
 // ReportCanvas: a read-only report beside the chat (headline numbers, one chart, a breakdown table, the findings), and
 // ReportCanvas.Card, an optional box about it for the chat. The agent reads the data and explains it; nothing here changes it.
 // The chart is the drawing Chart has (primitives/plot.ts).
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
 import { uid } from "../../core/ids.ts";
@@ -143,9 +144,9 @@ function table(ctx: Ctx, t: NonNullable<Report["table"]>, id: string, more: Chil
     rest > 0 && h("div", { class: part("more") }, h("span", {}, label(rest === 1 ? "moreRow" : "moreRows", { n: format.number(rest) })), more));
 }
 
-function link(ctx: Ctx, href: string, cls: string, ...children: Child[]): HTMLElement {
+function link(ctx: Ctx, name: string, href: string, cls: string, ...children: Child[]): HTMLElement {
   return h("a", {
-    class: cls, href,
+    ...control("leave", name), class: cls, href,
     onclick: (e: Event) => {
       ctx.track("link_clicked");
       if (!ctx.emit("linkClick", { href })) e.preventDefault();
@@ -181,7 +182,7 @@ function page(ctx: Ctx, d: Report): () => void {
       h("div", { class: "aui-report__chartHead" }, d.chart.title && h("h4", { class: part("chartTitle") }, d.chart.title), chart.legend),
       chart.box, chart.table), past(ctx, d.chart.more, "moreSeries")]);
   }
-  if (d.table) add("breakdown", d.table.title || label("breakdown"), [table(ctx, d.table, view.id, d.link && link(ctx, d.link.href, "aui-btn aui-btn--link", label("seeAll"), Icon("chevron", 14))), past(ctx, d.table.moreColumns, "moreColumns")], label("breakdown"));
+  if (d.table) add("breakdown", d.table.title || label("breakdown"), [table(ctx, d.table, view.id, d.link && link(ctx, "see-all", d.link.href, "aui-btn aui-btn--link", label("seeAll"), Icon("chevron", 14))), past(ctx, d.table.moreColumns, "moreColumns")], label("breakdown"));
   if (d.insights.length) add("insights", label("insights"), [insights(ctx, d), past(ctx, d.moreInsights)]);
 
   const at = sections.some((s) => s.key === view.at) ? view.at : sections[0]?.key;
@@ -202,14 +203,14 @@ function page(ctx: Ctx, d: Report): () => void {
     h("div", { class: "aui-report__inner" },
       h("header", {},
         h("div", { class: "aui-report__top" }, eyebrow(ctx, d),
-          d.link && link(ctx, d.link.href, `aui-btn aui-btn--ghost ${part("link")}`, Icon("external", 14), h("span", {}, d.link.label))),
+          d.link && link(ctx, "open-in-app", d.link.href, `aui-btn aui-btn--ghost ${part("link")}`, Icon("external", 14), h("span", {}, d.link.label))),
         d.title && h("h2", { class: part("title") }, d.title),
         meta(ctx, d),
         d.summary && h("p", { class: part("summary") }, d.summary)),
       sections.length > 2 && [
         h("div", { class: "aui-report__edge", "aria-hidden": "true" }),
         h("nav", { class: part("nav"), "aria-label": label("sections"), "data-stuck": view.stuck },
-          sections.map((s) => h("button", { key: s.key, class: part("tab"), type: "button", "data-go": s.key, "aria-current": String(s.key === at), onclick: () => go(s.key) }, s.tab))),
+          sections.map((s) => h("button", { ...control("input", "section", s.key), key: s.key, class: part("tab"), type: "button", "data-go": s.key, "aria-current": String(s.key === at), onclick: () => go(s.key) }, s.tab))),
       ],
       sections.map((s) => h("section", { key: s.key, class: part("section"), "data-section": s.key, "aria-labelledby": `${view.id}-${s.key}` },
         h("h3", { class: part("heading"), id: `${view.id}-${s.key}`, tabindex: "-1" }, s.title),

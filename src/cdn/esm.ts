@@ -3,3 +3,4 @@
 // that can't load, cdn/agentic-ui-inline.mjs (src/cdn/inline.ts).
 export * from "../index.ts";
 export { defineElements } from "../elements/index.ts";
+export { startTesting } from "../testing/start.ts";

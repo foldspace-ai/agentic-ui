@@ -42,7 +42,7 @@ const reactCard = (name: string) => (props: object) => { note(name, props); retu
 const modules: Record<string, object> = {
   ".": { ...lib, ...Object.fromEntries(names.map((n) => [n, card(n)])), applyTheme() {} },
   "/react": { ...Object.fromEntries(names.map((n) => [n, reactCard(n)])), ThemeProvider: (p: { children: unknown }) => p.children },
-  "/testing": { fixtures },
+  "/testing": { fixtures, startTesting() {} },
   "/reporter": { createReporter: () => ({ stop() {}, flush() {} }) },
   "next/headers": { headers: async () => new Map() },
 };

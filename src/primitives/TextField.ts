@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { uid } from "../core/ids.ts";
 
@@ -12,6 +13,8 @@ export interface FieldProps {
   required?: boolean;
   disabled?: boolean;
   name?: string;
+  /** Its name for tests, `data-fs-control`: lower-case letters, digits, "_", "-" and ":". */
+  control?: string;
   onInput?(value: string, e: Event): void;
   onChange?(value: string, e: Event): void;
   className?: string;
@@ -37,6 +40,7 @@ export const valueOf = (e: Event) => (e.currentTarget as HTMLInputElement).value
 export function TextField(props: TextFieldProps): HTMLElement {
   const id = uid("aui-field");
   const input = h("input", {
+    ...(props.control && control("input", props.control)),
     class: "aui-input", id, type: props.type ?? "text", name: props.name, value: props.value ?? null, placeholder: props.placeholder,
     required: props.required, disabled: props.disabled, autocomplete: props.autocomplete,
     "aria-invalid": props.error ? "true" : null, "aria-describedby": props.error ?? props.hint ? `${id}-note` : null,

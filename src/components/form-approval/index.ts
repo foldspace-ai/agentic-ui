@@ -1,5 +1,6 @@
 // FormApproval: an input card. The agent drafts a create or edit form; the user checks, edits and approves it.
 // What the user typed is the card's own: it outlives a failed save, an update from the app and a change of size.
+import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
@@ -141,7 +142,7 @@ function line(v: View, f: DraftField): HTMLElement {
   const { label, part, format, root } = v.ctx;
   const value = display(f, now(v, f), format, "");
   return h("button", {
-    key: `r-${f.id}`, class: ["aui-formrow", f.wide && "aui-field--wide", part("row")], type: "button", "data-row": f.id, disabled: v.phase !== "idle",
+    ...control("input", "field", f.id), "data-sensitive": f.sensitive, key: `r-${f.id}`, class: ["aui-formrow", f.wide && "aui-field--wide", part("row")], type: "button", "data-row": f.id, disabled: v.phase !== "idle",
     onclick: () => { v.open.add(f.id); paint(v); controlOf(root, f.id)?.focus(); },
   },
   h("span", { class: "aui-sr" }, label("edit"), " "),
@@ -188,7 +189,7 @@ function card(v: View, d: Clean): HTMLElement {
     full && h("span", { class: part("hint") }, label("approveHint")),
     cancelButton(v, d.cancelLabel ?? label("cancel"), () => onCancel(v)),
     h("button", {
-      class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle", "aria-busy": busy ? "true" : null, onclick: () => onSubmit(v),
+      ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: v.phase !== "idle", "aria-busy": busy ? "true" : null, onclick: () => onSubmit(v),
     }, busy ? [Spinner(), d.busyLabel ?? label("busy")] : [Icon("check", 16), d.submitLabel ?? label("save")])));
 }
 

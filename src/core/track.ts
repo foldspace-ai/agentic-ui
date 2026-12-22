@@ -59,6 +59,8 @@ export interface Tracker {
   leave(): void;
   /** The values without the secret ones; undefined when the data marks a field sensitive and it can't be told which. */
   safe(values: Record<string, unknown>): Record<string, unknown> | undefined;
+  /** Tells of a control whether its value is secret, as things are now. */
+  secrets(): (el: Element) => boolean;
   /** After each draw: remembers the secret fields (a password field stays secret after a "show password" toggle). */
   drawn(): void;
 }
@@ -170,6 +172,12 @@ export function createTracker(def: ComponentDef<any, any, any>, root: HTMLElemen
       for (const k of secret) marked.keys.add(k);
       // Each value on its own: a field's dotted path starts at the field.
       return marked.unkeyed ? undefined : Object.fromEntries(Object.entries(values).map(([k, v]) => [k, filterValue(v, marked.keys, "")]));
+    },
+    secrets() {
+      scan();
+      const marked = sensitiveKeys(data());
+      for (const k of secret) marked.keys.add(k);
+      return (el) => marked.unkeyed || secretEls.has(el) || el.hasAttribute("data-sensitive") || marked.keys.has((el as Partial<Field>).name || "\0");
     },
     drawn() {
       if (Object.keys(tracks).length) scan();

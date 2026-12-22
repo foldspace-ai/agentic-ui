@@ -1,3 +1,4 @@
+import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
@@ -256,8 +257,8 @@ function paint(v: View): void {
   const draw = (o: Item): Child => {
     const id = `${v.id}-${items.indexOf(o)}`, is = isOn.has(o.id), locked = full && !is && !o.off, what = problem(o);
     const value = valueOf(v, o), reason = o.off && str(o.reason), meta = str(o.meta);
-    const control = field && !o.off && {
-      id: `${id}-v`, class: `aui-input ${field.type === "select" ? "aui-select__control " : ""}${part("value")}`, disabled: !is || off, "data-item": o.id, "data-field-error": what && "",
+    const box = field && !o.off && {
+      ...control("input", "option", o.id, "value"), id: `${id}-v`, class: `aui-input ${field.type === "select" ? "aui-select__control " : ""}${part("value")}`, disabled: !is || off, "data-item": o.id, "data-field-error": what && "",
       "aria-label": label("valueName", { label: field.label, item: o.label }), "aria-invalid": what ? "true" : null, "aria-describedby": what ? `${id}-e` : null,
     };
     const typed = (e: Event) => { v.values.set(o.id, (e.currentTarget as HTMLInputElement).value); change(o.id); };
@@ -265,17 +266,17 @@ function paint(v: View): void {
       h("div", { class: "aui-checklist__row" },
         h("label", { class: "aui-checklist__check" },
           h("input", {
-            class: "aui-check__box", type: "checkbox", value: o.id, checked: is, disabled: o.off || locked || off, "data-field-error": what && !control && "",
-            "aria-describedby": [reason && `${id}-r`, what && !control && `${id}-e`].filter(Boolean).join(" ") || null,
+            ...control("input", "option", o.id), class: "aui-check__box", type: "checkbox", value: o.id, checked: is, disabled: o.off || locked || off, "data-field-error": what && !box && "",
+            "aria-describedby": [reason && `${id}-r`, what && !box && `${id}-e`].filter(Boolean).join(" ") || null,
             onchange: (e: Event) => tick(o.id, (e.currentTarget as HTMLInputElement).checked),
           }),
           h("span", { class: "aui-checklist__text" }, h("span", { class: part("label") }, o.label), reason && h("small", { class: part("reason"), id: `${id}-r` }, reason)),
           meta && h("span", { class: `aui-num ${part("meta")}` }, meta)),
-        control && (field.type === "select"
-          ? h("span", { class: "aui-select" }, h("select", { ...control, onchange: typed },
+        box && (field.type === "select"
+          ? h("span", { class: "aui-select" }, h("select", { ...box, onchange: typed },
             !field.options.some((x) => x.value === value) && h("option", { value: "", selected: true }, label("choose")),
             field.options.map((x) => h("option", { value: x.value, selected: x.value === value }, x.label))), Icon("chevron", 14))
-          : h("input", { ...control, type: field.type, value, min: field.type === "number" ? field.min : null, max: field.type === "number" ? field.max : null, step: field.type === "number" ? "any" : null, autocomplete: "off", oninput: typed }))),
+          : h("input", { ...box, type: field.type, value, min: field.type === "number" ? field.min : null, max: field.type === "number" ? field.max : null, step: field.type === "number" ? "any" : null, autocomplete: "off", oninput: typed }))),
       what && h("p", { class: "aui-field__error aui-checklist__wrong", id: `${id}-e` }, what));
   };
 
@@ -290,7 +291,7 @@ function paint(v: View): void {
     }),
     items.length > 1 && h("div", { class: part("all") },
       h("label", { class: "aui-checklist__check" },
-        h("input", { class: "aui-check__box", type: "checkbox", checked: done, "data-some": some && !done && "", disabled: off || !can.length || (!done && tooMany), onchange: tickAll }),
+        h("input", { ...control("input", "select-all"), class: "aui-check__box", type: "checkbox", checked: done, "data-some": some && !done && "", disabled: off || !can.length || (!done && tooMany), onchange: tickAll }),
         h("span", { class: "aui-checklist__text" }, term ? label("selectFound", { count: n(can.length) }) : label("selectAll"))),
       h("span", { class: `aui-num ${part("count")}`, role: "status" }, label("count", { count: n(on.length) }))),
     shown.length > 0 ? ShowMore({
@@ -323,7 +324,7 @@ function paint(v: View): void {
     footer: h("footer", { class: part("actions") },
       h("span", { class: part("status"), role: "status" }, status),
       cancel,
-      h("button", { class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: off || on.length < min, "aria-busy": sending && "true", onclick: submit },
+      h("button", { ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: off || on.length < min, "aria-busy": sending && "true", onclick: submit },
         sending ? [Spinner(), str(d.busyLabel) ?? label("busy")]
           // One box: on a server page the number is a placeholder of its own, and the button would put its gap around it.
           : h("span", null, counted(d.submitLabel, d.submitOneLabel, on.length) ?? label("submit", { count: on.length })))),

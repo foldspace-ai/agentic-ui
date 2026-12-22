@@ -1,5 +1,6 @@
 // Wizard: an input card for a short setup. A few small steps, each checked before the next one, a review of every answer
 // with Edit, then one submit. Every step sits in the same place, so the card is as tall as its tallest step and doesn't jump.
+import { control, controlName } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
@@ -218,7 +219,7 @@ function options(v: View, f: StepField, id: string, error: string | null): HTMLE
     const on = multi ? value.includes(o.value) : value === o.value;
     return h("label", { key: o.value, class: part("option"), "data-on": on || null, for: `${id}-o${i}` },
       h("input", {
-        id: `${id}-o${i}`, class: "aui-sr", type: multi ? "checkbox" : "radio", name: `${id}-o0`, value: o.value, checked: on, "data-sensitive": f.sensitive,
+        ...control("input", "field", f.id, o.value), id: `${id}-o${i}`, class: "aui-sr", type: multi ? "checkbox" : "radio", name: `${id}-o0`, value: o.value, checked: on, "data-sensitive": f.sensitive,
         disabled: v.phase !== "idle", "aria-invalid": error ? "true" : null, "aria-describedby": o.description ? `${id}-d${i}` : null,
         onchange: (e: Event) => {
           const checked = (e.currentTarget as HTMLInputElement).checked;
@@ -243,7 +244,7 @@ function field(v: View, f: StepField, id: string): HTMLElement {
   const value = now(v, f);
   if (typeof value === "boolean") {
     return h("div", { key: f.id, "data-field": f.id, class: ["aui-field", "aui-formfield", part("field")] }, Toggle({
-      label: f.label, hint: f.hint, checked: value, disabled: v.phase !== "idle", className: part("toggle"), onChange: (on) => { v.values[f.id] = on; changed(v, f); },
+      control: controlName("field", f.id), label: f.label, hint: f.hint, checked: value, disabled: v.phase !== "idle", className: part("toggle"), onChange: (on) => { v.values[f.id] = on; changed(v, f); },
     }), errorLine({ error, told: true, part }, `${id}-error`));
   }
   if (f.type === "file") return fileField(v, f, { id, part, disabled: v.phase !== "idle", error, told: !own }, () => changed(v, f));
@@ -293,7 +294,7 @@ function card(v: View, d: Clean): HTMLElement {
         h("h3", { class: `aui-card__title ${part("title")}`, id: `${v.id}-title` }, d.title),
         d.subtitle && h("p", { class: `aui-card__sub ${part("subtitle")}` }, d.subtitle)),
       h("span", { class: `aui-num ${part("count")}` }, label("step", { step: format.number(v.at + 1), steps: format.number(last + 1) })),
-      h("button", { class: `aui-iconbtn ${part("close")}`, type: "button", "aria-label": cancel, title: cancel, disabled: !idle, "aria-busy": cancelling ? "true" : null, onclick: () => onCancel(v) },
+      h("button", { ...control("input", "cancel"), class: `aui-iconbtn ${part("close")}`, type: "button", "aria-label": cancel, title: cancel, disabled: !idle, "aria-busy": cancelling ? "true" : null, onclick: () => onCancel(v) },
         cancelling ? Spinner() : Icon("x", 16))),
     h("div", { class: part("progress"), "aria-hidden": "true" },
       h("span", { class: part("bar") }, Array.from({ length: last + 1 }, (_, i) => h("span", { class: part("seg"), "data-state": i < v.at ? "done" : i === v.at ? "current" : "todo" })))),
@@ -305,16 +306,16 @@ function card(v: View, d: Clean): HTMLElement {
           h("div", { class: "aui-wizard__ghead" },
             h("h5", { class: part("groupTitle"), id: `${v.id}-g${i}` }, s.title),
             h("button", {
-              class: `aui-btn aui-btn--link ${part("edit")}`, type: "button", disabled: !idle, "aria-label": label("editStep", { step: s.title }),
+              ...control("input", "edit", s.id), class: `aui-btn aui-btn--link ${part("edit")}`, type: "button", disabled: !idle, "aria-label": label("editStep", { step: s.title }),
               onclick: () => { v.fromReview = true; go(v, clean(v.ctx.data), i); },
             }, Icon("pencil", 12), label("edit"))),
           list(v, s.fields))), more(v, d.cut)))),
     errorBox(v), otherErrors(v.fields, d.fields),
     h("span", { class: `aui-sr ${part("live")}`, "aria-live": "polite" }, v.said),
     h("div", { class: `aui-formbar ${part("actions")}` },
-      v.at > 0 && h("button", { key: "back", class: `aui-btn aui-btn--ghost ${part("back")}`, type: "button", disabled: !idle, onclick: () => go(v, clean(v.ctx.data), v.at - 1) }, Icon("arrowLeft", 16), label("back")),
+      v.at > 0 && h("button", { ...control("input", "back"), key: "back", class: `aui-btn aui-btn--ghost ${part("back")}`, type: "button", disabled: !idle, onclick: () => go(v, clean(v.ctx.data), v.at - 1) }, Icon("arrowLeft", 16), label("back")),
       h("button", {
-        key: review ? "submit" : "next", class: `aui-btn aui-btn--primary ${part(review ? "submit" : "next")}`, type: "button", disabled: !idle || !last, "aria-busy": busy ? "true" : null, onclick: (e: MouseEvent) => onNext(v, e),
+        ...(review ? control("commit", "submit") : control("input", "next")), key: review ? "submit" : "next", class: `aui-btn aui-btn--primary ${part(review ? "submit" : "next")}`, type: "button", disabled: !idle || !last, "aria-busy": busy ? "true" : null, onclick: (e: MouseEvent) => onNext(v, e),
       }, busy ? [Spinner(), d.busyLabel ?? label("busy")] : review ? [Icon("check", 16), d.submitLabel ?? label("submit")] : [label(v.fromReview ? "toReview" : "next"), Icon("arrowRight", 16)])));
 }
 

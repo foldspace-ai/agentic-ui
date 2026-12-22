@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { createFormat } from "../core/format.ts";
 import { h, patch, type Child } from "../core/dom.ts";
 import { Icon } from "./Icon.ts";
@@ -39,6 +40,7 @@ export function Pager(props: PagerProps): HTMLElement {
     const turn = (step: 1 | -1, name: "previous" | "next") => {
       const off = busy || page + step < 1 || page + step > pages;
       return h("button", {
+        ...control("input", step < 0 ? "page-prev" : "page-next"),
         class: ["aui-btn aui-btn--ghost aui-pager__turn", step > 0 && "aui-pager__next"], type: "button", "aria-label": word(name), title: word(name),
         "aria-disabled": off ? "true" : null, // not disabled: the last page would take the focus away
         onclick: (e: Event) => {

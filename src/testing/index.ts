@@ -602,3 +602,6 @@ export const fixtures = {
   TableCanvas: tableCanvasFixtures,
   ArticleCanvas: articleCanvasFixtures,
 };
+
+export { startTesting } from "./start.ts";
+export type { TestCard, TestControl, TestingApi, TestingOptions, TestResult, TestSnapshot } from "./start.ts";

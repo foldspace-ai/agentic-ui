@@ -1,5 +1,6 @@
 // OnboardingCanvas: a setup guide beside the chat (a canvas), and OnboardingCanvas.Card, an optional box about it for the chat.
 // Which step is open is view state: it survives update() and changes of size.
+import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
 import { focusIn, unfocused } from "../../core/focus.ts";
@@ -133,7 +134,7 @@ function stepItem(v: View, d: Clean, step: OnboardingStep, i: number): HTMLEleme
     h("span", { class: part("dot"), "aria-hidden": "true" }, step.done ? Icon("check", 14) : format.number(i + 1)),
     h("div", { class: "aui-onboarding__main" },
       h("button", {
-        class: part("toggle"), type: "button", "aria-expanded": String(isOpen), "aria-controls": isOpen ? bodyId : null,
+        ...control("input", "step", step.id), class: part("toggle"), type: "button", "aria-expanded": String(isOpen), "aria-controls": isOpen ? bodyId : null,
         onclick: () => { v.open = isOpen && !isCurrent ? null : step.id; paint(v); },
       },
         h("span", { class: part("stepTitle") }, step.title),
@@ -141,9 +142,9 @@ function stepItem(v: View, d: Clean, step: OnboardingStep, i: number): HTMLEleme
       isOpen && h("div", { class: part("body"), id: bodyId },
         step.detail && h("p", { class: part("detail") }, step.detail),
         !step.done && isCurrent && h("div", { class: part("actions") },
-          hasGo(ctx, step) && h("button", { class: `aui-btn aui-btn--primary ${part("cta")}`, type: "button", "data-primary": "", onclick: () => go(v, step, i) },
+          hasGo(ctx, step) && h("button", { ...control("leave", "step", step.id, "go"), class: `aui-btn aui-btn--primary ${part("cta")}`, type: "button", "data-primary": "", onclick: () => go(v, step, i) },
             step.cta?.label ?? label("showMe"), Icon("chevron", 14)),
-          !step.auto && h("button", { class: `aui-btn aui-btn--ghost ${part("markDone")}`, type: "button", onclick: () => markDone(v, clean(v.ctx.data), step) },
+          !step.auto && h("button", { ...control("commit", "step", step.id, "done"), class: `aui-btn aui-btn--ghost ${part("markDone")}`, type: "button", onclick: () => markDone(v, clean(v.ctx.data), step) },
             Icon("check", 14), label("markDone"))),
         !step.done && isCurrent && step.auto && h("p", { class: part("auto") }, label("auto")))));
 }
@@ -163,7 +164,7 @@ function page(v: View, d: Clean): HTMLElement {
       h("span", { class: "aui-onboarding__big", "aria-hidden": "true" }, Icon("check", 28)),
       h("h2", { class: part("finishedTitle") }, d.doneTitle ?? label("doneTitle")),
       h("p", { class: part("finishedText") }, d.doneText ?? label("doneText")),
-      h("button", { class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish")));
+      h("button", { ...control("commit", "finish"), class: `aui-btn aui-btn--primary ${part("finish")}`, type: "button", onclick: () => v.ctx.emit("finish") }, label("finish")));
   } else {
     inner = [
       eyebrow(ctx, d.eyebrow),

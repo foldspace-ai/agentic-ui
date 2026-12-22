@@ -19,7 +19,8 @@ function hits(paths: string[], re: RegExp, allowed: RegExp[] = []): string[] {
 /** The package's own name: the one way "foldspace" may appear in the source. */
 const PACKAGE = /@foldspace_npm\/agentic-ui/g;
 /** The names an agent platform's SDK gives its APIs, events and theme variables. */
-const SDK_NAMES = /--fs-|data-fs-|\bfs-card-root\b|ctx\.(?:show|card|canvas|agent|callback|readyState)\b|FUNCTION_TOOL|_BY_USER\b|agent_widget_interaction|trackUiEvent|custom_event|waitsForUser|renderCanvas|renderComponent|\bEDIT_MODE\b|\bREAD_MODE\b|setAgentContext|agentGets/;
+// data-fs-control and data-fs-kind are this library's own: the names of its controls for tests (src/core/control.ts).
+const SDK_NAMES = /--fs-|data-fs-(?!control\b|kind\b)|\bfs-card-root\b|ctx\.(?:show|card|canvas|agent|callback|readyState)\b|FUNCTION_TOOL|_BY_USER\b|agent_widget_interaction|trackUiEvent|custom_event|waitsForUser|renderCanvas|renderComponent|\bEDIT_MODE\b|\bREAD_MODE\b|setAgentContext|agentGets/;
 
 /** Who makes it: the README's line, the license, and npm's author. Nothing a component draws. */
 const MAKER = [/^Made by \[Foldspace\]\(https:\/\/foldspace\.ai\), the Product Agent for SaaS products\.$/, /^Copyright \(c\) \d{4} Foldspace$/, /^\s*"name": "Foldspace",$/, /^\s*"url": "https:\/\/foldspace\.ai"$/];
@@ -34,7 +35,7 @@ describe("src/ is neutral", () => {
   });
 
   it("the scan itself finds them", () => {
-    for (const s of ["var(--fs-primary)", "ctx.show(Confirm)", "FUNCTION_TOOL_DISPLAYED", "X_SUBMITTED_BY_USER", "agent_widget_interaction", "waitsForUser: false"]) expect(s).toMatch(SDK_NAMES);
+    for (const s of ["var(--fs-primary)", "data-fs-theme", "ctx.show(Confirm)", "FUNCTION_TOOL_DISPLAYED", "X_SUBMITTED_BY_USER", "agent_widget_interaction", "waitsForUser: false"]) expect(s).toMatch(SDK_NAMES);
   });
 
   it("the adapter is gone: its source, its subpath and its CDN file", () => {

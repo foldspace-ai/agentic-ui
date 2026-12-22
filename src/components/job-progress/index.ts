@@ -1,6 +1,7 @@
 // JobProgress: a read-only chat card that follows a long job the agent started: how far it is, its steps and its outcome.
 // The app sends the job again (update) each time it moves: the card asks nobody. Its one timer counts the elapsed time, only
 // while the job runs. onCancel and onRetryJob may return a Promise: the card is busy until it settles.
+import { control } from "../../core/control.ts";
 import { defineComponent, pascal, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
 import { focusIn, focusOn, unfocused } from "../../core/focus.ts";
@@ -282,7 +283,7 @@ function steps(v: View, j: Job): Child {
       if (el.open && steps && here) steps.scrollTop = here.offsetTop - steps.offsetTop - 40;
     },
   },
-    h("summary", { class: part("toggle") }, now
+    h("summary", { ...control("input", "steps"), class: part("toggle") }, now
       ? [h("span", { class: "aui-job__mark", "data-status": now.warn ? "warn" : now.status, "aria-hidden": "true" }, now.warn ? "!" : now.status === "failed" && Icon("x", 12)),
         // A job that ended went past a step with failures: it is named, and isn't where the job is.
         h("span", { class: "aui-job__now" }, !runs(j) && now.warn ? now.label : label("stepNow", { n: format.number(at + 1), total: format.number(j.steps.length + j.moreSteps), label: now.label })),
@@ -318,6 +319,7 @@ const errorBox = (v: View): HTMLElement => h("p", {
 function link(v: View, j: Job, button: boolean): Child {
   const href = j.link?.href;
   return href != null && h("a", {
+    ...control("leave", "done-link"),
     class: [button && "aui-btn aui-btn--primary", v.ctx.part("link")], href,
     onclick: (e: Event) => {
       v.ctx.track("link_clicked");
@@ -367,18 +369,19 @@ function actions(v: View, j: Job): Child {
         },
       },
         h("p", { class: part("question"), id: `${v.id}-ask` }, h("b", {}, label("stopTitle", w)), h("span", {}, label("stopText", w))),
-        h("button", { class: `aui-btn aui-btn--ghost ${part("keepGoing")}`, type: "button", disabled: stopping, onclick: () => ask(v, false) }, label("keepGoing")),
-        h("button", { class: `aui-btn aui-btn--danger ${part("stop")}`, type: "button", disabled: stopping, "aria-busy": stopping ? "true" : null, onclick: () => press(v, "cancel") },
+        h("button", { ...control("input", "keep-going"), class: `aui-btn aui-btn--ghost ${part("keepGoing")}`, type: "button", disabled: stopping, onclick: () => ask(v, false) }, label("keepGoing")),
+        h("button", { ...control("commit", "stop"), class: `aui-btn aui-btn--danger ${part("stop")}`, type: "button", disabled: stopping, "aria-busy": stopping ? "true" : null, onclick: () => press(v, "cancel") },
           stopping ? [Spinner(), label("stopping")] : [Icon("x", 15), label("stop", w)]));
     }
     return h("div", { key: "run", class: part("actions"), onkeydown: noRepeat },
       errorBox(v),
       h("span", { class: part("hint") }, Icon("info", 13), h("span", {}, label("background"))),
-      (j.cancelable ?? typeof props.onCancel === "function") && h("button", { class: `aui-btn aui-btn--ghost ${part("cancel")}`, type: "button", onclick: () => ask(v, true) }, label("cancel", w)));
+      (j.cancelable ?? typeof props.onCancel === "function") && h("button", { ...control("input", "cancel"), class: `aui-btn aui-btn--ghost ${part("cancel")}`, type: "button", onclick: () => ask(v, true) }, label("cancel", w)));
   }
   const partial = j.status === "partial", bad = partial || j.status === "failed", retrying = v.busy === "retryJob", report = j.report;
   const buttons = [
     bad && report != null && h("a", {
+      ...control("leave", "download-report"),
       class: `aui-btn aui-btn--ghost ${part("download")}`, href: report, download: "",
       onclick: (e: Event) => {
         v.ctx.track("report_downloaded");
@@ -387,6 +390,7 @@ function actions(v: View, j: Job): Child {
     }, Icon("doc", 15), label("download")),
     j.status === "done" && v.ctx.size === "full" && link(v, j, true),
     (partial ? j.failed > 0 : bad) && typeof props.onRetryJob === "function" && h("button", {
+      ...control("commit", "retry-failed"),
       class: `aui-btn aui-btn--primary ${part("retry")}`, type: "button", disabled: retrying, "aria-busy": retrying ? "true" : null, onclick: () => press(v, "retryJob"),
     }, retrying ? [Spinner(), label("retryingJob")] : [Icon("refresh", 15), label(partial ? "retryItems" : "retryJob", w)]),
   ].filter(Boolean) as Child[];

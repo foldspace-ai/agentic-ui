@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h } from "../core/dom.ts";
 import { Button } from "./Button.ts";
 import { Icon, type IconName } from "./Icon.ts";
@@ -19,5 +20,5 @@ export function EmptyState({ title, text, icon = "inbox", action }: EmptyStatePr
     h("span", { class: "aui-empty__art", "aria-hidden": "true" }, Icon(icon, 22)),
     h("p", { class: "aui-empty__title" }, title),
     text && h("p", { class: "aui-empty__text" }, text),
-    action && Button({ label: action.label, variant: "ghost", onClick: () => action.onClick() }));
+    action && Button({ label: action.label, variant: "ghost", onClick: () => action.onClick(), attrs: control("commit", "empty-action") }));
 }

@@ -1,3 +1,4 @@
+import { control } from "../core/control.ts";
 import { h, patch, type Child } from "../core/dom.ts";
 import { Button, type ButtonProps } from "./Button.ts";
 import { Spinner } from "./Spinner.ts";
@@ -71,7 +72,7 @@ export function DownloadButton(props: DownloadButtonProps): HTMLElement {
     Button({
       label: [state === "busy" && Spinner(), label], icon: state === "busy" ? undefined : "download", variant, size, disabled, onClick: (e) => void press(e),
       // Not disabled while busy: that would take the focus away.
-      attrs: { "aria-busy": state === "busy" ? "true" : null, "aria-disabled": state === "busy" ? "true" : null },
+      attrs: { ...control("input", "download"), "aria-busy": state === "busy" ? "true" : null, "aria-disabled": state === "busy" ? "true" : null },
     }),
     h("span", { class: "aui-sr", role: "status" }, state === "done" && word("done", { name })),
     h("span", { class: "aui-download__error", role: "alert" }, state === "failed" && word("failed")),
