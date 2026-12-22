@@ -242,6 +242,96 @@ for (const device of ["desktop", "phone"] as const) {
   });
 }
 
+const FAIL = "No permission";
+
+test("says so when the app or the card refused, whatever was pressed", async ({ page }) => {
+  await open(page, { allowSubmit: "always" });
+  await page.evaluate((why) => {
+    const w = window as Any, no = () => { throw new Error(why); };
+    w.add("Wizard", { data: { title: "Set up", steps: [{ id: "a", title: "A", fields: [{ id: "name", label: "Name", required: true }] }, { id: "b", title: "B", fields: [{ id: "x", label: "X" }] }] } });
+    w.add("FormApproval", { data: { title: "Deal", fields: [{ id: "n", label: "N", value: "1" }] }, onCancel: no });
+    w.add("ArticleCanvas", { data: { title: "Guide", blocks: [{ id: "p1", type: "p", text: "Words" }] }, onPublish: no });
+    w.add("Confirm", { data: { title: "Half", changes: [] }, onSubmit: () => ({ status: "partial", done: 1, total: 2, failed: [{ id: "b" }] }) });
+    w.add("Confirm", { data: { title: "Late", changes: [] }, onSubmit: () => { throw new DOMException("Too late", "TimeoutError"); } });
+    w.add("CodeCanvas", { data: { title: "Query", language: "sql", code: "select 1" }, onSave: no });
+    w.add("CustomCanvas", { data: { title: "Plan", blocks: [{ id: "t", type: "text", text: "Words" }], buttons: [{ id: "go", label: "Go" }] }, onAction: no });
+    w.add("JobProgress", { data: { title: "Import", status: "running", steps: [{ id: "s", label: "Read", status: "running" }] }, onCancel: no });
+    w.add("Confirm", { data: { title: "Broken", changes: [] }, state: { kind: "error", retry: no } });
+  }, FAIL);
+  for (const time of [1, 2]) expect(await act(page, "set-up", "next"), `next, time ${time}`).toMatchObject({ ok: false, text: expect.stringContaining("Name") });
+  expect((await act(page, "set-up", "field:name", "Ann")).ok).toBe(true);
+  expect((await act(page, "set-up", "next")).ok).toBe(true);
+  expect((await act(page, "set-up", "back")).ok).toBe(true);
+  for (const time of [1, 2]) expect(await act(page, "deal", "cancel"), `cancel, time ${time}`).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+  expect((await act(page, "deal", "field:n", "2")).ok, "an old failure isn't this press's").toBe(true);
+  expect(await act(page, "guide", "publish")).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+  expect(await act(page, "query", "save")).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+  expect(await act(page, "plan", "button:go")).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+  expect(await act(page, "half", "confirm")).toMatchObject({ ok: false, card: { phase: "partial" } });
+  expect(await act(page, "late", "confirm")).toMatchObject({ ok: false, card: { phase: "unknown" } });
+  expect(await act(page, "broken", "retry")).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+  await act(page, "import", "cancel");
+  expect(await act(page, "import", "stop")).toMatchObject({ ok: false, text: expect.stringContaining(FAIL) });
+});
+
+test("files: says how to set them, never throws, and waits for an upload that is tried again", async ({ page }) => {
+  await open(page, { allowSubmit: "always" });
+  await page.evaluate(() => {
+    const w = window as Any;
+    w.add("FileUpload", { data: { title: "Send files" }, onUpload: () => new Promise((_, no) => setTimeout(() => no(new Error("No connection")), 900)) });
+    w.add("FormApproval", { size: "compact", data: { title: "Papers", fields: [{ id: "doc", label: "Doc", type: "file", value: [{ id: "f1", name: "a.pdf" }] }, { id: "n", label: "N", value: "1" }] } });
+  });
+  expect(await act(page, "send-files", "files", "a.txt")).toMatchObject({ ok: false, text: expect.stringContaining("browser driver") });
+  expect(await act(page, "papers", "field:doc", "x.pdf")).toMatchObject({ ok: false, text: expect.stringContaining("browser driver") });
+  await page.locator('[data-fs-control="files"]').setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  const retry = page.locator('[data-fs-control^="files:"][data-fs-control$=":retry"]');
+  await expect(retry).toBeVisible();
+  expect(await act(page, "send-files", (await retry.getAttribute("data-fs-control"))!)).toMatchObject({ ok: false, text: expect.stringContaining("No connection") });
+});
+
+test("a receipt's link works right after Check settled the card", async ({ page }) => {
+  await open(page, { allowSubmit: "always" });
+  await page.evaluate(() => { (window as Any).add("Confirm", { data: { title: "Pay", changes: [] }, onSubmit: () => { throw new DOMException("Too late", "TimeoutError"); }, onCheck: () => ({ url: "#paid" }) }); });
+  await act(page, "pay", "confirm");
+  expect(await act(page, "pay", "check")).toMatchObject({ ok: true, card: { phase: "done" } });
+  const pressed = await page.evaluate(async () => {
+    let stopped: boolean | undefined;
+    document.addEventListener("click", (e) => { stopped = e.defaultPrevented; e.preventDefault(); }, { once: true });
+    await (window as Any).agenticUiTesting.act("pay", "done-link");
+    return stopped;
+  });
+  expect(pressed).toBe(false);
+});
+
+test("wide and long tables: a header beside the column that stays, and a cell after the first 200", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as Any, cols = Array.from({ length: 6 }, (_, i) => ({ id: `c${i}`, label: `Column number ${i}` }));
+    document.getElementById("app")!.style.width = "340px";
+    w.add("DataTable", { data: { title: "Wide", columns: cols, rows: [1, 2, 3].map((n) => Object.fromEntries(cols.map((c) => [c.id, `Some words ${n}`]))) } });
+    const box = document.body.appendChild(document.createElement("div"));
+    w.add("TableCanvas", { data: { title: "Long", columns: Array.from({ length: 7 }, (_, i) => ({ id: `k${i}`, label: `K${i}`, ...(i === 6 && { type: "email" }) })), rows: Array.from({ length: 40 }, (_, r) => ({ id: `r${r}`, cells: { k0: "a" } })) } }, box);
+  });
+  for (const c of ["c5", "c2", "c1", "c4"]) expect((await act(page, "wide", `sort:${c}`)).text, c).toMatch(/^Pressed/);
+  const bad = await act(page, "long", "cell:r35:k6", "nope");
+  expect(bad.ok).toBe(false);
+  expect(bad.card.controls.find((c: Any) => c.name === "cell:r35:k6")).toMatchObject({ value: "nope" });
+});
+
+test("a link or a row without an id never takes the name of one that has it", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as Any;
+    w.add("EntityCard", { data: { name: "Acme", links: [{ label: "A", href: "/a" }, { label: "B", id: "0", href: "/b" }] } });
+    w.add("RecordsList", { data: { title: "Rows", records: [{ title: "A", href: "/a" }, { id: "0", title: "B", href: "/b" }] } });
+  });
+  for (const c of (await snapshot(page)).cards) {
+    const names = c.controls.map((x: Any) => x.name);
+    expect(names.length).toBeGreaterThan(1);
+    expect(new Set(names).size, names.join()).toBe(names.length);
+  }
+});
+
 test("canvases: a table's cell, an article's paragraph, a code editor", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {

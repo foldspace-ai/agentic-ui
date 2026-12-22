@@ -72,7 +72,7 @@ function footerLinks(ctx: Ctx, d: Partial<EntityCardData>): HTMLElement[] {
   return links.map(({ label, href, id, icon }, i) => {
     const look = i === primary ? "primary" : primary >= 0 ? "ghost" : "link";
     const detail: EntityLinkClick = { label: label!, ...(id && { id }), ...(href && { href }) };
-    const props = { ...control(href ? "leave" : "commit", "link", id ?? i), class: `aui-btn aui-btn--${look} ${ctx.part("link")}`, onclick: onClick(ctx, detail) };
+    const props = { ...control(href ? "leave" : "commit", "link", id ?? `#${i}`), class: `aui-btn aui-btn--${look} ${ctx.part("link")}`, onclick: onClick(ctx, detail) };
     const inner: Child[] = [str(icon) && Icon(icon!, 14), label, !str(icon) && look === "link" && Icon(href && isExternal(href) ? "external" : "chevron", 14)];
     return href ? h("a", { ...props, href, ...linkTarget(href) }, inner) : h("button", { ...props, type: "button" }, inner);
   });

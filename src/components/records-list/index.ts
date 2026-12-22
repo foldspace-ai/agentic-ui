@@ -40,7 +40,7 @@ function row(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square", at: n
   const value = shown(ctx.format, r.value, r.format);
   const status = obj<NonNullable<ListRecord["status"]>>(r.status);
   const props = {
-    ...(opens && control("leave", "row", str(r.id) ?? at, "open")), class: part("row"), "data-opens": opens,
+    ...(opens && control("leave", "row", str(r.id) ?? `#${at}`, "open")), class: part("row"), "data-opens": opens,
     onclick: opens && ((e: Event) => {
       ctx.track("record_clicked");
       if (!ctx.emit("recordClick", { record: r })) e.preventDefault();
