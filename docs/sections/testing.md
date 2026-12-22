@@ -10,13 +10,16 @@ startTesting(); // adds window.agenticUiTesting, for an agent that drives the br
 
 On a page that doesn't call it, run this in the page: `(await import("/agentic-ui/agentic-ui.mjs")).startTesting()`, with the address where the app serves the package's `cdn/agentic-ui.mjs`. With the script tag it is `AgenticUI.startTesting()`. It finds the components of the app's own bundle too.
 
-```text
-agenticUiTesting.snapshot().text;
-// new-deal (FormApproval, ready): … Controls: field:amount, field:stage, cancel, submit.
-await agenticUiTesting.act("new-deal", "field:amount", 5000);
-// { ok: true, text: 'Set "field:amount". …', card: { phase: "ready", controls: […], … } }
-await agenticUiTesting.act("new-deal", "submit");
-// { ok: false, text: 'Refused: "submit" sends or changes something, and this page does not allow a test to do that. …' }
+```js
+export async function testTheDeal() {
+  const { snapshot, act } = window.agenticUiTesting;
+  snapshot().text;
+  // new-deal (FormApproval, ready): … Controls: field:amount, field:stage, cancel, submit.
+  await act("new-deal", "field:amount", 5000);
+  // { ok: true, text: 'Set "field:amount". …', card: { phase: "ready", controls: […], … } }
+  await act("new-deal", "submit");
+  // { ok: false, text: 'Refused: "submit" sends or changes something, and this page does not allow a test to do that. …' }
+}
 ```
 
 - **Submits are refused** until you allow them (everything of kind `commit`: Submit, Confirm, Save, an upload's Try again), so a test doesn't change real data by accident. Your other callbacks do run: `onCancel` on Cancel, `retry` on an error's Try again, `onRecordClick` on a row. To allow submits: `startTesting({ allowSubmit: "always" })`, where the page's `onSubmit` is a stub or a test account. Then `act("new-deal", "submit")` presses it, waits for the answer, and says what is missing or failed.

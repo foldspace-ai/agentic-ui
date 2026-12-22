@@ -66,6 +66,13 @@ export interface TestingApi {
   act(ref: string, control: string, value?: string | number | boolean): Promise<TestResult>;
 }
 
+declare global {
+  interface Window {
+    /** After startTesting(). */
+    agenticUiTesting?: TestingApi;
+  }
+}
+
 const MAX_CONTROLS = 200, MAX_OPTIONS = 50, MAX_TEXT = 200, BUSY_MS = 10_000;
 /** A press on a receipt's link this soon after the answer counts as the end of a double-click (core/settle.ts). */
 const DOUBLE_CLICK_MS = 500;
@@ -306,6 +313,6 @@ export function startTesting(options: TestingOptions = {}): TestingApi {
     },
     act,
   };
-  (window as { agenticUiTesting?: TestingApi }).agenticUiTesting = api;
+  window.agenticUiTesting = api;
   return api;
 }
