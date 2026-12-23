@@ -102,7 +102,7 @@ describe("in the package", () => {
       expect(row).toContain(cell(e.why));
       expect(row).toContain(e.not.name);
     }
-    expect(md).toContain("## One action or several");
+    expect(md.match(/^## .+/gm)).toEqual(["## One action or several", "## Read-only cards", "## Input cards", "## Canvas (desktop only)", "## Look-alikes, told apart"]);
     for (const g of json.lookAlikes) expect(md).toContain(g.rule);
     // Short enough to read in one go.
     expect(md.length).toBeLessThan(40_000);

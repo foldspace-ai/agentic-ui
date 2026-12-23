@@ -614,9 +614,9 @@ function bestPracticesMd(c) {
 /** Every use case of every component on one page, to read whole before choosing. */
 function bestPracticesPage(json) {
   const groups = [
-    ["Show information", (c) => c.surface === "card" && c.kind === "read-only"],
-    ["Ask the user", (c) => c.surface === "card" && c.kind !== "read-only"],
-    ["Work on it together, in a canvas (desktop only)", (c) => c.surface === "canvas"],
+    ["Read-only cards", (c) => c.surface === "card" && c.kind === "read-only"],
+    ["Input cards", (c) => c.surface === "card" && c.kind !== "read-only"],
+    ["Canvas (desktop only)", (c) => c.surface === "canvas"],
   ];
   const ordered = json.whichOne.map((p) => json.components.find((c) => c.name === p.name)).filter(Boolean);
   return [
