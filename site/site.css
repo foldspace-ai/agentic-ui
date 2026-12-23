@@ -168,9 +168,23 @@ pre:focus-visible { outline-offset: -2px; }
 .code pre { padding-right: 92px; }
 .code .copy { position: absolute; top: 9px; right: 9px; border: 1px solid #3a4456; border-radius: 7px; background: #1b2230; color: var(--on-code); padding: 4px 11px; font-size: 13px; }
 
+/* Why this component, above each example */
+.why { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 0 0 16px; font-size: 14.5px; }
+.why dt { font-weight: 600; }
+.why dd { margin: 0; color: var(--dim); }
+.cases table { min-width: 860px; }
+.cases td:first-child { white-space: normal; width: 22%; }
+.cases td:nth-child(3), .cases td:nth-child(4) { width: 33%; color: var(--dim); }
+
 /* The docs under the examples */
 .when { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 44px; }
 .when h2 { margin: 0 0 4px; font-size: 15px; }
+.when h3 { margin: 0 0 4px; font-size: 15px; }
+.when ul { margin: 0; padding-inline-start: 18px; font-size: 14.5px; color: var(--dim); }
+.when li { margin: 4px 0; }
+.when li a, .why a, .often a, .cases a { text-decoration: underline; }
+.when + p { margin-top: 18px; }
+h2 + .when { margin-top: 12px; }
 .when p { color: var(--dim); font-size: 14.5px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
@@ -205,7 +219,7 @@ td:first-child { white-space: nowrap; }
 .tile.wide { grid-column: 1 / -1; } /* a canvas, with the room it needs */
 
 @media (max-width: 860px) {
-  .shell, .hero, .when, .grid { grid-template-columns: minmax(0, 1fr); }
+  .shell, .hero, .when, .why, .grid { grid-template-columns: minmax(0, 1fr); }
   .side { grid-row: auto; position: static; height: auto; max-height: 220px; border-right: 0; border-bottom: 1px solid var(--line); }
   .tools { position: static; }
   .example { scroll-margin-top: calc(var(--top) + 16px); }

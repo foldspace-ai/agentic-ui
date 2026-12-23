@@ -1,0 +1,67 @@
+{
+  "examples": [
+    {
+      "id": "time",
+      "why": "Six free times, and one press is quicker than typing a date. Only times that are possible are there.",
+      "not": {
+        "name": "FormApproval",
+        "why": "A date field lets the user type a time that is taken."
+      }
+    },
+    {
+      "id": "plan",
+      "why": "A choice of one, where a price and a line for each option are enough to decide.",
+      "not": {
+        "name": "Comparison",
+        "why": "It is for when the options have to be weighed attribute by attribute. Here a line is enough."
+      }
+    },
+    {
+      "id": "reviewers",
+      "why": "The user chooses people, up to three. A face and a role help to recognize them, and there is a search.",
+      "not": {
+        "name": "Checklist",
+        "why": "It is for a list the agent found, with rows ticked to go on with. Here each option needs a line about it."
+      }
+    },
+    {
+      "id": "account",
+      "why": "Three accounts fit what the user said. Asking takes one press, and a wrong guess would change the wrong account.",
+      "not": {
+        "name": "EntityCard",
+        "why": "It shows one account. The agent doesn't know yet which one."
+      }
+    }
+  ],
+  "states": [
+    "answered",
+    "no-answer"
+  ],
+  "do": [
+    "Put the likely options first, and mark the one you recommend with why.",
+    "Keep an option that isn't possible, disabled and with the reason, when the user will look for it.",
+    "Add other when the answer may not be in the list."
+  ],
+  "dont": [
+    "Use it for yes or no. That is Confirm.",
+    "Offer options you haven't checked, such as a time that may be taken.",
+    "Add a Confirm after it when the choice is all there is to decide. Name the action on the Picker's own button."
+  ],
+  "withOthers": {
+    "gives": "The ids and names of what was chosen, or the user's own words with other.",
+    "often": [
+      {
+        "name": "FormApproval",
+        "for": "after it, to fill in the rest about the choice"
+      },
+      {
+        "name": "Confirm",
+        "for": "after it, when the choice changes what the user pays"
+      },
+      {
+        "name": "EntityCard",
+        "for": "after it, to show the record they meant"
+      }
+    ]
+  }
+}

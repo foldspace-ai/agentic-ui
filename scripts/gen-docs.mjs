@@ -5,6 +5,8 @@
 //   dist/llms.txt                a short index: a link per component and guide, for this exact version
 //   dist/llms-full.txt           everything as text, in one file
 //   dist/docs/<tag>.md           one page per component
+//   dist/docs/best-practices.md  every use case: which component, why, and why not the closest other one
+//   dist/docs/use-cases/<component>/*.json   what to pass for each use case (site/examples/)
 //   dist/docs/agents/*.md        one page per agent framework, from docs/agents/
 //   dist/docs/themes/*.md        how to use an app's own theme (shadcn/ui, Tailwind, MUI, CSS variables), from docs/themes/
 //   dist/custom-elements.json    the web-components manifest (editors read it for autocomplete)
@@ -13,7 +15,7 @@
 // dist/ is the npm package (scripts/package-dist.mjs adds its package.json, README and LICENSE), so every path these
 // files name is a path in the installed package: llms.txt, not dist/llms.txt.
 // Sources: each src/components/<dir>/ (the definition, types.ts JSDoc, labels JSDoc, schema.json, fixtures.ts) and the
-// shared, hand-written sections in docs/ (Which one?, import rules, common mistakes, inside your agent, file upload, sizes, server rendering, styling, testing).
+// shared, hand-written sections in docs/ (when and why to use each component, Which one?, import rules, common mistakes, inside your agent, file upload, sizes, server rendering, styling, testing).
 // A new component folder needs no change here.
 //   node scripts/gen-docs.mjs [--out dist] [--agents dist/AGENTS.md] [--readme README.md]
 import { build } from "esbuild";
@@ -22,6 +24,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBestPractices } from "./best-practices.mjs";
 import { isReleased, releaseVersion } from "./version.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -47,6 +50,7 @@ const CDN_FILES = ["agentic-ui.js", "agentic-ui.mjs", "agentic-ui.css", "agentic
 const IMPORTS = { core: NAME, react: `${NAME}/react`, elements: `${NAME}/elements`, inline: `${NAME}/inline`, css: `${NAME}/agentic-ui.css` };
 /** The shared, hand-written sections, in the order they appear. */
 const SECTIONS = [
+  ["One action or several", "one-action-or-several.md"],
   ["Import rules", "import-rules.md"],
   ["Common mistakes", "common-mistakes.md"],
   ["Inside your agent", "inside-your-agent.md"],
@@ -528,6 +532,11 @@ export async function collect() {
     }
     components.push(c);
   }
+  for (const c of components) {
+    const { bestPractices, useCases } = await readBestPractices(c, components.map((x) => x.name));
+    c.bestPractices = bestPractices;
+    Object.defineProperty(c, "_useCases", { value: useCases, enumerable: false });
+  }
 
   const which = JSON.parse(readFileSync(r("docs/which-one.json"), "utf8"));
   // The component's own words and no others: two versions of them drift apart, and an agent reads both.
@@ -540,7 +549,7 @@ export async function collect() {
   }
   return {
     $schema: "./components.schema.json", package: NAME, version: VERSION,
-    files: { llms: "llms.txt", llmsFull: "llms-full.txt", docs: "docs/<tag>.md", customElements: "custom-elements.json", css: "agentic-ui.css", agents: "AGENTS.md" },
+    files: { llms: "llms.txt", llmsFull: "llms-full.txt", docs: "docs/<tag>.md", bestPractices: "docs/best-practices.md", customElements: "custom-elements.json", css: "agentic-ui.css", agents: "AGENTS.md" },
     imports: IMPORTS, cdn, states: stateList, flowEvents: FLOW_EVENTS, whichOne, lookAlikes: which.lookAlikes, components,
   };
 }
@@ -588,6 +597,49 @@ function fieldRows(schema) {
   return rows;
 }
 
+/** Why this component, case by case, and what to do and not to do with it. */
+function bestPracticesMd(c) {
+  const b = c.bestPractices;
+  return [
+    table(["The user says", "What is going on", `Why ${c.name}`, "The closest wrong choice", "What to pass"], b.examples.map((e) => [`"${e.ask}"`, e.when, e.why, `**${e.not.name}**: ${e.not.why}`, code(e.props)])),
+    "",
+    ...b.do.map((x) => `- **Do:** ${x}`),
+    ...b.dont.map((x) => `- **Don't:** ${x}`),
+    "",
+    ...(b.onPhone ? [`**On a phone:** ${b.onPhone}`, ""] : []),
+    `**With other components:** it can be one part of a flow; which flow is your decision. It gives back: ${b.withOthers.gives} Often with: ${b.withOthers.often.map((o) => `**${o.name}** (${o.for})`).join(", ")}.`,
+  ];
+}
+
+/** Every use case of every component on one page, to read whole before choosing. */
+function bestPracticesPage(json) {
+  const groups = [
+    ["Show information", (c) => c.surface === "card" && c.kind === "read-only"],
+    ["Ask the user", (c) => c.surface === "card" && c.kind !== "read-only"],
+    ["Work on it together, in a canvas (desktop only)", (c) => c.surface === "canvas"],
+  ];
+  const ordered = json.whichOne.map((p) => json.components.find((c) => c.name === p.name)).filter(Boolean);
+  return [
+    `# Which component, and why (${NAME} ${VERSION})`,
+    "",
+    section("choosing.md", json),
+    "",
+    "## One action or several",
+    "",
+    section("one-action-or-several.md", json),
+    "",
+    ...groups.flatMap(([title, has]) => [
+      `## ${title}`,
+      "",
+      table(["The user says", "Use", "Why", "Not"], ordered.filter(has).flatMap((c) => c.bestPractices.examples.map((e) => [`"${e.ask}"`, `**${c.name}**`, e.why, `**${e.not.name}**: ${e.not.why}`]))),
+      "",
+    ]),
+    "## Look-alikes, told apart",
+    "",
+    lookAlikesMd(json),
+  ].join("\n").trimEnd() + "\n";
+}
+
 function componentMd(c, level = 1) {
   const h = (n) => "#".repeat(level + n - 1);
   const kind = c.surface === "canvas" ? "canvas" : `${c.kind} card`;
@@ -602,6 +654,10 @@ function componentMd(c, level = 1) {
     "",
     ...(c.webmcp ? [`**WebMCP:** ${c.name === "Confirm" ? "an agent outside the page can ask this, and the user answers." : "an agent outside the page can fill this card in, and the user presses the button; with `webmcp={{ submit: true }}` the agent sends it too."} On by default; \`webmcp={false}\` turns it off. See WebMCP in \`AGENTS.md\`.`, ""] : []),
     `Types: \`${c.types.data}\` (data), \`${c.types.props}\` (props)${c.types.result ? `, \`${c.types.result}\` (what onSubmit gives)` : ""}, from \`${IMPORTS.core}\`. JSON Schema of the data: \`components.json\` → \`${c.name}\` → \`data\`; check data with \`validate("${c.name}", data)\`.`,
+    "",
+    `${h(2)} Best practices`,
+    "",
+    ...bestPracticesMd(c),
     "",
     `${h(2)} Data`,
     "",
@@ -710,6 +766,8 @@ const plainSentence = (text) => {
 const section = (file, json) => readFileSync(r("docs/sections", file), "utf8").trim()
   .replace(/\{\{(\w+)(?::([\w.-]+))?\}\}/g, (_all, key, arg) => (key === "agents" || key === "themes" ? pagesOf(key).map((p) => `- ${p.title}: \`docs/${key}/${p.file}\``).join("\n") : cdnValue(json, key, arg)));
 
+const lookAlikesMd = (json) => json.lookAlikes.map((g) => `- **${g.components.join(" vs ")}**: ${g.rule}`).join("\n");
+
 function whichOneMd(json) {
   const row = (p) => {
     const c = json.components.find((x) => x.name === p.name);
@@ -717,13 +775,13 @@ function whichOneMd(json) {
     return [`**${c.name}**`, `${code(`<${c.tag}>`)}${c.card ? `, optional chat box: ${code(`<${c.card.tag}>`)} (\`${c.card.name}\`)` : ""}`, c.surface === "canvas" ? "canvas, desktop only" : `${c.kind} card`, c.whenToUse, c.whenNotToUse, code(c.docs)];
   };
   return [
-    "Pick by the user's question and what the answer needs.",
+    "Pick by the user's question and what the answer needs. Read `docs/best-practices.md` first: every use case, with why it is this component and not the closest other one.",
     "",
     table(["Component", "Tag", "Kind", "Use it when", "Not when (use instead)", "Docs"], json.whichOne.map(row)),
     "",
     "Look-alikes, told apart:",
     "",
-    ...json.lookAlikes.map((g) => `- **${g.components.join(" vs ")}**: ${g.rule}`),
+    lookAlikesMd(json),
   ].join("\n");
 }
 
@@ -753,9 +811,10 @@ function llms(json) {
   return [
     `# ${NAME} ${VERSION}`, "",
     `> UI components for conversation and canvas, built for AI agents: chat cards and canvases, as JS, \`<aui-…>\` web components and React.`, "",
-    "Read the guide first, then the page of each component you use.", "",
+    "Read the guide first, then choose with the use cases, then read the page of each component you use.", "",
     "## Start", "",
-    link("Guide", "AGENTS.md", "which component to use, imports, common mistakes, connecting it to your agent, theme, WebMCP, tests."), "",
+    link("Guide", "AGENTS.md", "which component to use, imports, common mistakes, connecting it to your agent, theme, WebMCP, tests."),
+    link("Which component, and why", json.files.bestPractices, "every use case in one table: what the user says, the component, why, and why not the closest other one."), "",
     "## Components", "",
     ...json.whichOne.map((p) => json.components.find((c) => c.name === p.name)).filter(Boolean).map((c) => link(c.name, c.docs, c.whenToUse)), "",
     "## Agent frameworks", "", ...pages("agents"), "",
@@ -769,7 +828,7 @@ function llms(json) {
 
 function llmsFull(json) {
   return [
-    header(json, `Machine-readable: \`components.json\` (next to this file; its JSON Schema is \`components.schema.json\`). One page per component: \`docs/<tag>.md\`. One per agent framework: \`docs/agents/\`. Your app's theme (shadcn/ui, Tailwind, MUI, CSS variables): \`docs/themes/\`. Web-components manifest: \`custom-elements.json\`.`),
+    header(json, `Machine-readable: \`components.json\` (next to this file; its JSON Schema is \`components.schema.json\`). Every use case on one page: \`docs/best-practices.md\`. One page per component: \`docs/<tag>.md\`. One per agent framework: \`docs/agents/\`. Your app's theme (shadcn/ui, Tailwind, MUI, CSS variables): \`docs/themes/\`. Web-components manifest: \`custom-elements.json\`.`),
     "",
     sharedSections(json),
     "## Components",
@@ -781,9 +840,10 @@ function llmsFull(json) {
 function agents(json) {
   return [
     header(json, [
-      `This guide is in the package (\`node_modules/${NAME}/AGENTS.md\`), so it fits the version you have installed. Read it first, then the page of each component you use. Next to this file:`,
+      `This guide is in the package (\`node_modules/${NAME}/AGENTS.md\`), so it fits the version you have installed. Read it first, then choose with \`docs/best-practices.md\`, then read the page of each component you use. Next to this file:`,
       "",
-      "- `docs/<tag>.md`: one page per component, with its data, props, events, labels and snippets.",
+      "- `docs/best-practices.md`: which component for which request, and why. Read it before you choose one.",
+      "- `docs/<tag>.md`: one page per component, with when and why to use it, its data, props, events, labels and snippets.",
       "- `components.json`: the same as JSON, with each component's data and props as JSON Schema (validates against `components.schema.json`).",
       "- `docs/agents/`: one page per agent framework, with code that runs.",
       "- `docs/themes/`: your app's theme, set once: shadcn/ui, Tailwind, MUI, CSS variables.",
@@ -867,6 +927,11 @@ export async function generate(out = OUT, agentsFile = AGENTS, readmeFile = READ
   writeFileSync(join(out, "llms.txt"), llms(json));
   writeFileSync(join(out, "llms-full.txt"), llmsFull(json));
   for (const c of json.components) writeFileSync(join(out, "docs", `${c.tag}.md`), componentMd(c).replace(/\n{3,}/g, "\n\n").trimEnd() + "\n");
+  writeFileSync(join(out, json.files.bestPractices), bestPracticesPage(json));
+  for (const c of json.components) for (const [file, props] of Object.entries(c._useCases)) {
+    mkdirSync(dirname(join(out, file)), { recursive: true });
+    writeFileSync(join(out, file), JSON.stringify(props, null, 2) + "\n");
+  }
   // The framework and theme pages as they are in the repo; a link out of docs/ (to examples/) goes to GitHub, where that code is.
   for (const dir of ["agents", "themes"]) mkdirSync(join(out, "docs", dir), { recursive: true });
   for (const dir of ["agents", "themes"]) for (const p of pagesOf(dir)) writeFileSync(join(out, "docs", dir, p.file), p.text.replace(/\]\(\.\.\/\.\.\//g, `](${REPO}/tree/main/`));

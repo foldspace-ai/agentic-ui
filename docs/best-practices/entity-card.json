@@ -1,0 +1,55 @@
+{
+  "examples": [
+    {
+      "id": "account",
+      "why": "The user named one customer. They get the facts they would open the record for, and the way to open it.",
+      "not": {
+        "name": "RecordsList",
+        "why": "It is for several records, with one line for each. Here one record needs more than a line."
+      }
+    },
+    {
+      "id": "contact",
+      "why": "The answer is one person and how to reach them. The email and the phone number can be pressed.",
+      "not": {
+        "name": "Picker",
+        "why": "It asks the user to choose. There is one right person, so there is nothing to choose."
+      }
+    },
+    {
+      "id": "order",
+      "why": "The user asks where one thing stands. Its status is on top and the facts that explain it are below.",
+      "not": {
+        "name": "Timeline",
+        "why": "It tells the whole story, step by step. The user asked where the order is now."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Show the four to six facts that fit the question first, not every field you have.",
+    "Set the status, so the user sees where the record stands before reading.",
+    "Link to the record in your app for everything else."
+  ],
+  "dont": [
+    "Use it to change a record. That is FormApproval.",
+    "Guess which record the user means when several fit. Ask with a Picker first."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user only reads it.",
+    "often": [
+      {
+        "name": "Picker",
+        "for": "before it, when a name fits several records"
+      },
+      {
+        "name": "FormApproval",
+        "for": "after it, when the user wants to change something"
+      },
+      {
+        "name": "Timeline",
+        "for": "when the user asks how it got there"
+      }
+    ]
+  }
+}

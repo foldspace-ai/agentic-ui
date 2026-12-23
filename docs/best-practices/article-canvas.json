@@ -1,0 +1,42 @@
+{
+  "examples": [
+    {
+      "id": "help-article",
+      "why": "The agent writes, the user changes words and asks for more, over several turns. They work on the same text.",
+      "not": {
+        "name": "CustomCanvas",
+        "why": "It is for a page of mixed blocks. This is prose, with an editor made for it."
+      }
+    },
+    {
+      "id": "release-note",
+      "why": "It is short, but the wording matters and the user will change it before it goes out.",
+      "not": {
+        "name": "FormApproval",
+        "why": "A text box in a form has no headings, lists or links."
+      }
+    }
+  ],
+  "states": [
+    "published"
+  ],
+  "do": [
+    "Write a full first version. The user finds it easier to change than to start.",
+    "Keep the id of a block when you rewrite it, so the user sees what changed.",
+    "Change only the part the user asked about."
+  ],
+  "dont": [
+    "Use it for a text the user only reads. Say it in the chat.",
+    "Rewrite what the user wrote without being asked."
+  ],
+  "withOthers": {
+    "gives": "The article as the user left it, and that it was published.",
+    "often": [
+      {
+        "name": "Confirm",
+        "for": "after it, when it is sent to many people"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Put the draft in the chat and change it there, or continue on a computer."
+}

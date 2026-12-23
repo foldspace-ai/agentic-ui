@@ -1,0 +1,45 @@
+{
+  "examples": [
+    {
+      "id": "webhook",
+      "why": "Several choices in groups that follow each other: where, what, how. Small steps, then everything on one page before it is created.",
+      "not": {
+        "name": "FormApproval",
+        "why": "All the choices at once are a wall, and the user can't see which ones belong together."
+      }
+    },
+    {
+      "id": "weekly-report",
+      "why": "Several choices with good defaults. The user goes through with Next and changes only what they want.",
+      "not": {
+        "name": "Picker",
+        "why": "It asks one question. Here there are several, and they belong together."
+      }
+    }
+  ],
+  "states": [
+    "answered"
+  ],
+  "do": [
+    "Group the questions by what they are about, two or three in a step.",
+    "Give every field the best default you know.",
+    "Say in the option's description what it means, when the word alone isn't clear."
+  ],
+  "dont": [
+    "Use it when the agent already knows most answers. That is FormApproval.",
+    "Make a step for each field."
+  ],
+  "withOthers": {
+    "gives": "Every answer by field id after the review, or that the user closed it.",
+    "often": [
+      {
+        "name": "Confirm",
+        "for": "only when what comes next is a different change, as the review already asks"
+      },
+      {
+        "name": "JobProgress",
+        "for": "after it, when the setup takes time"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "examples": [
+    {
+      "id": "move-plan",
+      "why": "A plan mixes text, facts, things to do and a decision. None of the other canvases has all of these.",
+      "not": {
+        "name": "ArticleCanvas",
+        "why": "It is for prose. A plan has things to tick off and values to fill in."
+      }
+    },
+    {
+      "id": "meeting",
+      "why": "Who was there, what was decided, who does what. The user corrects it in place before it is shared.",
+      "not": {
+        "name": "ArticleCanvas",
+        "why": "The to-dos and the facts would be plain text, and nobody could tick them off."
+      }
+    },
+    {
+      "id": "health-check",
+      "why": "Several findings, each in the color of how bad it is, with buttons for what to do next. The user reads them while they ask about one.",
+      "not": {
+        "name": "ReportCanvas",
+        "why": "It is for numbers over a period. These are findings in words."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Check the other canvases first: the agent knows better how to work in those.",
+    "Tell the agent in your prompt which blocks it may change.",
+    "Keep the id of a block when you change it."
+  ],
+  "dont": [
+    "Build a form or a table from its blocks. Use FormCanvas or TableCanvas.",
+    "Use it for an answer nobody will edit or come back to."
+  ],
+  "withOthers": {
+    "gives": "The blocks as the user left them, and the button they pressed.",
+    "often": [
+      {
+        "name": "Confirm",
+        "for": "after a button that starts something big"
+      },
+      {
+        "name": "FormApproval",
+        "for": "to create a record from what was decided"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Give the short version in the chat, and continue on a computer."
+}

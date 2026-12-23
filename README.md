@@ -12,7 +12,7 @@ fill it, and draws its own loading, empty and error states. One contract, four w
 call, an import map, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
 and no inline styles (it runs under a strict Content-Security-Policy).
 
-This README describes version 0.2.0. Components in it:
+This README describes version 0.3.0. Components in it:
 
 | Component | Tag | Kind | Use it when |
 |---|---|---|---|
@@ -47,15 +47,15 @@ npm install @foldspace_npm/agentic-ui
 ```
 
 Without a bundler, serve the files of the package's `cdn/` folder from your own server. No other domain is involved, so your Content-Security-Policy stays as it is. Copy
-`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.2.0/`, or wherever your app keeps static files. The snippets
-below load them from `/agentic-ui/0.2.0/`, with these integrity hashes (change the path if yours is another):
+`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.3.0/`, or wherever your app keeps static files. The snippets
+below load them from `/agentic-ui/0.3.0/`, with these integrity hashes (change the path if yours is another):
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `/agentic-ui/0.2.0/agentic-ui.css` | `sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.2.0/agentic-ui.js` | `sha384-bPgkw4lf87jCeiIyVsEIsYZ1JzYh7O4tVcSupBMoQFCidTsYL3pcljPGg1Q348Zo` |
-| ES module | `/agentic-ui/0.2.0/agentic-ui.mjs` | `sha384-D4XM3BGGLinKuNWk7qtjcwTJAFbRLtfgZyEeBxYjySbVqNBxfkGsYYoda8rM1lQM` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.2.0/agentic-ui-inline.mjs` | `sha384-WUuGlav+ay0L1GnJm0qr0nRHkMsoqIOHw6nQp8iiokuqasJYj2PSvy40AZ8S3gub` |
+| Styles | `/agentic-ui/0.3.0/agentic-ui.css` | `sha384-C54dtVkIpNuJ3+fAfVv2H/gPUG/XT7E1Cl5uYiYlByd3OA8b1FJCzNqmHj+T7q29` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.3.0/agentic-ui.js` | `sha384-vDUKcSdI2awLSouVBLaZVUD0asA1xLdp7zgxMJJ3zDi3lFNyvv1cgyWBTqReFi2x` |
+| ES module | `/agentic-ui/0.3.0/agentic-ui.mjs` | `sha384-C3q0DufJAYgMpdL6bFCVX5ruzmV77UNonKgIq+4zVYQ2MovKRSWD2R8FPcxgjmp0` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.3.0/agentic-ui-inline.mjs` | `sha384-WCp5xnisMXG5D4N5OqDLUujQ6Jh6gu1/tZZPtIZATlW1+lZs6iioRi+buopO8RSZ` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -67,8 +67,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.2.0/agentic-ui.css" integrity="sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.2.0/agentic-ui.js" integrity="sha384-bPgkw4lf87jCeiIyVsEIsYZ1JzYh7O4tVcSupBMoQFCidTsYL3pcljPGg1Q348Zo" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-C54dtVkIpNuJ3+fAfVv2H/gPUG/XT7E1Cl5uYiYlByd3OA8b1FJCzNqmHj+T7q29" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.3.0/agentic-ui.js" integrity="sha384-vDUKcSdI2awLSouVBLaZVUD0asA1xLdp7zgxMJJ3zDi3lFNyvv1cgyWBTqReFi2x" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -161,11 +161,11 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 **3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.2.0/agentic-ui.css" integrity="sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-C54dtVkIpNuJ3+fAfVv2H/gPUG/XT7E1Cl5uYiYlByd3OA8b1FJCzNqmHj+T7q29" crossorigin="anonymous">
 <script type="importmap">
   {
-    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.2.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.2.0/agentic-ui.mjs": "sha384-D4XM3BGGLinKuNWk7qtjcwTJAFbRLtfgZyEeBxYjySbVqNBxfkGsYYoda8rM1lQM" }
+    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.3.0/agentic-ui.mjs" },
+    "integrity": { "/agentic-ui/0.3.0/agentic-ui.mjs": "sha384-C3q0DufJAYgMpdL6bFCVX5ruzmV77UNonKgIq+4zVYQ2MovKRSWD2R8FPcxgjmp0" }
   }
 </script>
 
@@ -321,7 +321,7 @@ A read-only card (KpiTiles) has no answer: let the agent go on. Each component's
 what to pass on.
 
 Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline`, or, without a
-bundler, from the one file `/agentic-ui/0.2.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
+bundler, from the one file `/agentic-ui/0.3.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
 `mount` your `nonce` if your Content-Security-Policy needs one).
 
 **Building a Foldspace agent?** These components have built-in support in the Foldspace SDK; you don't need this section.

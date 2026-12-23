@@ -1,0 +1,51 @@
+{
+  "examples": [
+    {
+      "id": "deal",
+      "why": "\"What happened\" is a story in order: who did what, and what changed. The newest is on top.",
+      "not": {
+        "name": "EntityCard",
+        "why": "It shows how the deal is now, not how it got there."
+      }
+    },
+    {
+      "id": "ticket",
+      "why": "The customer, the team and the system all did something. The order explains why the ticket is where it is.",
+      "not": {
+        "name": "RecordsList",
+        "why": "It is for many records with a line each. These are events of one ticket."
+      }
+    },
+    {
+      "id": "access",
+      "why": "The user needs to know who, when, and from what to what. Each event has the old and the new value.",
+      "not": {
+        "name": "DataTable",
+        "why": "Before, after and who would be columns to read across. Here the order in time matters most."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Leave out events that don't help to answer, such as automatic saves.",
+    "Give the old and the new value in changes, not in the sentence.",
+    "Say in the footer how far back it goes."
+  ],
+  "dont": [
+    "Mix events of several records.",
+    "Use it for the next steps. It is about what already happened."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user only reads it.",
+    "often": [
+      {
+        "name": "EntityCard",
+        "for": "for how the record is now"
+      },
+      {
+        "name": "FormApproval",
+        "for": "when the user wants to put a value back"
+      }
+    ]
+  }
+}

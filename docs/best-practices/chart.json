@@ -1,0 +1,59 @@
+{
+  "examples": [
+    {
+      "id": "revenue",
+      "why": "\"How is it doing\" over a year is a shape: up, down, better than last year. One look at the line says it.",
+      "not": {
+        "name": "KpiTiles",
+        "why": "It gives the number of today and hides how it got there."
+      }
+    },
+    {
+      "id": "signups",
+      "why": "It is a total and what it is made of, week by week. Stacked bars show both together.",
+      "not": {
+        "name": "DataTable",
+        "why": "The user would have to add up and compare the numbers in their head."
+      }
+    },
+    {
+      "id": "plans",
+      "why": "These are parts of one whole, and there are only a few. A donut shows which one is the biggest.",
+      "not": {
+        "name": "KpiTiles",
+        "why": "Separate numbers don't show that they add up to all the accounts."
+      }
+    },
+    {
+      "id": "costs",
+      "why": "The question is how much more. The line against last year shows the gap and when it opened.",
+      "not": {
+        "name": "ReportCanvas",
+        "why": "It is for several numbers with findings. One trend fits in the chat."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Line for a trend, bars for amounts per period or category, donut for parts of a whole.",
+    "Add the period before as the compare series when the user asks how it is going.",
+    "Use null for a missing value, so it is a gap and not a zero."
+  ],
+  "dont": [
+    "Draw more than three series. Ask which ones matter, or use a table.",
+    "Use a chart when the user needs the exact values to look something up."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user only reads it.",
+    "often": [
+      {
+        "name": "KpiTiles",
+        "for": "for the headline numbers around it"
+      },
+      {
+        "name": "DataTable",
+        "for": "for the exact values behind it"
+      }
+    ]
+  }
+}
