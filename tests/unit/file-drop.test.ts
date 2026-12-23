@@ -71,6 +71,25 @@ describe("FileDrop, the area", () => {
     expect(onFiles.mock.calls).toEqual([[[PHOTO], { from: "drop", folders: 1 }]]);
   });
 
+  it("a dropped folder gives the files in it, also in its folders, without hidden ones; and says how many came from folders", async () => {
+    const { onFiles, root } = show();
+    const leaf = (f: File) => ({ isFile: true, isDirectory: false, name: f.name, file: (ok: (f: File) => void) => ok(f) });
+    const dir = (name: string, ...inside: object[]) => {
+      let read = false;
+      return { isFile: false, isDirectory: true, name, createReader: () => ({ readEntries: (ok: (e: object[]) => void) => { ok(read ? [] : inside); read = true; } }) };
+    };
+    const hidden = new File(["x"], ".DS_Store"), deep = new File(["x"], "deep.png");
+    const e = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(e, "dataTransfer", { value: { types: ["Files"], files: [], items: [
+      { kind: "file", getAsFile: () => PHOTO, webkitGetAsEntry: () => leaf(PHOTO) },
+      { kind: "file", getAsFile: () => null, webkitGetAsEntry: () => dir("shots", leaf(hidden), dir("more", leaf(deep))) },
+    ] } });
+    root.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(onFiles.mock.calls).toEqual([[[PHOTO, deep], { from: "drop", folders: 1, folderFiles: 1 }]]);
+  });
+
   it("text dragged over it, or pasted, is not a file: it is left alone", () => {
     const { area, onFiles, root } = show();
     for (const type of ["dragover", "drop", "paste"]) {

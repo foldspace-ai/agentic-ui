@@ -153,7 +153,7 @@ aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; w
   .aui-job__toggle .aui-job__stepTag { flex: none; align-self: center; margin: 0; }
   .aui-job__show { flex: none; font-weight: 500; color: var(--k-primary); }
   .aui-job__toggle .aui-job__mark { flex: none; width: 16px; height: 16px; font-size: 10px; }
-  .aui-job__fold .aui-job__steps { max-height: 320px; margin: 0; padding: 10px var(--k-pad) 12px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-block-start: 1px solid var(--k-divider); }
+  .aui-job__fold .aui-job__steps { margin: 0; padding: 10px var(--k-pad) 12px; border-block-start: 1px solid var(--k-divider); }
   .aui-job__stepDetail { font-size: .92em; }
 
   .aui-job__actions { margin-block-start: 12px; padding-block: 10px; background: none; }

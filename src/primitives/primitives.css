@@ -363,7 +363,9 @@
 }
 
 /* A card that waits for a choice (src/core/settle.ts): why it failed, and the line it becomes after the answer. */
-.aui-outcome__list { width: 100%; margin: 2px 0 0; padding: 0; list-style: none; max-height: 168px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-block: 1px solid var(--k-divider); }
+.aui-outcome__list { width: 100%; margin: 2px 0 0; padding: 0; list-style: none; border-block: 1px solid var(--k-divider); }
+.aui-outcome__pages { width: 100%; }
+.aui-outcome__pages .aui-pager { padding-inline: 0; }
 .aui-outcome__row { display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: space-between; padding: 7px 0; overflow-wrap: anywhere; }
 .aui-outcome__row + .aui-outcome__row { border-block-start: 1px solid var(--k-divider); }
 .aui-outcome__row small { font-size: .96em; color: var(--k-text-2); }
@@ -380,3 +382,7 @@
 .aui-choice__text .aui-card__sub { margin-block-start: 1px; }
 .aui-choice__end { flex: none; font-weight: 600; white-space: nowrap; }
 .aui-choice__end small { font-weight: 400; font-size: .86em; color: var(--k-text-2); }
+
+/* A card that keeps its height while the user works in it (core/keep-height.ts): the room goes above its buttons. */
+.aui-card[data-held] { display: flex; flex-direction: column; }
+.aui-card[data-held] > :is(footer, .aui-formbar):last-child { margin-block-start: auto; }

@@ -2,11 +2,20 @@
 aui-file-upload { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
 .aui-file-upload__header { margin-block-end: 10px; }
 .aui-file-upload__note { margin: 0 0 10px; color: var(--k-text-2); overflow-wrap: anywhere; }
-.aui-file-upload__template { margin-block-end: 8px; padding: 0; white-space: normal; text-align: start; }
+.aui-file-upload__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.aui-file-upload__steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.aui-file-upload__n {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-block-start: 7px; border-radius: 50%;
+  background: var(--k-tint-2); color: var(--k-text); font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.aui-file-upload__template { justify-content: flex-start; width: 100%; white-space: normal; text-align: start; }
 .aui-file-upload__error:not([hidden]) { margin-block-start: 10px; }
 
-.aui-file-upload__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-block-start: 12px; }
+/* One row, always: Cancel and the main button. What the files are doing is on the line above. */
+.aui-file-upload__actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-block-start: 8px; }
+.aui-file-upload__state { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: max(24px, var(--k-target) - 12px); margin-block-start: 10px; }
 .aui-file-upload__status { flex: 1 1 auto; min-width: 0; font-size: .96em; color: var(--k-text-2); font-variant-numeric: tabular-nums; }
-.aui-file-upload__stop { margin-inline-end: auto; }
+.aui-file-upload__stop { flex: none; }
+.aui-file-upload__files .aui-pager { padding-inline: 0; }
 
 .aui-file-upload__sk-drop { display: grid; justify-items: center; gap: 8px; padding: 18px 12px; border: 1.5px dashed var(--k-border); border-radius: var(--k-r-md); }

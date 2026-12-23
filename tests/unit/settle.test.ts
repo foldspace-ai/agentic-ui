@@ -224,7 +224,10 @@ describe("partly done, and never more than the app said", () => {
     const { handle } = await go({ onSubmit });
     expect(said()).toContain("120 of 200 done");
     expect(said()).toContain("80 didn't go through.");
-    expect(el.querySelectorAll(".aui-outcome__row")).toHaveLength(51); // 50 rows and one line for the rest
+    // Five on a page, with arrows; nothing scrolls in the card. 50 of them can be paged through, and the rest are counted.
+    expect([el.querySelectorAll(".aui-outcome__row").length, el.querySelector(".aui-outcome .aui-pager [role=status], .aui-receipt .aui-pager [role=status]")?.textContent]).toEqual([5, "1–5 of 50"]);
+    click(el.querySelector(".aui-pager__next"));
+    expect(el.querySelector(".aui-outcome__row")!.textContent).toBe("Row 6");
     expect(said()).toContain("and 30 more");
     expect(handle.screen().text).toBe('120 of 200 in "Add" went through. Not these: Row 1, Row 2, Row 3, Row 4, Row 5, Row 6, Row 7, Row 8, Row 9, Row 10, and 70 more.');
     click(button("Try these 80 again"));

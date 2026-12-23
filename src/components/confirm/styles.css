@@ -45,3 +45,5 @@ aui-confirm { display: block; width: 100%; width: -webkit-fill-available; width:
 .aui-confirm__actions > .aui-bone { height: var(--k-target); min-width: 72px; }
 .aui-confirm__actions > .aui-bone + .aui-bone { min-width: 120px; }
 .aui-confirm .aui-state--error .aui-card__head { margin-block-end: 14px; }
+
+.aui-confirm__seen { margin: 0; padding-block: 6px 0; text-align: end; color: var(--k-text-2); font-size: .93em; }

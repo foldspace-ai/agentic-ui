@@ -2,6 +2,7 @@ import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
+import { keepHeight } from "../../core/keep-height.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { focusIn, focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
@@ -11,9 +12,9 @@ import { renderState } from "../../core/state.ts";
 import type { IconName, RenderContext, ScreenState } from "../../core/types.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, moreWords, recordHead } from "../../primitives/RecordCard.ts";
+import { Pages, keepPageHeight, pagesOf } from "../../primitives/Pages.ts";
+import { firstOf, pageWords, recordHead } from "../../primitives/RecordCard.ts";
 import { SearchField } from "../../primitives/SearchField.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { TextField } from "../../primitives/TextField.ts";
@@ -36,7 +37,10 @@ interface View extends Asking<Ctx, PickerResult> {
   chosen?: string[];
   query: string;
   /** All options show, in a chat. */
-  open?: boolean;
+  /** The page of options that shows in a chat, from 1. */
+  page?: number;
+  /** The height of a full page of options. */
+  hold: { height?: number };
   /** They are writing their own answer. */
   writing?: boolean;
   own: string;
@@ -115,9 +119,11 @@ function read(v: View) {
   const suggested = usable(texts(d.selected));
   const behind = page ? [] : left.slice(first).filter((o) => suggested.has(o.id));
   const rows = behind.length ? [...behind, ...left.filter((o) => !behind.includes(o))] : left;
-  const count = page || v.open ? rows.length : Math.min(first, rows.length);
+  // A chat shows a page of them; a search starts at its first page.
+  const pages = page ? 1 : pagesOf(rows.length, first), at = Math.min(v.page ?? 1, pages);
+  const from = pages > 1 ? (at - 1) * first : 0, to = pages > 1 ? Math.min(rows.length, at * first) : rows.length, count = to - from;
   const other = d.other && typeof d.other === "object" ? obj<PickerOther>(d.other) : null;
-  return { d, options, n, notShown: all.length - n, multiple, grid, page, max, want, chosen: options.filter((o) => want.has(o.id)), searches, term, rows, first, count, other, writing: !!v.writing && !!other };
+  return { d, options, n, notShown: all.length - n, multiple, grid, page, max, want, chosen: options.filter((o) => want.has(o.id)), searches, term, rows, first, at, from, to, count, other, writing: !!v.writing && !!other };
 }
 
 /** The choice, for an agent outside the page. */
@@ -146,7 +152,9 @@ function tool(v: View): Tool {
         v.writing = false;
         v.query = "";
         const now = read(v);
-        if (now.chosen.some((o) => now.rows.indexOf(o) >= now.count)) v.open = true; // the user sees what they are asked to agree to
+        // The user sees what they are asked to agree to: the page of the first one chosen.
+        const where = now.chosen.length ? now.rows.indexOf(now.chosen[0]!) : -1;
+        if (where >= 0 && (where < now.from || where >= now.to)) v.page = Math.floor(where / now.first) + 1;
       }
       v.error = null;
       v.fields = {};
@@ -163,7 +171,7 @@ function paint(v: View): void {
   offerTool(v, () => tool(v));
   const { ctx, phase } = v;
   const { root, label, part, format } = ctx;
-  const { d, options, n, notShown, multiple, grid, page, max, want, chosen, searches, term, rows, first, other, writing } = read(v);
+  const { d, options, n, notShown, multiple, grid, page, max, want, chosen, searches, term, rows, first, at, other, writing } = read(v);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? (multiple ? "list" : "check")) as IconName;
   const redraw = () => paint(v);
 
@@ -276,7 +284,7 @@ function paint(v: View): void {
       className: part("search"), label: label("searchName"), placeholder: str(d.searchPlaceholder) ?? label("search", { count: format.number(n) }),
       value: v.query, disabled: off, found: term ? rows.length : undefined, total: n,
       labels: { clear: () => label("clearSearch"), found: (p) => label("found", { count: format.number(Number(p.found)), total: format.number(Number(p.total)) }) },
-      onInput: (value) => { v.query = value; redraw(); },
+      onInput: (value) => { v.query = value; v.page = 1; redraw(); },
       attrs: {
         class: part("query"), "aria-controls": v.id,
         onkeydown: (e: KeyboardEvent) => {
@@ -288,14 +296,17 @@ function paint(v: View): void {
         },
       },
     }),
-    ShowMore({
-      className: "aui-rec__edge", label: title || label("searchName"), total: rows.length, first, all: page, open: !!v.open,
-      onToggle: (open) => { v.open = open; redraw(); }, notShown: term ? 0 : notShown, labels: moreWords(ctx),
-      rows: (count) => h("div", {
-        class: `${part("list")}${grid ? " aui-picker__list--grid" : ""}`, id: v.id, role: multiple ? "group" : "radiogroup", "aria-label": title || null, onkeydown,
-      }, rows.slice(0, count).map(draw)),
+    Pages({
+      className: "aui-rec__edge", label: title || label("searchName"), total: rows.length, size: first, all: page, page: at, hold: v.hold, locale: ctx.locale,
+      onPage: (to) => { v.page = to; redraw(); }, notShown: term ? 0 : notShown, labels: pageWords(ctx),
+      rows: (from, to) => [
+        h("div", {
+          class: `${part("list")}${grid ? " aui-picker__list--grid" : ""}`, id: v.id, role: multiple ? "group" : "radiogroup", "aria-label": title || null, onkeydown,
+        }, rows.slice(from, to).map(draw)),
+        // In the list's place, so a search with no result is as tall as one with four.
+        h("p", { class: part("none"), hidden: rows.length > 0 || !term }, !rows.length && term && label("noMatch", { query: v.query.trim() })),
+      ],
     }),
-    h("p", { class: part("none"), hidden: rows.length > 0 || !term }, !rows.length && term && label("noMatch", { query: v.query.trim() })),
     other && h("button", { ...control("input", "other"), class: `aui-more__btn aui-rec__edge ${part("other")}`, type: "button", disabled: off, onclick: () => turn(true) }, str(other.label) ?? label("other")),
   ];
 
@@ -312,6 +323,8 @@ function paint(v: View): void {
         h("span", { class: part("status"), "aria-live": multiple && "polite" }, status),
         cancel, button("submit", str(d.submitLabel) ?? label("submit"), !!one)),
   }));
+  keepPageHeight(root, v.hold);
+  keepHeight(root, ctx.size !== "full");
   // The app's message for the field: the focus goes there after a failure.
   if (v.fields.other) root.querySelector?.(".aui-picker__own input")?.setAttribute("data-field-error", "");
   // A click checks an input by itself, and turns its radio group's others off: what is drawn decides.
@@ -322,7 +335,7 @@ function paint(v: View): void {
 function describe(ctx: Ctx): Partial<ScreenState> {
   const v = views.get(ctx.root);
   if (!v) return {};
-  const { d, options, n, multiple, max, chosen, term, rows, count, writing } = read(v);
+  const { d, options, n, multiple, max, chosen, term, rows, from, to, count, writing } = read(v);
   const where = str(d.title) ? ` in "${d.title}"` : "";
   const result = saved(ctx.props)?.result ?? (v.phase === "done" ? v.result : undefined);
   if (result?.other) return { text: `${who(v)} wrote ${v.byAgent ? "its" : "their"} own answer${where}.` };
@@ -337,7 +350,7 @@ function describe(ctx: Ctx): Partial<ScreenState> {
   const upTo = multiple ? max < n ? ` (up to ${max})` : " (several)" : "";
   return {
     text: `The user is choosing${where}${upTo}; ${count} of ${n} options show${term ? ", filtered by a search" : ""}.${chosen.length ? ` Chosen so far: ${listed("en", chosen.map((o) => o.label))}.` : ""} Nothing is sent yet.`,
-    shown: { options: rows.slice(0, count).map((o) => o.id) },
+    shown: { options: rows.slice(from, to).map((o) => o.id) },
     ...selected,
   };
 }
@@ -381,7 +394,7 @@ export const Picker = /* @__PURE__ */ defineComponent<PickerData, PickerResult, 
   describe,
   render(ctx) {
     let v = views.get(ctx.root);
-    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, PickerResult>(ctx, uid("aui-picker")), query: "", own: "" }));
+    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, PickerResult>(ctx, uid("aui-picker")), query: "", own: "", hold: {} }));
     v.ctx = ctx;
     checkAnswer(v, !!saved(ctx.props), "Picker", "{ selected: string[] } or { cancelled: true }");
     paint(v);

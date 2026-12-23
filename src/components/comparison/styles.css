@@ -8,7 +8,7 @@ aui-comparison { display: block; width: 100%; width: -webkit-fill-available; wid
 .aui-compare__table[data-n="4"] { --n: 4; }
 .aui-compare__table:focus-visible { outline-offset: -2px; }
 /* Positioned, so the words for screen readers scroll with it and don't widen the page. */
-.aui-compare__rows > .aui-more__list { position: relative; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.aui-compare__rows > .aui-pages__list { position: relative; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .aui-compare__row { display: grid; grid-template-columns: var(--cols); border-block-end: 1px solid var(--k-divider); }
 .aui-compare__row:last-child { border-block-end: 0; }
 .aui-compare__row--head { position: sticky; top: 0; z-index: 2; background: var(--k-paper); }

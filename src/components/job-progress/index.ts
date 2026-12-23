@@ -10,7 +10,7 @@ import { renderState } from "../../core/state.ts";
 import type { FailedItem, RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge, type Tone } from "../../primitives/Badge.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { jobProgressLabels, jobProgressParts } from "./labels.ts";
@@ -32,7 +32,10 @@ interface View {
   asking: boolean;
   /** In a chat: the steps, or all that failed, are open. */
   stepsOpen?: boolean;
-  allFailures?: boolean;
+  /** The page of failures that shows in a chat, from 1. */
+  failPage?: number;
+  /** The height of a full page of failures. */
+  failHold?: { height?: number };
   /** onCancel or onRetryJob is on its way: `run` is this one, so that one the job overtook changes nothing. */
   busy?: "cancel" | "retryJob";
   run?: object;
@@ -296,17 +299,17 @@ function steps(v: View, j: Job): Child {
 function failures(v: View, j: Job): Child {
   const { part, label, format, size } = v.ctx;
   if (!j.failures.length || (j.status !== "partial" && j.status !== "failed")) return null;
-  return ShowMore({
-    className: "aui-job__failures", label: label("failures"), total: j.failures.length, notShown: j.moreFailures, first: 3, all: size === "full", open: !!v.allFailures,
-    onToggle: (open) => {
-      v.allFailures = open;
+  return Pages({
+    className: "aui-job__failures", label: label("failures"), total: j.failures.length, notShown: j.moreFailures, all: size === "full", page: v.failPage ?? 1, hold: (v.failHold ??= {}), locale: v.ctx.locale,
+    onPage: (to) => {
+      v.failPage = to;
       paint(v);
     },
     labels: {
-      showAll: ({ total }: { total: number }) => label("showAll", { total: format.number(total) }), showLess: () => label("showLess"),
-      notShown: ({ count: n }: { count: number }) => label("notShown", { count: format.number(n) }),
+      range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next"),
+      notShown: (p) => label("notShown", { count: format.number(Number(p.count)) }),
     },
-    rows: (n) => h("ul", { "aria-label": label("failures") }, j.failures.slice(0, n).map((f) => h("li", { key: f.id, class: part("failure") },
+    rows: (from, to) => h("ul", { "aria-label": label("failures") }, j.failures.slice(from, to).map((f) => h("li", { key: f.id, class: part("failure") },
       Icon("alert", 14), h("span", {}, f.label), f.reason && h("small", {}, f.reason)))),
   });
 }

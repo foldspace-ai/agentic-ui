@@ -529,14 +529,12 @@ describe("FormApproval in a chat: filled fields are lines", () => {
     expect([c.control("stage") === stage, document.activeElement === stage, c.control("name").value]).toEqual([true, true, "Mine"]);
   });
 
-  it("a long form: 7 fields and a button for the rest, never hiding one that needs the user; past 12 it says how many more", () => {
+  it("a long form shows every field in a chat: what the user approves is in front of them, with no button and nothing cut; past 12 it says how many more", () => {
     const fields = Array.from({ length: 15 }, (_, i) => ({ id: `f${i}`, label: `F${i}`, value: `v${i}`, required: i === 10 }));
     fields[10]!.value = "";
     const c = chat({ data: { title: "T", fields } });
-    expect([c.rows().length, c.open()]).toEqual([7, ["f10"]]);
-    expect(c.q(".aui-more__rest").textContent).toBe("and 3 more");
-    click(c.q(".aui-more__btn"));
-    expect([c.rows().length, c.open()]).toEqual([11, ["f10"]]);
+    expect([c.rows().length, c.open(), c.q(".aui-more__btn"), c.q("[data-open]")]).toEqual([11, ["f10"], null, null]);
+    expect(c.q(".aui-pages__rest").textContent).toBe("and 3 more");
   });
 });
 

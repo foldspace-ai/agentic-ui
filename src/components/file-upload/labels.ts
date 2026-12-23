@@ -57,4 +57,4 @@ export const fileUploadLabels = {
   nothing: "No file was added.",
 };
 
-export const fileUploadParts = ["header", "title", "subtitle", "note", "template", "drop", "files", "error", "actions", "status", "stop", "cancel", "submit", "done", "cancelled"] as const;
+export const fileUploadParts = ["header", "title", "subtitle", "note", "steps", "template", "drop", "files", "error", "state", "actions", "status", "stop", "cancel", "submit", "done", "cancelled"] as const;

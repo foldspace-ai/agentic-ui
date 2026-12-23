@@ -11,6 +11,8 @@ export const checklistLabels = {
   selectFound: "Select the {count} shown",
   /** Beside it. {count} */
   count: "{count} selected",
+  /** What pressing the count does, as its tooltip. */
+  showSelected: "Show only the selected",
   /** Under the first rows, when there are more. {total} */
   showAll: "Show all {total}",
   showLess: "Show less",

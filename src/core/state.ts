@@ -18,6 +18,12 @@ export const STATE_LABELS = {
   retrying: "Trying again…",
   retryFailed: "Still not working. Wait a moment and try again.",
   details: "Details",
+  /** Under a long list in a chat: which rows show. {from} {to} {total} */
+  range: "{from}–{to} of {total}",
+  /** The arrow to the page before, for a screen reader. */
+  previous: "Previous page",
+  /** The arrow to the next page, for a screen reader. */
+  next: "Next page",
 } as const;
 
 /** The words of an outcome that isn't simply done, shared by every component the user answers. */

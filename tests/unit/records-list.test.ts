@@ -93,34 +93,36 @@ describe("RecordsList", () => {
   });
 
   const many = (n: number, more: object = {}): RecordsListData => ({ title: "T", records: Array.from({ length: n }, (_, i) => ({ id: `${i}`, title: `R${i}` })), ...more });
-  it("40 records: a chat starts with 5 and a button brings the others in place; a page shows them all", () => {
+  it("40 records: a chat shows 5 on a page with arrows and no \"Show all\" in place; a page shows them all", () => {
     const { el, handle } = mount({ data: many(40), size: "compact" });
-    const button = () => el.querySelector(".aui-more__btn")!;
-    expect([el.querySelectorAll("li").length, button().textContent]).toEqual([5, "Show all 40"]);
-    const third = el.querySelectorAll("li")[2];
-    click(button());
-    expect([el.querySelectorAll("li").length, button().textContent, el.querySelectorAll("li")[2] === third]).toEqual([40, "Show less", true]);
+    const next = () => el.querySelector<HTMLElement>(".aui-pager__next")!;
+    const titles = () => text(el, ".aui-records__recordTitle");
+    expect([titles(), text(el, ".aui-pager [role=status]"), el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([["R0", "R1", "R2", "R3", "R4"], ["1–5 of 40"], null, null]);
+    click(next());
+    expect([titles(), text(el, ".aui-pager [role=status]")]).toEqual([["R5", "R6", "R7", "R8", "R9"], ["6–10 of 40"]]);
     handle.update({ data: many(39) });
-    expect(el.querySelectorAll("li")).toHaveLength(39); // still open
+    expect(titles()[0]).toBe("R5"); // still on their page
+    handle.update({ data: many(7) });
+    expect(titles()).toEqual(["R5", "R6"]); // the last page that exists
     expect(mount({ data: many(40) }).el.querySelectorAll("li")).toHaveLength(40);
-    expect(mount({ data: many(6), size: "compact" }).el.querySelectorAll("li")).toHaveLength(6); // no button for one row more
+    expect(mount({ data: many(6), size: "compact" }).el.querySelectorAll("li")).toHaveLength(6); // no second page for one row
   });
 
   it("what isn't there is said: past 50 records, and past the rows the app sent; with a link to all, the link and the note say it", async () => {
     await captureWarnings(() => {
       const past = mount({ data: many(62) }).el;
-      expect([past.querySelectorAll("li").length, text(past, ".aui-more__rest")]).toEqual([50, ["and 12 more"]]);
+      expect([past.querySelectorAll("li").length, text(past, ".aui-pages__rest")]).toEqual([50, ["and 12 more"]]);
     });
-    expect(text(mount({ data: many(5, { total: 12 }) }).el, ".aui-more__rest")).toEqual(["and 7 more"]);
+    expect(text(mount({ data: many(5, { total: 12 }) }).el, ".aui-pages__rest")).toEqual(["and 7 more"]);
     const { el } = mount({ data: many(20, { total: 120, allHref: "/all" }), size: "compact" });
-    expect([text(el, ".aui-more__rest"), text(el, ".aui-more__btn"), text(el, ".aui-records__showAll"), text(el, ".aui-records__footnote")]).toEqual([[], ["Show 15 more"], ["Show all 120 records"], ["20 of 120"]]);
+    expect([text(el, ".aui-pages__rest"), text(el, ".aui-pager [role=status]"), text(el, ".aui-records__showAll"), text(el, ".aui-records__footnote")]).toEqual([[], ["1–5 of 20"], ["Show all 120 records"], ["20 of 120"]]);
   });
 
   it("tells the agent which records show, by id", () => {
     const { el, handle } = mount({ data: many(40, { total: 120, noun: "deals" }), size: "compact" });
     expect(handle.screen()).toEqual({ component: "RecordsList", phase: "ready", text: "The user sees 5 of 120 deals in \"T\".", shown: { records: ["0", "1", "2", "3", "4"] } });
-    click(el.querySelector(".aui-more__btn"));
-    expect(handle.screen()).toMatchObject({ text: "The user sees 40 of 120 deals in \"T\"." });
+    click(el.querySelector(".aui-pager__next"));
+    expect(handle.screen()).toMatchObject({ text: "The user sees 5 of 120 deals in \"T\".", shown: { records: ["5", "6", "7", "8", "9"] } });
     handle.update({ data: many(0) });
     expect(handle.screen()).toMatchObject({ text: "The user sees \"T\" with no records in it." });
   });

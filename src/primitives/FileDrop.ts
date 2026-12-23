@@ -39,7 +39,29 @@ export interface FileRow {
 }
 
 /** How the files came, and how many folders were dropped with them: a browser can't read those as files. */
-export interface FilesFrom { from: "drop" | "browse" | "paste"; folders: number }
+/** `folders`: how many folders were dropped. `folderFiles`: how many of the files came out of them (not there when none could be read). */
+export interface FilesFrom { from: "drop" | "browse" | "paste"; folders: number; folderFiles?: number }
+
+/** The most files taken out of dropped folders at once. */
+const MAX_FOLDER_FILES = 500;
+/** A dropped file or folder, as the browser gives it. */
+interface Entry { isFile?: boolean; isDirectory?: boolean; name?: string; file?(ok: (f: File) => void, no?: (e: unknown) => void): void; createReader?(): { readEntries(ok: (e: Entry[]) => void, no?: (e: unknown) => void): void } }
+/** The files in a folder and in its folders, without hidden ones (.DS_Store). One that can't be read is skipped. */
+async function filesIn(entry: Entry, out: File[]): Promise<void> {
+  if (out.length >= MAX_FOLDER_FILES) return;
+  if (entry.isFile && entry.file) {
+    if (!entry.name?.startsWith(".")) await new Promise<void>((done) => entry.file!((f) => { out.push(f); done(); }, () => done()));
+    return;
+  }
+  const reader = entry.createReader?.();
+  if (!reader) return;
+  for (;;) {
+    // A folder is read in parts, until a part comes back empty.
+    const part = await new Promise<Entry[]>((done) => reader.readEntries(done, () => done([])));
+    if (!part.length) return;
+    for (const e of part) if (!e.name?.startsWith(".")) await filesIn(e, out);
+  }
+}
 
 export interface FileDropProps {
   /** What the files are for: "Files for the report". */
@@ -117,12 +139,13 @@ export function FileDrop(props: FileDropProps): HTMLElement {
   };
 
   /** The files of a drop or a paste. null: it carries something else, which is not ours. */
-  const carried = (data: DataTransfer | null): { files: File[]; folders: number } | null => {
+  const carried = (data: DataTransfer | null): { files: File[]; folders: Entry[] } | null => {
     if (!data || ![...data.types].includes("Files")) return null;
     const items = [...data.items].filter((i) => i.kind === "file");
-    const folder = (i: DataTransferItem) => !!i.webkitGetAsEntry?.()?.isDirectory;
-    const found = items.length ? items.filter((i) => !folder(i)).map((i) => i.getAsFile()).filter((f): f is File => !!f) : [...data.files];
-    return { files: found, folders: items.filter(folder).length };
+    // Read now: after this event the browser gives the entries no more.
+    const entries = items.map((i) => (i.webkitGetAsEntry?.() ?? null) as Entry | null);
+    const found = items.length ? items.filter((_, at) => !entries[at]?.isDirectory).map((i) => i.getAsFile()).filter((f): f is File => !!f) : [...data.files];
+    return { files: found, folders: entries.filter((x): x is Entry => !!x?.isDirectory) };
   };
   const take = (e: Event, data: DataTransfer | null, from: "drop" | "paste") => {
     const got = carried(data);
@@ -130,7 +153,15 @@ export function FileDrop(props: FileDropProps): HTMLElement {
     // Also while it is off or full: the browser would open the file in place of the page.
     e.preventDefault();
     root(e).removeAttribute("data-over");
-    if (!disabled && (got.files.length || got.folders)) given(root(e), got.files, { from, folders: got.folders });
+    if (disabled || !(got.files.length || got.folders.length)) return;
+    const box = root(e), folders = got.folders.length;
+    // A folder the browser can open gives its files, a moment later; one it can't is only counted.
+    if (!got.folders.some((x) => x.createReader)) return given(box, got.files, { from, folders });
+    const inside: File[] = [];
+    void (async () => {
+      for (const x of got.folders) await filesIn(x, inside);
+      if (box.isConnected) given(box, [...got.files, ...inside], { from, folders, folderFiles: inside.length });
+    })();
   };
 
   const row = (f: FileRow) => {

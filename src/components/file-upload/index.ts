@@ -1,6 +1,7 @@
 import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
+import { keepHeight } from "../../core/keep-height.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
 import { focusIn, focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
@@ -11,7 +12,7 @@ import { Card } from "../../primitives/Card.ts";
 import { drawReceipt } from "../../primitives/draw-receipt.ts";
 import { FileDrop, type FileRow } from "../../primitives/FileDrop.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages, keepPageHeight, pagesOf } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { createUploads, uploadHint, uploadRows, type UploadedFile, type Uploads, type UploadWord } from "../../primitives/upload.ts";
@@ -29,8 +30,10 @@ const FIRST = 4;
 /** The answer, and the files. Both stay when the data changes. */
 interface View extends Asking<Ctx, FileUploadResult> {
   up: Uploads;
-  /** The user opened the whole list. */
-  open: boolean;
+  /** The page of files that shows in a chat, from 1. */
+  page: number;
+  /** The height of a full page of files. */
+  hold: { height?: number };
   /** The last thing dropped was a folder. */
   folder: boolean;
   /** What the app said about files it got, by their id: they aren't sent again. */
@@ -128,17 +131,19 @@ function paint(v: View): void {
     up.remove(id);
   };
 
-  const draw = (count: number) => FileDrop({
+  const draw = (from: number, to: number) => FileDrop({
     className: part("drop"), label: title || label("drop"), hint: uploadHint(rules, word, locale), accept: rules.accept, multiple: rules.maxFiles !== 1,
-    files: rows.slice(0, count), full: up.full(), disabled: off, locale, error: v.folder ? label("folder") : undefined,
+    files: rows.slice(from, to), full: up.full(), disabled: off, locale, error: v.folder ? label("folder") : undefined,
     labels: {
       drop: label("drop"), dropOne: label("dropOne"), browse: label("browse"), ready: label("ready"),
       uploading: (x: unknown) => label("uploading", x), percent: (x: unknown) => label("percent", x),
       remove: (x: unknown) => label("remove", x), cancel: (x: unknown) => label("cancelFile", x), retry: (x: unknown) => label("retryFile", x),
     },
-    onFiles: (files, { folders }) => {
-      v.folder = folders > 0;
+    onFiles: (files, { folders, folderFiles = 0 }) => {
+      // A folder that gave its files is fine. One the browser couldn't open says what to do instead.
+      v.folder = folders > 0 && !folderFiles;
       v.error = null;
+      v.page = Infinity; // to the files that were added: the last page
       up.add(files);
     },
     onRemove: off ? undefined : remove, onRetry: off ? undefined : up.retry,
@@ -151,6 +156,14 @@ function paint(v: View): void {
   // "Stop all" goes when it is pressed, and by itself when one file is left.
   const stopping = focusIn(root)?.closest(".aui-file-upload__stop");
 
+  const pages = all ? 1 : pagesOf(Math.max(1, rows.length), FIRST), page = Math.min(v.page, pages);
+  v.page = page;
+  const files = () => Pages({
+    className: part("files"), label: title || label("drop"), total: Math.max(1, rows.length), size: FIRST, all, page, hold: v.hold, locale, rows: draw,
+    onPage: (to) => { v.page = to; redraw(); },
+    labels: { range: (x) => label("range", x), previous: () => label("previous"), next: () => label("next") },
+  });
+
   patch(root, Card({
     title, subtitle,
     parts: { head: part("header"), title: part("title"), subtitle: part("subtitle") },
@@ -158,26 +171,31 @@ function paint(v: View): void {
     attrs: { "aria-label": title || null, "aria-busy": off && "true", "data-phase": phase },
     body: [
       str(d.note) && h("p", { class: part("note") }, d.note),
-      href && template && h("a", { ...control("leave", "template"), class: `aui-btn aui-btn--link ${part("template")}`, href, target: "_top", download: "" }, Icon("download", 14), template),
-      ShowMore({
-        className: part("files"), label: title || label("drop"), total: Math.max(1, rows.length), first: FIRST, all, rows: draw,
-        open: v.open, onToggle: (open) => { v.open = open; redraw(); },
-        labels: { showAll: (x: unknown) => label("showAll", x), showLess: label("showLess") },
-      }),
+      // A file the user fills in first is step 1, in front of them, and the upload is step 2.
+      href && template
+        ? h("ol", { class: part("steps") },
+          h("li", {}, h("span", { class: "aui-file-upload__n", "aria-hidden": "true" }, n(1)),
+            h("a", { ...control("leave", "template"), class: `aui-btn aui-btn--ghost ${part("template")}`, href, target: "_top", download: "" }, Icon("download", 14), template)),
+          h("li", {}, h("span", { class: "aui-file-upload__n", "aria-hidden": "true" }, n(2)), files()))
+        : files(),
       errorBox(v),
+      // How far the files are, on its own line from the start: the two buttons under it never move.
+      h("div", { class: part("state") },
+        h("span", { class: part("status"), role: "status" }, status),
+        onWay > 1 && !off && h("button", {
+          ...control("input", "stop-all"),
+          class: `aui-btn aui-btn--link ${part("stop")}`, type: "button",
+          onclick: () => up.cancelAll(),
+        }, label("stopAll"))),
     ],
     footer: h("footer", { class: part("actions") },
-      h("span", { class: part("status"), role: "status" }, status),
-      onWay > 1 && !off && h("button", {
-        ...control("input", "stop-all"),
-        class: `aui-btn aui-btn--link ${part("stop")}`, type: "button",
-        onclick: () => up.cancelAll(),
-      }, label("stopAll")),
       cancel,
       h("button", {
         ...control("commit", "submit"), class: `aui-btn aui-btn--primary ${part("submit")}`, type: "button", disabled: off || busy || !ready.length, "aria-busy": sending && "true", onclick: submit,
       }, sending ? [Spinner(), str(d.busyLabel) ?? label("busy")] : str(d.submitLabel) ?? label("submit", { count: total }))),
   }));
+  keepPageHeight(root, v.hold);
+  keepHeight(root, ctx.size !== "full");
   if (stopping && !focusIn(root)) {
     const to = [".aui-drop__area", ".aui-drop__file:is([data-status=uploading], [data-status=waiting])", ".aui-drop__file"];
     focusOn(to.map((x) => root.querySelector<HTMLElement>(x)).find(Boolean));
@@ -248,7 +266,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent<FileUploadData, FileUp
     let v = views.get(root);
     if (!v) {
       const made: View = {
-        ...asking<Ctx, FileUploadResult>(ctx, uid("aui-file-upload")), open: false, folder: false, refused: {},
+        ...asking<Ctx, FileUploadResult>(ctx, uid("aui-file-upload")), page: 1, hold: {}, folder: false, refused: {},
         up: createUploads(() => ({ ...rulesOf(made.ctx.data), onUpload: made.ctx.props.onUpload }), () => paint(made)),
       };
       views.set(root, (v = made));

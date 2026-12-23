@@ -1,7 +1,7 @@
 /* DataTable: one table in every size. What doesn't fit scrolls in the card, with the headers and the rows' names in view. */
 aui-data-table { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
 /* Positioned, so the words for screen readers scroll with it and don't widen the page. */
-.aui-table__rows > .aui-more__list { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.aui-table__rows > .aui-table__scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .aui-table__rows--sk { overflow: hidden; }
 .aui-table__table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .aui-table__table:focus-visible { outline-offset: -2px; }

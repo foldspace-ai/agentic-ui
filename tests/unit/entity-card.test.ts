@@ -71,19 +71,14 @@ describe("EntityCard", () => {
     expect(meters.map((m) => m.querySelector<HTMLElement>("span")!.style.width)).toEqual(["96%", "100%", "0%"]);
   });
 
-  it("12 fields: a chat starts with 6 and a button brings the others; past 12, it says how many more", async () => {
+  it("12 fields: a chat shows all of them, with no button and nothing cut; past 12, it says how many more", async () => {
     const fields = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `F${i}`, value: i }));
     const { el, handle } = mount({ data: { name: "Acme", fields: fields(12) }, size: "compact" });
-    const button = () => el.querySelector(".aui-more__btn")!;
-    expect([text(el, "dt").length, button().textContent]).toEqual([6, "Show all 12"]);
-    expect(handle.screen()).toEqual({ component: "EntityCard", phase: "ready", text: "The user sees \"Acme\" with 6 of 12 fields.", shown: { fields: ["F0", "F1", "F2", "F3", "F4", "F5"] } });
-    click(button());
-    expect([text(el, "dt").length, button().textContent]).toEqual([12, "Show less"]);
+    expect([text(el, "dt").length, el.querySelector(".aui-more__btn"), el.querySelector(".aui-pager"), el.querySelector("[data-open]")]).toEqual([12, null, null, null]);
     expect(handle.screen()).toMatchObject({ text: "The user sees \"Acme\" with 12 of 12 fields." });
-    expect(text(mount({ data: { name: "Acme", fields: fields(12) } }).el, "dt")).toHaveLength(12); // a page
     await captureWarnings(() => {
-      const past = mount({ data: { name: "Acme", fields: fields(15) } }).el;
-      expect([text(past, "dt").length, text(past, ".aui-more__rest")]).toEqual([12, ["and 3 more"]]);
+      const past = mount({ data: { name: "Acme", fields: fields(15) }, size: "compact" }).el;
+      expect([text(past, "dt").length, text(past, ".aui-pages__rest")]).toEqual([12, ["and 3 more"]]);
     });
   });
 
@@ -99,8 +94,6 @@ describe("EntityCard", () => {
     expect(wide(mount({ data: { name: "A", fields: [f("1"), f("2"), f("3")] } }).el)).toEqual([false, false, true]);
     expect(wide(mount({ data: { name: "A", fields: [f("1"), f("2", true), f("3"), f("4")] } }).el)).toEqual([true, true, false, false]);
     const chat = mount({ data: { name: "A", fields: [f("1", true), ..."2345678".split("").map((l) => f(l))] }, size: "compact" }).el;
-    expect(wide(chat)).toEqual([true, false, false, false, false, true]); // the sixth, until the others are there
-    click(chat.querySelector(".aui-more__btn"));
     expect(wide(chat)).toEqual([true, false, false, false, false, false, false, true]);
   });
 

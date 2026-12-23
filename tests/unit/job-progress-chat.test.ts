@@ -25,24 +25,20 @@ afterEach(() => {
 describe("JobProgress: what failed", () => {
   const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, label: `Row ${i + 1}`, reason: "No email address" }));
 
-  it("each failed item with its reason; in a chat the first 3, then all of them, and they stay open through an update", () => {
+  it("each failed item with its reason; in a chat five on a page with arrows, and the page stays through an update", () => {
     const { el, handle } = mount(data("partial", { failures: rows(12) }), { size: "compact" });
     const shown = () => all(el, ".aui-job__failure").map((r) => r.textContent);
-    expect(shown()).toEqual(["Row 1No email address", "Row 2No email address", "Row 3No email address"]);
-    const button = () => el.querySelector<HTMLElement>(".aui-more__btn")!;
-    expect(button().textContent).toBe("Show all 12");
-    click(button());
-    expect(shown()).toHaveLength(12);
-    expect(el.querySelector(".aui-more__list")!.getAttribute("aria-label")).toBe("What failed");
+    expect(shown()).toEqual([1, 2, 3, 4, 5].map((i) => `Row ${i}No email address`));
+    expect([text(el, ".aui-job__failures .aui-pager [role=status]"), el.querySelector(".aui-more__btn"), el.querySelector(".aui-job__failures ul")!.getAttribute("aria-label")]).toEqual(["1–5 of 12", null, "What failed"]);
+    click(all(el, ".aui-job__failures .aui-pager__turn")[1]!);
+    expect(shown()[0]).toBe("Row 6No email address");
     handle.update({ data: data("partial", { failures: rows(11), summary: "One was fixed." }) });
-    expect(shown()).toHaveLength(11);
-    click(button());
-    expect(shown()).toHaveLength(3);
+    expect([shown()[0], text(el, ".aui-job__failures .aui-pager [role=status]")]).toEqual(["Row 6No email address", "6–10 of 11"]);
   });
 
   it("with room they all show; past 200 it says how many more", () => {
     const { el } = mount(data("partial", { failures: rows(260) }));
-    expect([all(el, ".aui-job__failure").length, text(el, ".aui-more__rest"), el.querySelector(".aui-more__btn")]).toEqual([200, "and 60 more", null]);
+    expect([all(el, ".aui-job__failure").length, text(el, ".aui-pages__rest"), el.querySelector(".aui-pager")]).toEqual([200, "and 60 more", null]);
   });
 
   it("a failed job has them too; a job that runs or went well has none; wrong ones are skipped", () => {

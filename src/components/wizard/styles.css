@@ -72,7 +72,6 @@ aui-wizard { display: block; width: 100%; width: -webkit-fill-available; width: 
 
 /* The review: flat groups from edge to edge. In a chat a long one scrolls in itself, so the buttons stay in view. */
 .aui-wizard__review { margin: 10px calc(-1 * var(--k-pad)) -14px; border-block-start: 1px solid var(--k-divider); }
-.aui-wizard[data-size="compact"] .aui-wizard__review { max-height: 272px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .aui-wizard__group { padding: 6px var(--k-pad) 8px; }
 .aui-wizard__group + .aui-wizard__group { border-block-start: 1px solid var(--k-divider); }
 .aui-wizard__ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

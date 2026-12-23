@@ -12,6 +12,14 @@ export const moreWords = ({ label, format }: AnyCtx) => ({
   notShown: (p: { count: number }) => label("notShown", { count: format.number(p.count) }),
 });
 
+/** The pager's words and "and 12 more", from the component's labels. */
+export const pageWords = ({ label, format }: AnyCtx) => ({
+  range: (p: Record<string, unknown>) => label("range", p),
+  previous: () => label("previous"),
+  next: () => label("next"),
+  notShown: (p: Record<string, unknown>) => label("notShown", { count: format.number(Number(p.count)) }),
+});
+
 /** How many rows show first: a button that would bring one row more is not worth its place. */
 export const firstOf = (total: number, first: number): number => (total <= first + 1 ? total : first);
 

@@ -127,20 +127,42 @@ describe("Confirm", () => {
     expect(el.querySelector(".aui-confirm__icon")).not.toBeNull();
   });
 
-  it("a long list of changes: the first 5 and a button for the rest in a chat, all of them in full; past 100 it says how many more", () => {
+  it("a long list of changes turns pages in a chat, with no \"Show all\"; in full they all show; past 100 it says how many more", () => {
     const el = host();
     const many = (n: number) => ({ ...data(), changes: Array.from({ length: n }, (_, i) => ({ field: `Seat ${i + 1}`, to: "Free" })) });
     const rows = () => el.querySelectorAll(".aui-confirm__row").length;
     const handle = Confirm.mount(el, { data: many(12), size: "compact" });
-    expect(rows()).toBe(5);
-    const more = q(el, ".aui-more__btn");
-    expect(more.textContent).toBe("Show all 12");
-    click(more);
-    expect([rows(), q(el, ".aui-more__btn").textContent]).toEqual([12, "Show less"]);
+    expect([rows(), q(el, ".aui-pager [role=status]").textContent, el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([5, "1–5 of 12", null, null]);
+    click(q(el, ".aui-pager__next"));
+    expect([rows(), q(el, ".aui-pager [role=status]").textContent]).toEqual([5, "6–10 of 12"]);
+    // More than 15 changes: 10 on a page, so 100 of them are 10 pages and not 20.
     handle.update({ data: many(130), labels: { notShown: "{count} others" } });
-    expect([rows(), q(el, ".aui-more__rest").textContent]).toEqual([100, "30 others"]);
+    expect([rows(), q(el, ".aui-pages__rest").textContent]).toEqual([10, "30 others"]);
     handle.update({ data: many(12), size: "full" });
-    expect([rows(), el.querySelector(".aui-more__btn")]).toEqual([12, null]);
+    expect([rows(), el.querySelector(".aui-pager")]).toEqual([12, null]);
+  });
+
+  it("nothing is approved unseen: the button waits until every page of changes was on the screen, and says so", () => {
+    const el = host(), onSubmit = vi.fn();
+    const many = { ...data(), changes: Array.from({ length: 14 }, (_, i) => ({ field: `Price ${i + 1}`, from: "$10", to: "$12" })) };
+    Confirm.mount(el, { data: many, size: "compact", onSubmit });
+    const confirm = () => q<HTMLButtonElement>(el, ".aui-confirm__confirm"), seen = () => q(el, ".aui-confirm__seen").textContent;
+    expect([confirm().disabled, seen()]).toEqual([true, "See every page to confirm"]);
+    click(confirm());
+    expect(onSubmit).not.toHaveBeenCalled();
+    click(q(el, ".aui-pager__next"));
+    expect(confirm().disabled).toBe(true);
+    click(q(el, ".aui-pager__next"));
+    expect([confirm().disabled, seen()]).toEqual([false, "You saw all 14"]);
+    // Going back doesn't lock it again.
+    click(q(el, ".aui-pager__turn"));
+    expect(confirm().disabled).toBe(false);
+    click(confirm());
+    expect(onSubmit).toHaveBeenCalledWith({ confirmed: true });
+    // One page, or a page with room for all: nothing to wait for, and no line.
+    const short = host();
+    Confirm.mount(short, { data: data(), size: "compact" });
+    expect([q<HTMLButtonElement>(short, ".aui-confirm__confirm").disabled, short.querySelector(".aui-confirm__seen")]).toEqual([false, null]);
   });
 });
 
