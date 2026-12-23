@@ -58,7 +58,7 @@ export interface DataTableData {
    * @maxItems 200
    */
   rows: Record<string, TableCell>[];
-  /** Rows on a page, where the card has the room of one. A chat starts with 5 at most, and a button for all of them. Default: 5. */
+  /** Rows on a page, with arrows to the others. In a chat 15 at most. Default: 5. */
   pageSize?: number;
   /** The column id the rows start sorted by. Default: as given. */
   sortBy?: string;
