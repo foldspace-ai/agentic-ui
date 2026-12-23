@@ -9,9 +9,9 @@ const ICON = `data:image/svg+xml,${encodeURIComponent(MARK.replace("<svg ", '<sv
 const MODE = `document.documentElement.dataset.mode = (() => { try { return localStorage.getItem("mode"); } catch { return null; } })() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");`;
 
 const GROUPS = [
-  ["Show information", (c) => c.surface !== "canvas" && c.kind === "read-only"],
-  ["Ask the user", (c) => c.surface !== "canvas" && c.kind !== "read-only"],
-  ["Canvas, beside the chat", (c) => c.surface === "canvas"],
+  ["Read-only cards", (c) => c.surface !== "canvas" && c.kind === "read-only"],
+  ["Input cards", (c) => c.surface !== "canvas" && c.kind !== "read-only"],
+  ["Canvas", (c) => c.surface === "canvas"],
 ];
 
 /** A card that is a WebMCP tool. With its words, as the sign is no standard one. */
