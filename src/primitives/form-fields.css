@@ -33,8 +33,7 @@ button.aui-formrow[disabled] { opacity: .55; cursor: default; }
 /* A form in a chat: each filled field is a line, the open ones have their control. */
 .aui-formlines > * + .aui-formfield, .aui-formlines > * + .aui-formrow { border-block-start: 1px solid var(--k-divider); }
 .aui-formlines > .aui-formrow { border-block-end: 0; }
-/* A value the user approves is never cut. */
-.aui-formlines .aui-formrow__value { overflow-wrap: anywhere; }
+.aui-formlines .aui-formrow__value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; }
 .aui-formlines .aui-formrow__value[data-empty] { font-weight: 400; color: var(--k-text-2); }
 .aui-formlines .aui-fieldmark { font-size: 1em; opacity: .85; }
 /* The hint stands at the end of the name's line. */

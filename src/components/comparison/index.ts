@@ -1,3 +1,4 @@
+import { keepHeight } from "../../core/keep-height.ts";
 import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
@@ -204,7 +205,7 @@ function paint(v: View): void {
         }), inside) : inside);
   };
   const table = (shown: Line[]) => h("div", {
-    class: part("table"), id: v.id, role: "table", "aria-label": title || null, "aria-describedby": reason && noteId, "data-n": n,
+    class: part("table"), id: v.id, role: "table", "aria-label": title || null, "aria-describedby": reason && !brief && noteId, "data-n": n,
     // Three columns scroll sideways in a narrow card: with no radio to reach, the table takes the focus for the arrow keys.
     // An open list takes it itself.
     tabindex: n > 2 && !reachable && "0",
@@ -249,7 +250,8 @@ function paint(v: View): void {
   const footnote = str(d.footnote), best = !brief && visible.some((l) => l.top.size);
   const counts = { count: format.number(lines.length - same), total: format.number(lines.length), hidden: format.number(same) };
   const notes = [
-    reason && h("p", { class: part("note"), id: noteId }, h("b", {}, `${rec!.name}: `), reason),
+    // With pages the card has no room for it: the agent says why in its message (see data.recommended).
+    reason && !brief && h("p", { class: part("note"), id: noteId }, h("b", {}, `${rec!.name}: `), reason),
     same > 0 && !chat && h("div", { class: "aui-compare__tools" },
       h("button", {
         ...control("input", "only-differences"), class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
@@ -281,6 +283,7 @@ function paint(v: View): void {
     footer: (choose || way) && h("footer", { class: ["aui-rec__foot", part("footer")] }, cancel || null, choose || way),
   }));
   keepPageHeight(root, state.hold);
+  keepHeight(root, chat);
 }
 
 /** For the agent: the options, the rows that show, and the column the user picked. */

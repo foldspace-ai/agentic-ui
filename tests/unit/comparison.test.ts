@@ -93,7 +93,7 @@ describe("Comparison, read-only", () => {
     expect(marked(none)).toBe(0);
   });
 
-  it("a chat shows the rows that differ first, a page at a time, with the reason and without the switch, the counter or a \"Show all\"", () => {
+  it("a chat shows the rows that differ first, a page at a time, without the reason, the switch, the counter or a \"Show all\"", () => {
     const el = host();
     const card = Comparison.mount(el, { data: plans(), ...still, size: "compact" });
     const labels = () => all(el, ".aui-compare__label").map((l) => l.firstChild!.textContent);
@@ -102,9 +102,8 @@ describe("Comparison, read-only", () => {
     // The one row where the plans are alike comes last.
     expect(labels()).not.toContain("Two-step sign-in");
     expect(all(el, ".aui-compare__group, [role=switch], .aui-compare__count, .aui-compare__legend")).toEqual([]);
-    // The reason answers the question: it shows, and is read out with the table.
-    expect(q(el, ".aui-compare__note").textContent).toContain("Team covers you");
-    expect(document.getElementById(q(el, "[role=table]").getAttribute("aria-describedby")!)!.textContent).toContain("Team covers you");
+    // With pages there is no room for the reason: the agent says it in its message, and the table doesn't point at a note that isn't there.
+    expect([el.querySelector(".aui-compare__note"), q(el, "[role=table]").getAttribute("aria-describedby")]).toEqual([null, null]);
     click(q(el, ".aui-pager__next"));
     expect([labels().length, range(), labels().at(-1)]).toEqual([3, "6–8 of 8", "Two-step sign-in"]);
     radio(el, "business").click();

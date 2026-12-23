@@ -74,3 +74,5 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
 /* States: the options in bones. */
 .aui-picker__sk-option { cursor: default; pointer-events: none; min-height: 48px; }
 .aui-picker__sk-option > .aui-sk-stack { flex: 1; min-width: 0; }
+/* In a chat the count has its own line, always: the two buttons under it never wrap or move. */
+.aui[data-size="compact"] .aui-picker__status { flex-basis: 100%; min-height: 1.45em; }

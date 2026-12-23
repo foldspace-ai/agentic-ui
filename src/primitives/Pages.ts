@@ -1,9 +1,13 @@
 import { h, patch, type Child } from "../core/dom.ts";
-import { Pager, PAGER_LABELS } from "./Pager.ts";
+import { Pager } from "./Pager.ts";
 import { words, type Words } from "./words.ts";
 
+// Written out, not spread from the pager's: a bundler can't drop a spread, and every app would carry these words.
 export const PAGES_LABELS = {
-  ...PAGER_LABELS,
+  /** Which rows show. {from} {to} {total} */
+  range: "{from}–{to} of {total}",
+  previous: "Previous page",
+  next: "Next page",
   /** Rows past the maximum, which no page brings. {count} */
   notShown: "and {count} more",
 };
@@ -43,12 +47,24 @@ export const pageRows = (size: unknown): number => (typeof size === "number" && 
 /** How many pages a list has: a second page that would bring one row is not worth its place. */
 export const pagesOf = (total: number, size: number): number => (total <= size + 1 ? 1 : Math.ceil(total / size));
 
+/** The list each kept height was read from. */
+const live = /* @__PURE__ */ new WeakMap<object, HTMLElement>();
+
 /** A long list a page at a time: five rows, "1–5 of 12" and the arrows. Nothing scrolls in itself, and the card keeps its height. */
 export function Pages(props: PagesProps): HTMLElement {
   const word = words(PAGES_LABELS, props.labels);
   const total = whole(props.total), rest = whole(props.notShown), size = pageRows(props.size);
   const pages = props.all ? 1 : pagesOf(total, size);
   const hold = props.hold ?? {};
+  // The full page that is on the screen is measured again before the next draw: the card may be narrower than it was.
+  const shown = live.get(hold);
+  if (shown?.isConnected && shown.hasAttribute("data-full")) {
+    const kept = shown.style.minHeight;
+    shown.style.minHeight = "";
+    const tall = shown.offsetHeight;
+    shown.style.minHeight = kept;
+    if (tall) hold.height = tall;
+  }
 
   const inside = (page: number): Child[] => {
     const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(total, page * size) : total;
@@ -82,6 +98,7 @@ export function Pages(props: PagesProps): HTMLElement {
 export function keepPageHeight(root: ParentNode, hold: { height?: number }, later = false): void {
   const read = () => {
     const list = root.querySelector<HTMLElement>(".aui-pages__list");
+    if (list) live.set(hold, list);
     if (!list?.hasAttribute("data-full")) return;
     const tall = list.offsetHeight;
     if (tall > (hold.height ?? 0)) hold.height = tall;

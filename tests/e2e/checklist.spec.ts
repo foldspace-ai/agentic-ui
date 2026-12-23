@@ -1,7 +1,7 @@
 // Checklist in a browser: 7 rows of which 2 fail and only those 2 are tried again, a search and then Select all, the values,
 // the keyboard, a finger, every width, RTL, axe, and how high it gets in the chat.
 import { expect, test, type Page } from "@playwright/test";
-import { axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
+import { innerScroll, axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
 const ITEMS = [
   ["ridge-cap", "Ridge cap shingles", "42 ft", true], ["drip-edge", "Drip edge, white", "120 ft", true], ["water-shield", "Ice and water shield", "3 rolls", true],
@@ -57,9 +57,12 @@ test("searches, then Select all: only the rows it shows are ticked, and the coun
   await page.getByRole("checkbox", { name: "Select the 2 shown" }).check();
   await expect(count(page)).toHaveText("3 selected");
   await page.getByRole("button", { name: "Clear the search" }).click();
-  await page.getByRole("button", { name: "Show all 9" }).click();
+  // The three are on different pages: "3 selected" shows only them, to check before sending.
+  await count(page).click();
   const on = () => page.locator(".aui-checklist__list input:checked").evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
   expect(await on()).toEqual(["ridge-cap", "nails", "vent"]);
+  await expect(page.locator(".aui-checklist__label")).toHaveCount(3);
+  await count(page).click();
   expect(await page.getByRole("checkbox", { name: "Select all" }).evaluate((el) => (el as HTMLInputElement).indeterminate)).toBe(true);
   await submit(page).click();
   expect((await calls(page)).map(([k, d]) => [k, d.selected])).toEqual([["onSubmit", ["ridge-cap", "nails", "vent"]]]);
@@ -87,12 +90,17 @@ test("by keyboard: search, tick with Space, fill a value and send with Enter; th
   expect((await calls(page)).map(([k, d]) => [k, d.selected, d.values])).toEqual([["onSubmit", ["b"], { b: 25 }]]);
 });
 
-test("in the chat (412 px) it stays under 450 px, the opened list scrolls, and the buttons stay in view", async ({ page }) => {
+test("in the chat (412 px) it stays under 450 px on every page, nothing scrolls in the card, and the buttons stay where they are", async ({ page }) => {
   await start(page);
   expect(await cutOff(page, 412)).toEqual([]);
   expect(await height(page)).toBeLessThanOrEqual(450);
-  await page.getByRole("button", { name: "Show all 9" }).click();
-  expect(await page.locator(".aui-more__list").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(320);
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  const at = (await submit(page).boundingBox())!.y;
+  await page.locator(".aui-pager__next").click();
+  await expect(page.locator(".aui-checklist__rows .aui-pager [role=status]")).toHaveText("6–9 of 9");
+  expect(await height(page)).toBeLessThanOrEqual(450);
+  expect(Math.abs((await submit(page).boundingBox())!.y - at), "a short last page").toBeLessThan(1);
+  expect(await innerScroll(page)).toEqual([]);
   await expect(submit(page)).toBeInViewport();
   await submit(page).click();
   expect(await page.locator(".aui-receipt").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(80);

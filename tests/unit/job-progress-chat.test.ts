@@ -91,14 +91,14 @@ describe("JobProgress in a chat", () => {
   it("done is a receipt with the link; a failed one still says how far it got, and at which step", () => {
     const { el } = chat(data("done"));
     expect([text(el, ".aui-job__link"), el.querySelector(".aui-job__actions, [role=progressbar]")]).toEqual(["Open contacts", null]);
-    expect(text(el, ".aui-job__toggle")).toBe("Show the 6 steps");
+    // A job that finished shows what came of it. Its steps were for the wait: in a chat they are gone.
+    expect([el.querySelector(".aui-job__toggle"), chat(data("partial")).el.querySelector(".aui-job__toggle")]).toEqual([null, null]);
     const failed = chat(data("failed")).el;
     expect([text(failed, ".aui-job__count"), text(failed, ".aui-job__now")]).toEqual(["1,240 of 3,000 rows", "Step 4 of 6: Import contacts"]);
   });
 
   it("a job that ended went past the step with failures: its line names that step, not a step it is at", () => {
     const line = (d: JobProgressData) => [...chat(d).el.querySelector(".aui-job__toggle")!.children].filter((c) => !c.hasAttribute("aria-hidden")).map((c) => c.textContent);
-    expect(line(data("partial"))).toEqual(["Import contacts", "12 failed", "Show steps"]);
     expect(line(data("partial", { status: "cancelled" }))).toEqual(["Import contacts", "12 failed", "Show steps"]);
     expect(chat(data("default", { status: "cancelled" })).el.querySelector(".aui-job__toggle")!.textContent).toBe("Show the 6 steps");
   });
@@ -144,5 +144,22 @@ describe("JobProgress: what the agent is told", () => {
     expect(at(data("failed"))).toEqual(["failed", `"Import stopped" failed at 1,240 of 3,000 rows: ${fixtures.failed.error}`]);
     expect(at(data("default", { status: "cancelled" }))).toEqual(["cancelled", "\"Importing contacts\" was stopped at 1,240 of 3,000 rows."]);
     expect(say(data(), { state: "loading" }).phase).toBe("loading");
+  });
+});
+
+describe("JobProgress in a chat: many steps", () => {
+  const steps = (at: number) => Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, label: `Step number ${i + 1}`, status: (i < at ? "done" : i === at ? "running" : "pending") as "done" | "running" | "pending" }));
+  const names = (el: Element) => all(el, ".aui-job__stepLabel").map((s) => s.lastChild!.textContent);
+
+  it("open on the page of the step the job is at, five on a page with arrows; it follows the job until the user turns a page", () => {
+    const { el, handle } = mount(data("default", { steps: steps(29) }), { size: "compact" });
+    expect(names(el)).toEqual([26, 27, 28, 29, 30].map((n) => `Step number ${n}`));
+    expect([text(el, ".aui-job__fold .aui-pager [role=status]"), el.querySelector(".aui-job__steps")!.hasAttribute("tabindex")]).toEqual(["26–30 of 40", false]);
+    handle.update({ data: data("default", { steps: steps(30) }) });
+    expect(names(el)[0]).toBe("Step number 31");
+    click(all(el, ".aui-job__fold .aui-pager__turn")[0]!);
+    expect(names(el)[0]).toBe("Step number 26");
+    handle.update({ data: data("default", { steps: steps(36) }) });
+    expect(names(el)[0], "the user's page stays").toBe("Step number 26");
   });
 });

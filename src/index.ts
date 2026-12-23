@@ -64,6 +64,9 @@ export type {
   ButtonProps, CardProps, CheckboxProps, ChipProps, EmptyStateProps, ErrorStateLabels, ErrorStateProps, FieldProps,
   IconButtonProps, ProgressBarProps, SelectProps, TextareaProps, TextFieldProps, ToggleProps, Tone,
 } from "./primitives/index.ts";
+// Several components in one action: the code decides the order, the agent hears once.
+export { flow } from "./flow/index.ts";
+export type { FlowProps, FlowResults, Step } from "./flow/index.ts";
 export { applyTheme } from "./core/theme.ts";
 export type { Mode, Theme } from "./core/theme.ts";
 export { validate } from "./core/validate.ts";

@@ -27,7 +27,7 @@
         },
         "visible": {
           "type": "number",
-          "description": "How many events a chat starts with, over a button for the rest. A page shows all of them. Default: 3."
+          "description": "How many events a chat shows on a page, with arrows to the others (15 at most). With room all of them show. Default: 3."
         },
         "footnote": {
           "type": "string",

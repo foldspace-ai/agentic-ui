@@ -1,7 +1,7 @@
 // Comparison in a browser: choosing by keyboard, where the focus goes, two to four columns at every width, all the rows in a
 // chat, a phone, RTL, axe.
 import { expect, test, type Page } from "@playwright/test";
-import { axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
+import { innerScroll, axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
 const radio = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
 const button = (page: Page, name: string) => page.getByRole("button", { name: `Choose ${name}` });
@@ -63,23 +63,22 @@ test("a choice that fails: the message has the focus, and a key still held down 
   await expect(button(page, "Business")).toBeEnabled();
 });
 
-test("in a chat: the first rows, then all of them in a list that scrolls in itself, with the names and the buttons in view", async ({ page }) => {
+test("in a chat: five rows on a page with arrows, nothing scrolls inside the card, and the names and the buttons stay where they are", async ({ page }) => {
   await open(page, "Comparison", { size: "compact" });
   await cutOff(page, 412);
   const rows = page.locator(".aui-compare__label");
   await expect(rows).toHaveCount(5);
-  await page.getByRole("button", { name: "Show all 8" }).focus(); // a click doesn't focus a button in Safari
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  const at = async () => [(await page.locator(".aui-compare__row--head").boundingBox())!.y, (await button(page, "Team").boundingBox())!.y, (await page.locator("#box .aui-card").boundingBox())!.height];
+  const before = await at();
+  await page.locator(".aui-pager__next").focus(); // a click doesn't focus a button in Safari
   await page.keyboard.press("Enter");
-  await expect(rows).toHaveCount(8);
-  await expect(page.getByRole("button", { name: "Show less" })).toBeFocused();
-  const list = page.locator(".aui-more__list");
-  expect((await list.boundingBox())!.height).toBeLessThanOrEqual(320);
-  await rows.last().scrollIntoViewIfNeeded();
-  expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  const top = (await list.boundingBox())!.y, head = (await page.locator(".aui-compare__row--head").boundingBox())!;
-  expect(Math.abs(head.y - top)).toBeLessThanOrEqual(1);
-  // The last row is under the names, not behind them.
-  expect((await rows.last().boundingBox())!.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+  await expect(page.locator(".aui-pager [role=status]")).toHaveText("6–8 of 8");
+  await expect(rows).toHaveCount(3);
+  // A short last page: the card keeps its height, so the buttons don't come up under the finger.
+  (await at()).forEach((px, i) => expect(Math.abs(px - before[i]!), "within a pixel").toBeLessThan(1));
+  expect(before[2]).toBeLessThanOrEqual(450);
+  expect(await innerScroll(page)).toEqual([]);
   await expect(button(page, "Team")).toBeInViewport();
 });
 
@@ -97,7 +96,7 @@ test("four columns in a narrow card scroll inside it: the labels stay, the page 
   await page.setViewportSize({ width: 340, height: 800 });
   await open(page, "Comparison");
   await four(page, false);
-  const scroll = page.locator(".aui-more__list");
+  const scroll = page.locator(".aui-compare__rows > .aui-pages__list");
   expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   const label = page.locator(".aui-compare__label").first();
@@ -154,9 +153,9 @@ test.describe("a phone", () => {
     for (const props of [{}, { dir: "rtl", locale: "he-IL" }]) {
       await open(page, "Comparison", props);
       expect(await tooSmall(page)).toEqual([]);
-      await page.locator(".aui-more__btn").tap();
-      expect(await tooSmall(page), "all rows").toEqual([]);
-      const table = (await page.locator(".aui-more").boundingBox())!, cancel = (await page.locator(".aui-compare__cancel").boundingBox())!;
+      await page.locator(".aui-pager__next").tap();
+      expect(await tooSmall(page), "the next page").toEqual([]);
+      const table = (await page.locator(".aui-compare__rows").boundingBox())!, cancel = (await page.locator(".aui-compare__cancel").boundingBox())!;
       expect(cancel.y).toBeGreaterThanOrEqual(table.y + table.height);
     }
   });
@@ -178,7 +177,7 @@ test("right to left: the highlight is on the recommended column, in every row", 
 });
 
 for (const mode of ["light", "dark"]) {
-  test(`axe, ${mode}: to choose, narrow with four columns, all rows, chosen, cancelled, failed, loading, empty and error`, async ({ page }) => {
+  test(`axe, ${mode}: to choose, narrow with four columns, the next page, chosen, cancelled, failed, loading, empty and error`, async ({ page }) => {
     const props = { theme: { mode, motion: "none" } };
     for (const example of ["default", "loading", "empty", "error"]) {
       await open(page, "Comparison", props, { example });
@@ -189,8 +188,8 @@ for (const mode of ["light", "dark"]) {
       expect(await axe(page), JSON.stringify(answer)).toEqual([]);
     }
     await open(page, "Comparison", { ...props, size: "compact" });
-    await page.locator(".aui-more__btn").click();
-    expect(await axe(page), "all rows").toEqual([]);
+    await page.locator(".aui-pager__next").click();
+    expect(await axe(page), "the next page").toEqual([]);
     await page.evaluate(() => (window as any).handle.update({ onSubmit: () => Promise.reject(new Error("The plan is locked")) }));
     await button(page, "Team").click();
     await expect(page.getByText("The plan is locked")).toBeVisible();

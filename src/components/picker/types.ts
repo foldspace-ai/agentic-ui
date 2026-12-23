@@ -46,7 +46,7 @@ export interface PickerData {
   /** The agent's one line above the options, e.g. why it recommends one, where the card has the room of a page. In a chat, say it in your message. */
   note?: string;
   /**
-   * 2–100 options, the likely ones first: a chat starts with 4 or 5 and a button for the rest. From 8 there is a search above
+   * 2–100 options, the likely ones first: a chat shows 5 on a page, with arrows. From 8 there is a search above
    * them. Past 100, the card says how many more there are.
    * @maxItems 100
    */

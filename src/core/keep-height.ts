@@ -2,7 +2,7 @@
 // the user was about to press goes with it: a search that leaves one row, a shorter step, a message that went away.
 
 /** The tallest each card was since the user started on it. */
-const held = /* @__PURE__ */ new WeakMap<Element, number>();
+const held = /* @__PURE__ */ new WeakMap<Element, { tall: number; wide: number }>();
 
 /**
  * Call at the end of every draw of a card the user answers. `working`: the user can still act in it. Once it is answered
@@ -16,9 +16,11 @@ export function keepHeight(root: Element, working: boolean): void {
     held.delete(root);
     return;
   }
-  const own = card.offsetHeight, kept = held.get(root) ?? 0;
+  // A card that changed its width starts again: the height it had belongs to the other width.
+  const own = card.offsetHeight, wide = card.offsetWidth, was = held.get(root);
+  const kept = was && was.wide === wide ? was.tall : 0;
   if (own >= kept) {
-    if (own) held.set(root, own);
+    if (own) held.set(root, { tall: own, wide });
     return;
   }
   // Through the CSSOM, never a style attribute: a strict CSP refuses those.

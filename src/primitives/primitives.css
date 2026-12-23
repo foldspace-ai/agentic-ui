@@ -202,6 +202,11 @@
 .aui-empty__title, .aui-error__title { margin: 0; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
 .aui-empty__text, .aui-error__text { margin: 4px 0 0; color: var(--k-text-2); font-size: .93em; max-width: 42ch; }
 .aui-empty .aui-btn { margin-block-start: 14px; }
+/* In a chat "nothing here" is a small block, like an error: the icon beside two lines, not a page of its own. */
+.aui[data-size="compact"] .aui-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; justify-items: start; text-align: start; padding: 4px 0; }
+.aui[data-size="compact"] .aui-empty__art { grid-row: 1 / span 3; width: 36px; height: 36px; margin: 0; border-radius: var(--k-r-md); }
+.aui[data-size="compact"] .aui-empty > :not(.aui-empty__art) { grid-column: 2; }
+.aui[data-size="compact"] .aui-empty .aui-btn { margin-block-start: 10px; }
 
 /* Error */
 .aui-error__main { display: flex; gap: 12px; align-items: flex-start; }
@@ -386,3 +391,8 @@
 /* A card that keeps its height while the user works in it (core/keep-height.ts): the room goes above its buttons. */
 .aui-card[data-held] { display: flex; flex-direction: column; }
 .aui-card[data-held] > :is(footer, .aui-formbar):last-child { margin-block-start: auto; }
+
+/* flow(): one card under the other, each in its own slot. */
+.aui-flow { display: grid; gap: 8px; min-width: 0; }
+.aui-flow__step { min-width: 0; }
+.aui-flow__step:empty { display: none; }

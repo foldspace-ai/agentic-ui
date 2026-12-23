@@ -26,7 +26,7 @@
           "items": {
             "$ref": "#/definitions/ConfirmChange"
           },
-          "description": "Before and after rows. In a chat the first 5 show, with a button for the rest; 100 at most."
+          "description": "Before and after rows. In a chat they show 5 on a page (10 when there are more than 15), with arrows, and the button waits until every page was seen; 100 at most."
         },
         "impact": {
           "type": "string",

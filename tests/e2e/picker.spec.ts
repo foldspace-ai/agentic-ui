@@ -1,6 +1,6 @@
 // Picker in a browser: one choice and several by keyboard, the search, where the focus goes, every width, a phone, RTL, axe.
 import { expect, test, type Page } from "@playwright/test";
-import { axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
+import { innerScroll, axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
 const REVIEWERS = {
   title: "Add reviewers", multiple: true, max: 2, selected: ["p1"], submitLabel: "Request review",
@@ -57,26 +57,34 @@ test("several: search, arrow down, Space; the limit turns the others off and the
   expect(await calls(page)).toEqual([["onSubmit", { selected: ["p1", "p6"], labels: ["Priya Shah", "Mei Lin"] }]]);
 });
 
-test("100 options in a chat: all of them scroll in the card, the buttons stay in view, and the arrows walk through them", async ({ page }) => {
+test("100 options in a chat: four on a page with arrows, nothing scrolls in the card, the buttons stay put, and a choice is kept from page to page", async ({ page }) => {
   await page.setViewportSize({ width: 460, height: 740 });
   const data = { title: "Owner", options: Array.from({ length: 100 }, (_, i) => ({ id: `p${i}`, label: `Person ${i}`, description: "Product marketing" })) };
   await open(page, "Picker", { data, size: "compact" }, { on: ["onSubmit"] });
   await cutOff(page, 412);
-  const card = page.locator(".aui-picker__card");
+  const card = page.locator(".aui-picker__card"), go = page.getByRole("button", { name: "Continue" }), range = page.locator(".aui-picker__card .aui-pager [role=status]");
   expect((await card.boundingBox())!.height).toBeLessThanOrEqual(450);
-  await expect(page.locator(".aui-picker__option")).toHaveCount(4);
-  await page.getByRole("button", { name: "Show all 100" }).click();
-  await expect(page.locator(".aui-picker__option")).toHaveCount(100);
-  expect(Math.round((await page.locator(".aui-more__list").boundingBox())!.height)).toBeLessThanOrEqual(320);
-  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(600);
-  await page.getByRole("radio", { name: "Person 98" }).focus(); // Safari's arrows don't go round from the first to the last
+  await expect(page.locator(".aui-picker__option")).toHaveCount(4); // with a description under each name, four
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  await expect(range).toHaveText("1–4 of 100");
+  const at = (await go.boundingBox())!.y;
+  await page.locator(".aui-pager__next").click();
+  await expect(range).toHaveText("5–8 of 100");
+  await page.getByRole("radio", { name: "Person 6" }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("radio", { name: "Person 99" })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "Person 99" })).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Continue" })).toBeInViewport();
-  await page.getByRole("button", { name: "Continue" }).click();
-  expect(await calls(page)).toEqual([["onSubmit", { selected: ["p99"], labels: ["Person 99"] }]]);
+  await expect(page.getByRole("radio", { name: "Person 7" })).toBeChecked();
+  await page.locator(".aui-pager__next").click();
+  await expect(page.getByRole("radio", { name: "Person 7" })).toHaveCount(0);
+  // The last page has the search's one match: the card is as tall, and the button is where it was.
+  await page.getByRole("searchbox").fill("Person 99");
+  await expect(page.locator(".aui-picker__option")).toHaveCount(1);
+  expect(Math.abs((await go.boundingBox())!.y - at)).toBeLessThan(1);
+  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(450);
+  expect(await innerScroll(page)).toEqual([]);
+  await expect(go).toBeInViewport();
+  await go.click();
+  expect(await calls(page)).toEqual([["onSubmit", { selected: ["p7"], labels: ["Person 7"] }]]);
 });
 
 test("none of these, by keyboard: the field has the focus, Enter sends it once, and the focus goes to the line that says so", async ({ page }) => {
@@ -156,8 +164,8 @@ for (const mode of ["light", "dark"]) {
     await expect(page.locator(".aui-picker__error")).toBeFocused();
     expect(await axe(page), "several, failed").toEqual([]);
     await page.evaluate(() => (window as any).handle.update({ size: "compact" }));
-    await page.locator(".aui-more > .aui-more__btn").click();
-    expect(await axe(page), "all options").toEqual([]);
+    await page.locator(".aui-pager__next").click();
+    expect(await axe(page), "the next page").toEqual([]);
     await page.locator(".aui-picker__other").click();
     expect(await axe(page), "their own answer").toEqual([]);
   });

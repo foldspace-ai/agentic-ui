@@ -5,6 +5,10 @@
 // 0.85–1.1 kB brotli, and the values filter (secret fields remembered across draws, nested values, autocomplete and
 // data-sensitive) another 0.15–0.35 kB. Component budgets are the measured size plus about 3%.
 // The names of the controls for tests (data-fs-control, data-fs-kind) and what startTesting() reads cost another 0.4–0.6 kB.
+// Pages in a chat (five rows, the arrows, the kept height) and a card that never gets shorter while the user works in it cost
+// the cards with a long list or a form another 0.15–0.9 kB (FileUpload also reads a dropped folder). A canvas that sends
+// an answer lists what failed in pages too (TableCanvas, 0.8 kB); the others gained under 0.1 kB, for a card that loads again
+// and keeps its height.
 // No component carries its CSS: only ./inline and the CDN script (injectStyles) hold the stylesheet text.
 // Button pulls the Icon set (an icon is chosen by name at run time).
 const mode = (env) => (config) => ({ ...config, define: { ...config.define, "process.env.NODE_ENV": JSON.stringify(env) } });
@@ -14,26 +18,27 @@ const dev = (entry) => ({ ...entry, modifyEsbuildConfig: mode("development") });
 export default [
   app({ name: "KpiTiles from \".\" (production)", path: "dist/index.js", import: "{ KpiTiles }", limit: "15.3 kB" }),
   dev({ name: "KpiTiles from \".\" (development, with the checks)", path: "dist/index.js", import: "{ KpiTiles }", limit: "16.6 kB" }),
-  app({ name: "Confirm from \".\" (production)", path: "dist/index.js", import: "{ Confirm }", limit: "21.1 kB" }),
+  app({ name: "flow from \".\" (production, without the components it shows)", path: "dist/index.js", import: "{ flow }", limit: "1.9 kB" }),
+  app({ name: "Confirm from \".\" (production)", path: "dist/index.js", import: "{ Confirm }", limit: "22.2 kB" }),
   app({ name: "OnboardingCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ OnboardingCanvas }", limit: "17.5 kB" }),
   app({ name: "EntityCard from \".\" (production)", path: "dist/index.js", import: "{ EntityCard }", limit: "15.6 kB" }),
-  app({ name: "RecordsList from \".\" (production)", path: "dist/index.js", import: "{ RecordsList }", limit: "15.5 kB" }),
+  app({ name: "RecordsList from \".\" (production)", path: "dist/index.js", import: "{ RecordsList }", limit: "16.1 kB" }),
   app({ name: "DataTable from \".\" (production)", path: "dist/index.js", import: "{ DataTable }", limit: "17.7 kB" }),
-  app({ name: "Timeline from \".\" (production)", path: "dist/index.js", import: "{ Timeline }", limit: "16.2 kB" }),
+  app({ name: "Timeline from \".\" (production)", path: "dist/index.js", import: "{ Timeline }", limit: "17.2 kB" }),
   app({ name: "JobProgress from \".\" (production)", path: "dist/index.js", import: "{ JobProgress }", limit: "19.5 kB" }),
   app({ name: "Chart from \".\" (production)", path: "dist/index.js", import: "{ Chart }", limit: "21.2 kB" }),
-  app({ name: "FormApproval from \".\" (production)", path: "dist/index.js", import: "{ FormApproval }", limit: "28.7 kB" }),
-  app({ name: "Wizard from \".\" (production)", path: "dist/index.js", import: "{ Wizard }", limit: "30.3 kB" }),
-  app({ name: "FormCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ FormCanvas }", limit: "29.1 kB" }),
+  app({ name: "FormApproval from \".\" (production)", path: "dist/index.js", import: "{ FormApproval }", limit: "29.6 kB" }),
+  app({ name: "Wizard from \".\" (production)", path: "dist/index.js", import: "{ Wizard }", limit: "31.6 kB" }),
+  app({ name: "FormCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ FormCanvas }", limit: "29.6 kB" }),
   app({ name: "CustomCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ CustomCanvas }", limit: "19.2 kB" }),
   app({ name: "ReportCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ ReportCanvas }", limit: "23.5 kB" }),
-  app({ name: "CodeCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ CodeCanvas }", limit: "22.4 kB" }),
-  app({ name: "Comparison from \".\" (production)", path: "dist/index.js", import: "{ Comparison }", limit: "19.9 kB" }),
-  app({ name: "Picker from \".\" (production)", path: "dist/index.js", import: "{ Picker }", limit: "23.8 kB" }),
-  app({ name: "Checklist from \".\" (production)", path: "dist/index.js", import: "{ Checklist }", limit: "23.5 kB" }),
-  app({ name: "FileUpload from \".\" (production)", path: "dist/index.js", import: "{ FileUpload }", limit: "21.4 kB" }),
-  app({ name: "TableCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ TableCanvas }", limit: "26.9 kB" }),
-  app({ name: "ArticleCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ ArticleCanvas }", limit: "24.4 kB" }),
+  app({ name: "CodeCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ CodeCanvas }", limit: "22.8 kB" }),
+  app({ name: "Comparison from \".\" (production)", path: "dist/index.js", import: "{ Comparison }", limit: "21.2 kB" }),
+  app({ name: "Picker from \".\" (production)", path: "dist/index.js", import: "{ Picker }", limit: "24.7 kB" }),
+  app({ name: "Checklist from \".\" (production)", path: "dist/index.js", import: "{ Checklist }", limit: "24.5 kB" }),
+  app({ name: "FileUpload from \".\" (production)", path: "dist/index.js", import: "{ FileUpload }", limit: "22.9 kB" }),
+  app({ name: "TableCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ TableCanvas }", limit: "28.5 kB" }),
+  app({ name: "ArticleCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ ArticleCanvas }", limit: "24.9 kB" }),
   app({ name: "Button alone", path: "dist/index.js", import: "{ Button }", limit: "3.2 kB" }),
   app({ name: "SearchField alone", path: "dist/index.js", import: "{ SearchField }", limit: "3.7 kB" }),
   app({ name: "Combobox alone", path: "dist/index.js", import: "{ Combobox }", limit: "6.3 kB" }),
@@ -42,7 +47,7 @@ export default [
   app({ name: "Pager alone", path: "dist/index.js", import: "{ Pager }", limit: "4.8 kB" }),
   app({ name: "ShowMore alone", path: "dist/index.js", import: "{ ShowMore }", limit: "2.4 kB" }),
   app({ name: "BeforeAfter alone", path: "dist/index.js", import: "{ BeforeAfter }", limit: "4.2 kB" }),
-  app({ name: "FileDrop alone", path: "dist/index.js", import: "{ FileDrop }", limit: "5.2 kB" }),
+  app({ name: "FileDrop alone", path: "dist/index.js", import: "{ FileDrop }", limit: "5.5 kB" }),
   app({ name: "DownloadButton alone", path: "dist/index.js", import: "{ DownloadButton }", limit: "4.4 kB" }),
   app({ name: "Receipt alone", path: "dist/index.js", import: "{ Receipt }", limit: "3.3 kB" }),
   app({ name: "applyTheme alone", path: "dist/index.js", import: "{ applyTheme }", limit: "2.3 kB" }),

@@ -1,11 +1,14 @@
 // A card never gets shorter while the user works in it: a search with one result or a short step leaves room, and the buttons stay put.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { keepHeight } from "../../src/core/keep-height.ts";
+import { RecordsList } from "../../src/index.ts";
+import { fixtures } from "../../src/components/records-list/fixtures.ts";
 
 const heights = new WeakMap<Element, number>();
 const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")!;
 Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get(this: HTMLElement) { return heights.get(this) ?? 0; } });
 afterEach(() => { document.body.innerHTML = ""; });
+afterAll(() => { Object.defineProperty(HTMLElement.prototype, "offsetHeight", original); });
 
 const card = () => {
   const root = document.body.appendChild(document.createElement("div"));
@@ -44,5 +47,31 @@ describe("keepHeight", () => {
     const empty = document.body.appendChild(document.createElement("div"));
     expect(() => keepHeight(empty, true)).not.toThrow();
   });
+
+  it("a card that changed its width starts again: the height it had belongs to the other width", () => {
+    const { el, draw } = card();
+    const wide = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(412);
+    try {
+      draw(473);
+      wide.mockReturnValue(552);
+      expect(draw(380)).toEqual(["", false]);
+      expect(draw(300)).toEqual(["380px", true]);
+    } finally { wide.mockRestore(); }
+    void el;
+  });
+
+  it("a card that loads again (a refresh, a retry) keeps the height it had, so the chat under it doesn't move", () => {
+    const root = document.body.appendChild(document.createElement("div"));
+    const handle = RecordsList.mount(root, { data: fixtures.default, theme: { motion: "none" } });
+    const el = () => root.querySelector<HTMLElement>(".aui-card")!;
+    heights.set(el(), 420);
+    handle.update({ state: "loading" });
+    expect(el().style.minHeight).toBe("420px");
+    handle.update({ state: "ready" });
+    expect(el().style.minHeight).toBe("");
+    // The first time it loads there is nothing to keep.
+    const first = document.body.appendChild(document.createElement("div"));
+    RecordsList.mount(first, { state: "loading" });
+    expect(first.querySelector<HTMLElement>(".aui-card")!.style.minHeight).toBe("");
+  });
 });
-void original;

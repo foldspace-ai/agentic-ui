@@ -1,7 +1,7 @@
 // Pages: a long list a page at a time. Nothing scrolls in the card, and nothing is dropped without saying so.
 import { describe, expect, it, vi } from "vitest";
 import { h, patch, type Child } from "../../src/core/dom.ts";
-import { Pages, type PagesProps } from "../../src/primitives/Pages.ts";
+import { Pages, keepPageHeight, type PagesProps } from "../../src/primitives/Pages.ts";
 import { click } from "./helpers.ts";
 
 const NAMES = Array.from({ length: 12 }, (_, i) => `Row ${i + 1}`);
@@ -79,5 +79,19 @@ describe("Pages", () => {
     expect(list().style.minHeight).toBe("240px");
     draw({ page: 1 });
     expect(list().style.minHeight).toBe("240px");
+  });
+
+  it("the card got narrower and its rows taller: the full page is measured again before the next one is drawn", () => {
+    const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get");
+    try {
+      const hold: { height?: number } = {};
+      const { box, list, draw } = show({ hold, page: 1 });
+      tall.mockReturnValue(205);
+      keepPageHeight(box, hold);
+      expect(hold.height).toBe(205);
+      tall.mockReturnValue(289); // the same page, in a narrower card
+      draw({ page: 3 });
+      expect(list().style.minHeight).toBe("289px");
+    } finally { tall.mockRestore(); }
   });
 });

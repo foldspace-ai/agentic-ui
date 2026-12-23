@@ -31,7 +31,7 @@ type Field = ChecklistValue & { options: { value: string; label: string }[] };
 const MAX_ITEMS = 200;
 /** This many rows get a search. */
 const SEARCH_FROM = 8;
-/** In the chat, more rows than this go behind "Show all". */
+/** In the chat, rows on a page. */
 const FIRST = 5;
 
 /** The answer, and what the user did so far, by row. It stays when the data changes. */
@@ -254,7 +254,7 @@ function paint(v: View): void {
     change(id);
   };
 
-  // All that the search shows, also the ones behind "Show all": the box says how many.
+  // All that the search shows, also the ones on other pages: the box says how many.
   const can = shown.filter((o) => !o.off), done = can.length > 0 && can.every((o) => isOn.has(o.id)), some = can.some((o) => isOn.has(o.id));
   const tooMany = on.length + can.filter((o) => !isOn.has(o.id)).length > max;
   const tickAll = () => {

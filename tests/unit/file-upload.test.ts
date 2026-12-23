@@ -65,10 +65,12 @@ describe("FileUpload, the files", () => {
     for (const n of ["a.pdf", "b.png", "c.png"]) await sent.get(n)!.ok();
     expect(status(el)).toBe("3 ready, 5 can't be used");
     // The newest files are the ones in view: the last page, with arrows to the others and no "Show all".
-    expect([q(el, ".aui-pager [role=status]").textContent, el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual(["5–8 of 8", null, null]);
+    expect([q(el, ".aui-pager [role=status]").textContent, el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual(["7–8 of 8", null, null]);
     const last = rows(el);
     click(q(el, ".aui-pager__turn"));
-    expect([...rows(el), ...last]).toEqual([
+    const middle = rows(el);
+    click(q(el, ".aui-pager__turn"));
+    expect([...rows(el), ...middle, ...last]).toEqual([
       "a.pdf: done, 1 kB", "clip.mov: failed, This type can't be used. Add images or PDF.", "plan.pdf: failed, 30 MB is too large. The most is 20 MB.", "a.pdf: failed, Already added.",
       "none.pdf: failed, This file is empty.", "b.png: done, 1 kB", "c.png: done, 1 kB", "d.png: failed, Only 3 files can be added.",
     ]);
@@ -113,14 +115,14 @@ describe("FileUpload, the files", () => {
     expect(document.activeElement?.className).toBe("aui-drop__area");
   });
 
-  it("many files: four on a page with arrows, the newest in view; in the full size all of them", async () => {
+  it("many files: three on a page with arrows, the newest in view; in the full size all of them", async () => {
     const { el, handle, ready } = card({}, { maxFiles: 9 });
     await ready("1.pdf", "2.pdf", "3.pdf", "4.pdf", "5.pdf", "6.pdf");
-    expect([rows(el).map((r) => r.split(":")[0]), q(el, ".aui-pager [role=status]").textContent]).toEqual([["5.pdf", "6.pdf"], "5–6 of 6"]);
+    expect([rows(el).map((r) => r.split(":")[0]), q(el, ".aui-pager [role=status]").textContent]).toEqual([["4.pdf", "5.pdf", "6.pdf"], "4–6 of 6"]);
     click(q(el, ".aui-pager__turn"));
-    expect(rows(el)).toHaveLength(4);
+    expect(rows(el).map((r) => r.split(":")[0])).toEqual(["1.pdf", "2.pdf", "3.pdf"]);
     await ready("7.pdf");
-    expect(rows(el).map((r) => r.split(":")[0])).toEqual(["5.pdf", "6.pdf", "7.pdf"]); // to the one that was added
+    expect(rows(el).map((r) => r.split(":")[0])).toEqual(["7.pdf"]); // to the one that was added
     handle.update({ size: "full" });
     expect([rows(el).length, el.querySelector(".aui-pager"), el.querySelector(".aui-more__btn")]).toEqual([7, null, null]);
   });

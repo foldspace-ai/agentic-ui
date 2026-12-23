@@ -10,7 +10,7 @@ import { renderState } from "../../core/state.ts";
 import type { FailedItem, RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge, type Tone } from "../../primitives/Badge.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
-import { Pages } from "../../primitives/Pages.ts";
+import { PAGE_ROWS, Pages, keepPageHeight } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { jobProgressLabels, jobProgressParts } from "./labels.ts";
@@ -34,6 +34,9 @@ interface View {
   stepsOpen?: boolean;
   /** The page of failures that shows in a chat, from 1. */
   failPage?: number;
+  /** The page of steps the user turned to in a chat; before that it is the one the job is at. */
+  stepPage?: number;
+  stepHold?: { height?: number };
   /** The height of a full page of failures. */
   failHold?: { height?: number };
   /** onCancel or onRetryJob is on its way: `run` is this one, so that one the job overtook changes nothing. */
@@ -258,7 +261,7 @@ function meter(v: View, j: Job): Child[] {
 function steps(v: View, j: Job): Child {
   const { part, label, format } = v.ctx, chat = v.ctx.size === "compact", long = chat && j.steps.length > 5;
   if (!j.steps.length) return null;
-  const ol = h("ol", { class: part("steps"), "aria-label": label("steps"), tabindex: long ? "0" : null }, j.steps.map((s, i) => {
+  const row = (s: Job["steps"][number], i: number) => {
     const n = format.number(s.failed);
     const word = s.warn ? label("stepDoneFailed", { n }) : label(`step${pascal(s.status)}`);
     const tag = s.warn ? label("keyFailed", { n }) : s.status === "pending" || s.status === "done" ? null : word;
@@ -269,10 +272,28 @@ function steps(v: View, j: Job): Child {
         h("span", { class: part("stepLabel") }, h("span", { class: "aui-sr" }, label("step", { n: format.number(i + 1), status: word })), s.label),
         s.detail && h("span", { class: part("stepDetail") }, s.detail)),
       tag && h("span", { class: part("stepTag"), "aria-hidden": "true" }, tag));
-  }));
-  const list = [ol, j.moreSteps > 0 && h("p", { class: "aui-more__rest" }, label("notShown", { count: format.number(j.moreSteps) }))];
+  };
+  const some = (from: number, to: number) => h("ol", { class: part("steps"), "aria-label": label("steps") }, j.steps.slice(from, to).map((s, i) => row(s, from + i)));
+  // In a chat many steps come five on a page. The page is the one the job is at, until the user turns it.
+  const here = Math.max(0, j.steps.findIndex((s) => s.status === "running" || s.status === "failed"));
+  const list = long
+    ? Pages({
+      className: "aui-job__pages", label: label("steps"), total: j.steps.length, notShown: j.moreSteps, page: v.stepPage ?? Math.floor(here / PAGE_ROWS) + 1, hold: (v.stepHold ??= {}), locale: v.ctx.locale,
+      onPage: (to) => {
+        v.stepPage = to;
+        paint(v);
+      },
+      labels: {
+        range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next"),
+        notShown: (p) => label("notShown", { count: format.number(Number(p.count)) }),
+      },
+      rows: some,
+    })
+    : [some(0, j.steps.length), j.moreSteps > 0 && h("p", { class: "aui-more__rest" }, label("notShown", { count: format.number(j.moreSteps) }))];
   // A clean finish folds the steps away; with room, anything that went wrong keeps them in view. A chat has the one it is at.
   if (!chat && j.status !== "done") return list;
+  // In a chat a job that finished shows what came of it (and what failed): the steps were for the wait.
+  if (chat && (j.status === "done" || j.status === "partial")) return null;
   const at = j.steps.findIndex((s) => s.status === (runs(j) ? "running" : "failed") || (!runs(j) && s.warn)), now = j.status !== "done" && j.steps[at];
   // What is open on the page counts: the toggle event comes a moment after the click, and an update may be in between.
   v.stepsOpen = v.ctx.root.querySelector<HTMLDetailsElement>(".aui-job__fold")?.open ?? v.stepsOpen;
@@ -281,9 +302,6 @@ function steps(v: View, j: Job): Child {
     ontoggle: (e: Event) => {
       const el = e.currentTarget as HTMLDetailsElement;
       if (el.open !== !!v.stepsOpen) paint(v);
-      // A long list opens at the step the job is at.
-      const steps = el.querySelector<HTMLElement>("ol"), here = el.querySelector<HTMLElement>('[aria-current="step"]');
-      if (el.open && steps && here) steps.scrollTop = here.offsetTop - steps.offsetTop - 40;
     },
   },
     h("summary", { ...control("input", "steps"), class: part("toggle") }, now
@@ -471,6 +489,11 @@ function paint(v: View): void {
       actions(v, j),
       spoken);
   patch(ctx.root, card);
+  // A short last page is as tall as a full one, so the buttons under it stay where they are.
+  for (const [sel, hold] of [[".aui-job__failures", v.failHold], [".aui-job__pages", v.stepHold]] as const) {
+    const pages = ctx.root.querySelector(sel);
+    if (pages && hold) keepPageHeight(pages, hold);
+  }
   const focus = take ? ".aui-job__result" : v.focused === "error" && v.from ? ".aui-job__error" : null;
   if (focus) focusOn(ctx.root.querySelector<HTMLElement>(focus));
   if (!runs(j) || !v.live) return;

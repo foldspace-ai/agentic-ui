@@ -7,24 +7,22 @@ const example = async (page: Page) => {
   return page.evaluate(() => (window as any).handle.props.data);
 };
 
-test("keyboard: Tab reaches each link and the button; Enter shows the rest and goes to the first one that appears", async ({ page, browserName }) => {
+test("keyboard: Tab reaches each link and the arrows; Enter turns the page and the focus stays on the arrow", async ({ page, browserName }) => {
   const data = await example(page);
   await open(page, "Timeline", { size: "compact", data: { ...data, visible: 5 } }, { on: ["onEventClick", "onLinkClick"], returns: false });
-  const more = page.locator(".aui-more__btn"), events = page.locator(".aui-timeline__event");
-  for (const target of [page.locator(".aui-timeline__email--open"), page.locator(".aui-timeline__open"), more]) {
+  const next = page.locator(".aui-pager__next"), events = page.locator(".aui-timeline__event");
+  for (const target of [page.locator(".aui-timeline__email--open"), page.locator(".aui-timeline__open"), page.locator(".aui-pager__turn").first(), next]) {
     await page.keyboard.press(tabKey(browserName));
     await expect(target).toBeFocused();
     expect(await ring(page)).toBe(true);
   }
-  await page.keyboard.press("Enter");
-  await expect(events).toHaveCount(11);
-  await expect(events.nth(5)).toBeFocused();
-  expect(await ring(page)).toBe(true);
-  await page.keyboard.press(tabKey(browserName)); // on from there
-  await expect(more).toBeFocused();
-  await page.keyboard.press("Enter");
   await expect(events).toHaveCount(5);
-  await expect(more).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".aui-timeline__card .aui-pager [role=status]")).toHaveText("6–10 of 11");
+  await expect(events).toHaveCount(5);
+  await expect(next).toBeFocused();
+  await expect(page.locator(".aui-more__btn")).toHaveCount(0);
+  await page.locator(".aui-pager__turn").first().click();
   await page.locator(".aui-timeline__email--open").press("Enter");
   expect((await calls(page)).map(([name, d]) => [name, d.event.id])).toEqual([["onEventClick", "ev_310"]]);
 });
@@ -82,13 +80,13 @@ test("right to left: the rail is on the right, the times on the left", async ({ 
 });
 
 for (const mode of ["light", "dark"]) {
-  test(`axe, ${mode}: ready, opened, loading, empty and error`, async ({ page }) => {
+  test(`axe, ${mode}: ready, the next page, loading, empty and error`, async ({ page }) => {
     for (const example of ["loading", "empty", "error", "default"]) {
       await open(page, "Timeline", { theme: { mode, motion: "none" } }, { example });
       expect(await axe(page), example).toEqual([]);
     }
     await page.evaluate(() => (window as any).handle.update({ size: "compact" }));
-    await page.locator(".aui-more__btn").click();
-    expect(await axe(page), "opened").toEqual([]);
+    await page.locator(".aui-pager__next").click();
+    expect(await axe(page), "the next page").toEqual([]);
   });
 }

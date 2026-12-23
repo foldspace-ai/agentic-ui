@@ -8,7 +8,6 @@ import type { RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, moreWords } from "../../primitives/RecordCard.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { entityLabels, entityParts } from "./labels.ts";
@@ -19,8 +18,6 @@ export type { EntityCardData, EntityCardLabel, EntityCardPart, EntityCardProps, 
 type Ctx = RenderContext<EntityCardData, never, EntityCardProps>;
 
 const MAX_FIELDS = 12;
-/** The fields a chat starts with. */
-const FIRST = 6;
 const MAX_LINKS = 2;
 
 /** A link or a button was clicked: onLinkClick / aui-link-click, and the page stays when that is prevented. */

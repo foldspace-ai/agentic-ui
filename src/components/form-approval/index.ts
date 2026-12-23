@@ -1,5 +1,6 @@
 // FormApproval: an input card. The agent drafts a create or edit form; the user checks, edits and approves it.
 // What the user typed is the card's own: it outlives a failed save, an update from the app and a change of size.
+import { keepHeight } from "../../core/keep-height.ts";
 import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
@@ -252,6 +253,8 @@ function paint(v: View): void {
     return;
   }
   patch(ctx.root, card(v, d));
+  // A message that comes and goes never pulls the buttons up again.
+  keepHeight(ctx.root, ctx.size !== "full");
   syncFields(ctx.root, (id) => v.values[id]);
 }
 

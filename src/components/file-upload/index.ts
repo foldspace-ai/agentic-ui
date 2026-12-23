@@ -24,8 +24,8 @@ export type { FileUploadData, FileUploadLabel, FileUploadPart, FileUploadProps, 
 
 type Ctx = RenderContext<FileUploadData, FileUploadResult, FileUploadProps>;
 
-/** In the chat, more files than this go behind "Show all". */
-const FIRST = 4;
+/** In the chat, files on a page: with the arrows and the line that says how far they are, three keep the card under 450 px. */
+const FIRST = 3;
 
 /** The answer, and the files. Both stay when the data changes. */
 interface View extends Asking<Ctx, FileUploadResult> {

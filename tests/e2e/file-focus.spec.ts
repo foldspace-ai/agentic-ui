@@ -102,12 +102,12 @@ test("FileUpload: \"Stop all\" goes away by itself when one file is left; the fo
   expect(await at(page)).toBe("row b.pdf");
 });
 
-test("FileUpload: in the chat, a new file that is behind \"Show all\" gives the focus to the last one in view", async ({ page }) => {
+test("FileUpload: in the chat, a new file that fills the list is on the page in view, and has the focus", async ({ page }) => {
   await PLACES[0]!.start(page, 6);
   await add(page, "a.pdf", "b.pdf", "c.pdf", "d.pdf", "e.pdf");
   await add(page, "f.pdf");
   await expect(page.locator(".aui-drop__area")).toHaveCount(0);
-  expect(await at(page)).toBe("row d.pdf");
+  expect(await at(page)).toBe("row f.pdf");
 });
 
 test("a mouse: adding and trying again never takes the focus from where the user is", async ({ page }) => {
