@@ -6,7 +6,7 @@ export const examples: Example<RecordsListProps>[] = [
   {
     id: "deals",
     title: "Deals closing this month",
-    when: "The agent found more than one record. The first five are here, each opens in your app, and Show all leads to the rest.",
+    when: "The agent found more than one record. Five are on a page, each opens in your app, and Show all leads to the full list in your app.",
     ask: "Which deals close this month?",
     say: "These come first. Open one to see the details.",
     tryIt: "Press a deal, or Show all 12 deals, to see what your app gets.",

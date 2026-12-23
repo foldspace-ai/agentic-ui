@@ -15,7 +15,7 @@ export const examples: Example<TimelineProps>[] = [
   {
     id: "ticket",
     title: "A support ticket",
-    when: "A short history that fits without Show earlier: what the customer wrote, what your team did, what your system did.",
+    when: "A short history that fits on one page: what the customer wrote, what your team did, what your system did.",
     ask: "What's the story with ticket 4821?",
     say: "Here's everything that happened so far.",
     tryIt: "Press Open ticket to see what your app gets.",
