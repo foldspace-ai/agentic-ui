@@ -20,7 +20,8 @@ export function countUp(el: HTMLElement, value: number, format: (v: number) => s
       el.textContent = final;
       return;
     }
-    const t = Math.min(1, (now - start) / ms);
+    // A busy page can hand over a frame time from before the start: that is zero, never a negative number.
+    const t = Math.min(1, Math.max(0, now - start) / ms);
     el.textContent = t === 1 ? final : format(step(value * (1 - Math.pow(1 - t, 3))));
     if (t < 1) win.requestAnimationFrame(tick);
   };

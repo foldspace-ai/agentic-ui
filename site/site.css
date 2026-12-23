@@ -1,12 +1,12 @@
 /* The site's own look. The components bring theirs: they live in frames. */
 :root {
-  --bg: #fff; --side: #f7f8fa; --line: #e4e8ee; --text: #141a24; --dim: #5b6676; --accent: #3248f2; --on-accent: #fff; --soft: #eef0ff;
-  --code: #0f1420; --on-code: #dbe2ee; --stage: #f3f5f8; --top: 60px;
+  --bg: #fff; --side: #f8fafc; --line: #ddd; --text: #1e1e1e; --dim: #5b6472; --accent: #3648e9; --on-accent: #fff; --soft: #e3ebf6;
+  --code: #0f1420; --on-code: #dbe2ee; --stage: #eceff1; --top: 60px;
   color-scheme: light;
 }
 :root[data-mode="dark"] {
-  --bg: #0d1016; --side: #12161e; --line: #262d38; --text: #e7eaf0; --dim: #9aa5b4; --accent: #93a1ff; --on-accent: #0d1016; --soft: #1b2140;
-  --code: #0a0d13; --stage: #141922;
+  --bg: #151515; --side: #0d0d0d; --line: #2a2a2a; --text: #e0e0e0; --dim: #a8a8a8; --accent: #8fb3ff; --on-accent: #0d0d0d; --soft: #383838;
+  --code: #0d0d0d; --stage: #1c1c1c;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -67,9 +67,9 @@ p { margin: 0 0 12px; max-width: 72ch; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--soft); color: var(--accent); font-weight: 600; }
 .seg button:focus-visible { outline-offset: -2px; }
-.stage { background: #eef1f5; padding: 26px; color-scheme: light; container-type: inline-size;
-  --paper: #fff; --ink: #121926; --quiet: #5b6676; --rule: #e3e8ef; --on: var(--brand, #3248f2); --bubble: color-mix(in srgb, var(--on) 8%, #fff); }
-.stage[data-mode="dark"] { background: #07090d; color-scheme: dark; --paper: #151b24; --ink: #eef1f6; --quiet: #9aa5b4; --rule: #343d4c; --on: color-mix(in srgb, var(--brand, #3248f2) 50%, #fff); --bubble: color-mix(in srgb, var(--brand, #3248f2) 26%, #242b38); }
+.stage { background: #f8fafc; padding: 26px; color-scheme: light; container-type: inline-size;
+  --paper: #fff; --ink: #121926; --quiet: #5b6472; --rule: #ddd; --on: var(--brand, #3248f2); --bubble: color-mix(in srgb, var(--on) 8%, #fff); }
+.stage[data-mode="dark"] { background: #0d0d0d; color-scheme: dark; --paper: #151515; --ink: #f2f2f2; --quiet: #a8a8a8; --rule: #2a2a2a; --on: color-mix(in srgb, var(--brand, #3248f2) 50%, #fff); --bubble: color-mix(in srgb, var(--brand, #3248f2) 26%, #1c1c1c); }
 .duo { display: flex; gap: 12px; justify-content: center; }
 .ic { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
