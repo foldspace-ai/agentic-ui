@@ -1,0 +1,57 @@
+{
+  "examples": [
+    {
+      "id": "report",
+      "why": "The agent can't go on without the documents, and nothing else is missing.",
+      "not": {
+        "name": "FormApproval",
+        "why": "A file field in a form is for a file beside other answers. Here the files are the whole question."
+      }
+    },
+    {
+      "id": "template",
+      "why": "The file has to have the right columns. The template is in the same card, so the user doesn't have to look for it.",
+      "not": {
+        "name": "TableCanvas",
+        "why": "It is for fixing the rows after the file was read. First there has to be a file."
+      }
+    },
+    {
+      "id": "photos",
+      "why": "The user stands there with a phone. One press opens the camera.",
+      "not": {
+        "name": "Picker",
+        "why": "It is for choosing from what the agent already has. These photos don't exist yet."
+      }
+    }
+  ],
+  "states": [
+    "answered"
+  ],
+  "do": [
+    "Say what the files are for, and what a good one shows.",
+    "Set accept and maxSize, so a wrong file is stopped before it is sent.",
+    "Read the files on your server and give the agent what it needs from them."
+  ],
+  "dont": [
+    "Ask for a file when a few lines pasted in the chat are enough.",
+    "Ask for a file and other answers in two cards when one form can hold both."
+  ],
+  "withOthers": {
+    "gives": "A reference, a name and a size for each file. Not what is in them: your server has that.",
+    "often": [
+      {
+        "name": "Checklist",
+        "for": "after it, to choose from what was found in the file"
+      },
+      {
+        "name": "TableCanvas",
+        "for": "after it, to fix the rows"
+      },
+      {
+        "name": "JobProgress",
+        "for": "after it, for the import"
+      }
+    ]
+  }
+}

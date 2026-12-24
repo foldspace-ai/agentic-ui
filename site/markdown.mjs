@@ -27,6 +27,14 @@ export function markdown(text, name = "Table") {
   }).join("\n");
 }
 
+/** The same for a guide, which has lists too: a block of "- " or "1. " lines. */
+export const blocks = (text, name) => text.trim().split(/\n{2,}/).map((block) => {
+  const lines = block.split("\n"), mark = [/^- /, /^\d+\. /].find((m) => lines.every((l) => m.test(l)));
+  if (!mark) return markdown(block, name);
+  const tag = mark.test("- ") ? "ul" : "ol";
+  return `<${tag}>${lines.map((l) => `<li>${inline(l.replace(mark, ""))}</li>`).join("")}</${tag}>`;
+}).join("\n");
+
 /** The text under "## <name>" in a page. */
 export function section(md, name) {
   const text = md.split(`\n## ${name}\n`)[1];

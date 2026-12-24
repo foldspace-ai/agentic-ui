@@ -1,0 +1,46 @@
+{
+  "examples": [
+    {
+      "id": "import",
+      "why": "Many rows with several fields, and some need a fix. The user sees what is wrong, fixes it, or asks the agent to fix all of one kind.",
+      "not": {
+        "name": "Checklist",
+        "why": "It has one value for each row at most. Here a row has several cells to fix."
+      }
+    },
+    {
+      "id": "prices",
+      "why": "The agent worked out many values. The user looks them over and changes a few before they go live.",
+      "not": {
+        "name": "DataTable",
+        "why": "It can only be read. The user wants to change two prices."
+      }
+    }
+  ],
+  "states": [
+    "submitted"
+  ],
+  "do": [
+    "Set required, unique and options on the columns, so mistakes are marked.",
+    "Fix what is certain, and leave the doubtful cells to the user.",
+    "Put the number of rows on the button with {n}."
+  ],
+  "dont": [
+    "Use it when nobody will edit. That is DataTable.",
+    "Use it for one record. That is FormApproval or FormCanvas."
+  ],
+  "withOthers": {
+    "gives": "The rows the user sent, without the ones they excluded. While they work, the changed cells and the selected rows.",
+    "often": [
+      {
+        "name": "FileUpload",
+        "for": "before it, for the file with the rows"
+      },
+      {
+        "name": "JobProgress",
+        "for": "after it, for the import"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Use Checklist when it is enough to choose the rows, or show them with DataTable and fix them on a computer."
+}

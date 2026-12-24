@@ -1,0 +1,46 @@
+{
+  "examples": [
+    {
+      "id": "workspace",
+      "why": "The user does the steps in your app, over some time. The guide stays open beside the chat and keeps their place.",
+      "not": {
+        "name": "Wizard",
+        "why": "It collects answers in a card. These steps are done in your app, not in a form."
+      }
+    },
+    {
+      "id": "first-import",
+      "why": "A few steps in order for one feature. The user ticks them off and asks about the one they are on.",
+      "not": {
+        "name": "JobProgress",
+        "why": "It shows steps your app does by itself. Here the user does them."
+      }
+    }
+  ],
+  "states": [
+    "finished"
+  ],
+  "do": [
+    "Three to seven steps, each something the user can finish.",
+    "Give each step a button that opens the right place in your app.",
+    "Set done from your app when it knows, and use auto for those steps."
+  ],
+  "dont": [
+    "Let the agent mark a step as done. Only the user or your app knows.",
+    "Use it for one step. Say it in the chat."
+  ],
+  "withOthers": {
+    "gives": "The steps the user marked as done, and the one they are on.",
+    "often": [
+      {
+        "name": "Wizard",
+        "for": "for a step that needs answers"
+      },
+      {
+        "name": "FileUpload",
+        "for": "for a step that needs a file"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Tell the user the next step in the chat, one at a time."
+}

@@ -1,0 +1,51 @@
+{
+  "examples": [
+    {
+      "id": "invoices",
+      "why": "The user compares amounts, dates and statuses, and wants the oldest or the largest on top. They sort by themselves.",
+      "not": {
+        "name": "RecordsList",
+        "why": "It shows one value for each row and can't be sorted. Here the amount and the due date both matter."
+      }
+    },
+    {
+      "id": "campaigns",
+      "why": "The same numbers for each campaign. \"Best\" depends on which number, so the user sorts by the one they care about.",
+      "not": {
+        "name": "Comparison",
+        "why": "It weighs two to four options to choose one. This is a ranking of many rows by numbers."
+      }
+    },
+    {
+      "id": "stock",
+      "why": "A few rows with several values each: how many are left, when more arrive, and how bad it is.",
+      "not": {
+        "name": "Checklist",
+        "why": "It is for deciding which rows to go on with. The user first wants to see what is low."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Start sorted by what the question is about, such as the oldest invoice first.",
+    "Put the three or four columns that answer the question first. That is what fits in a chat.",
+    "Send every row, not one page: the card has the pages."
+  ],
+  "dont": [
+    "Use it when each row has one value. RecordsList is easier to read.",
+    "Show it and then ask in the chat which rows to use. That is Checklist."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user reads, sorts and downloads.",
+    "often": [
+      {
+        "name": "Checklist",
+        "for": "after it, when the user wants to act on some of the rows"
+      },
+      {
+        "name": "Chart",
+        "for": "when the user asks for the trend"
+      }
+    ]
+  }
+}

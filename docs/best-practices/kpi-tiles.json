@@ -1,0 +1,53 @@
+{
+  "examples": [
+    {
+      "id": "pipeline",
+      "why": "The question is broad and four numbers answer it, each with its change since last quarter. The user reads it in a second and asks the next question.",
+      "not": {
+        "name": "Chart",
+        "why": "It shows how one number moved over time. Here the user wants several numbers as they are now."
+      }
+    },
+    {
+      "id": "support",
+      "why": "The user wants to know if today is good or bad. Each number has a change, and its color says which way is good.",
+      "not": {
+        "name": "ReportCanvas",
+        "why": "It takes a page beside the chat, for findings and a breakdown. Nobody asked for those."
+      }
+    },
+    {
+      "id": "plan-usage",
+      "why": "Two limits, each with how much is used. Side by side they answer \"how much is left\" without a sentence for each.",
+      "not": {
+        "name": "EntityCard",
+        "why": "It is for the facts of one record, such as its owner and dates. This is only about numbers."
+      }
+    }
+  ],
+  "states": [
+    "german"
+  ],
+  "do": [
+    "Put the number that answers the question first.",
+    "Say what each change is compared with, such as \"vs Q3\".",
+    "Set good: false when a rise is bad news, such as costs or waiting time."
+  ],
+  "dont": [
+    "Use it for one number. Say it in the text.",
+    "Fill it up to six tiles with numbers nobody asked for."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user only reads it.",
+    "often": [
+      {
+        "name": "Chart",
+        "for": "when the user asks why a number moved"
+      },
+      {
+        "name": "RecordsList",
+        "for": "for the records behind a number"
+      }
+    ]
+  }
+}

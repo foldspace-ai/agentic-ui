@@ -1,0 +1,58 @@
+{
+  "examples": [
+    {
+      "id": "invoice",
+      "why": "The agent found a list, and only the user knows which lines they want. The agent ticks what it is sure of.",
+      "not": {
+        "name": "Confirm",
+        "why": "It is all or nothing. The user couldn't leave one line out."
+      }
+    },
+    {
+      "id": "quantities",
+      "why": "For each row there are two decisions: if, and how many. Each row has one field with a suggestion in it.",
+      "not": {
+        "name": "TableCanvas",
+        "why": "It is for several fields in each row, and doesn't open on a phone."
+      }
+    },
+    {
+      "id": "invite",
+      "why": "The user chooses people and there is a limit. The card counts, and says why a row can't be ticked.",
+      "not": {
+        "name": "Picker",
+        "why": "It fits when each option needs a description. Here a name and a role on the same row are enough."
+      }
+    }
+  ],
+  "states": [
+    "some-fail",
+    "answered"
+  ],
+  "do": [
+    "Tick only what the agent is sure of, and say why in the note.",
+    "Put the number on the button with {count}, such as \"Add 5 items\".",
+    "Return the rows that failed and why, so a second try sends only those."
+  ],
+  "dont": [
+    "Show rows there is nothing to decide about. That is DataTable or RecordsList.",
+    "Use it when each option needs a description or a price to choose. That is Picker."
+  ],
+  "withOthers": {
+    "gives": "The ids and names of the ticked rows, and the value of each when rows have a field.",
+    "often": [
+      {
+        "name": "FileUpload",
+        "for": "before it, when the list comes from a file"
+      },
+      {
+        "name": "FormApproval",
+        "for": "after it, for details that go for all the rows"
+      },
+      {
+        "name": "JobProgress",
+        "for": "after it, when there are many rows to handle"
+      }
+    ]
+  }
+}

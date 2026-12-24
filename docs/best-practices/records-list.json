@@ -1,0 +1,53 @@
+{
+  "examples": [
+    {
+      "id": "deals",
+      "why": "There are several records, and for each a name, one line and an amount are enough. The user finds one and opens it.",
+      "not": {
+        "name": "DataTable",
+        "why": "It is for comparing across several columns. Here one value for each deal is enough."
+      }
+    },
+    {
+      "id": "tickets",
+      "why": "The user wants to know what is waiting and what is urgent. The person and the status say it, and each row opens the ticket.",
+      "not": {
+        "name": "Picker",
+        "why": "It asks for a choice before the agent can go on. The user is only looking."
+      }
+    },
+    {
+      "id": "files",
+      "why": "It is a short list of things to open, with a date for each.",
+      "not": {
+        "name": "FileUpload",
+        "why": "It asks the user for files. These files are already there."
+      }
+    }
+  ],
+  "states": [
+    "nothing"
+  ],
+  "do": [
+    "Put the rows that matter first, by date or by urgency.",
+    "Send total when there are more than you show, with the way to all of them.",
+    "Say in emptyText what was searched when nothing is found."
+  ],
+  "dont": [
+    "Put three facts in the line under the title. That is a table.",
+    "Use it when the agent needs the user's choice to go on."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for. A press on a row opens the record, and your app can tell the agent which one.",
+    "often": [
+      {
+        "name": "EntityCard",
+        "for": "for one of the records"
+      },
+      {
+        "name": "Picker",
+        "for": "in its place, when the next step needs one of them"
+      }
+    ]
+  }
+}
