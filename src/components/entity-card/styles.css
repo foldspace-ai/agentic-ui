@@ -6,8 +6,8 @@ aui-entity-card { display: block; width: 100%; width: -webkit-fill-available; wi
 .aui-entity__name { margin: 0; font-size: 1.08em; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .aui-entity__subtitle.aui-card__sub { margin-block-start: 1px; line-height: 1.4; }
 .aui-entity__avatar, .aui-entity__ownerAvatar {
-  font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--k-primary) 78%, var(--k-text));
-  background: var(--k-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-primary) 14%, transparent);
+  font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--k-primary-text) 78%, var(--k-text));
+  background: var(--k-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-primary-text) 14%, transparent);
 }
 .aui-entity__avatar { width: 38px; height: 38px; }
 .aui-entity__ownerAvatar { width: 28px; height: 28px; font-size: .8em; }
@@ -30,7 +30,7 @@ dl.aui-entity__fields { margin-inline: 0; }
 }
 .aui-entity__value a:hover { text-decoration-color: currentColor; }
 .aui-entity__meter { --tone: var(--k-text-2); flex-basis: 100%; height: 4px; margin-block: 4px 2px; overflow: hidden; border-radius: calc(var(--k-r) * 100); background: var(--k-hover); }
-.aui-entity__meter[data-tone="primary"] { --tone: var(--k-primary); }
+.aui-entity__meter[data-tone="primary"] { --tone: var(--k-primary-text); }
 .aui-entity__meter[data-tone="success"] { --tone: var(--k-success); }
 .aui-entity__meter[data-tone="warning"] { --tone: var(--k-warning); }
 .aui-entity__meter[data-tone="error"] { --tone: var(--k-error); }

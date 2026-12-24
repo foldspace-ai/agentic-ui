@@ -1,3 +1,4 @@
+import { keepHeight } from "../../core/keep-height.ts";
 import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
@@ -8,8 +9,8 @@ import { renderState } from "../../core/state.ts";
 import type { IconName, NumberFormat, RenderContext, ScreenState } from "../../core/types.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, moreWords, recordHead } from "../../primitives/RecordCard.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages, keepPageHeight, pageState, pagesOf } from "../../primitives/Pages.ts";
+import { pageWords, recordHead } from "../../primitives/RecordCard.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { schema } from "./schema.gen.ts";
@@ -34,7 +35,6 @@ interface View extends Asking<Ctx, ComparisonResult> {
   /** The column they picked: undefined is the recommended one. */
   pick?: string;
   /** All rows show, in a chat. */
-  open?: boolean;
 }
 const views = new WeakMap<HTMLElement, View>();
 
@@ -135,21 +135,25 @@ function read(v: View) {
   const lines = linesOf(every.slice(0, MAX_ROWS), items);
   const same = lines.filter((l) => l.alike).length;
   const onlyDiff = v.onlyDiff ?? d.onlyDifferences === true;
-  const visible = onlyDiff ? lines.filter((l) => !l.alike) : lines;
-  const first = firstOf(visible.length, items.length === MAX_ITEMS ? FIRST - 1 : FIRST);
-  const brief = ctx.size !== "full" && !v.open && visible.length > first;
+  // A chat answers "which one?": the rows that differ come first, a page at a time, and the tools of a page stay out.
+  const chat = ctx.size !== "full", differ = lines.filter((l) => !l.alike);
+  const visible = onlyDiff ? differ : chat ? [...differ, ...lines.filter((l) => l.alike)] : lines;
+  const size = items.length === MAX_ITEMS ? FIRST - 1 : FIRST, state = pageState(ctx.root);
+  const pages = chat ? pagesOf(visible.length, size) : 1, page = Math.min(state.page, pages);
+  const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(visible.length, page * size) : visible.length;
+  const brief = chat && pages > 1;
   const recommended = obj<NonNullable<ComparisonData["recommended"]>>(d.recommended);
   const rec = items.find((i) => i.id === recommended.id);
   const selectable = d.selectable === true;
   const can = (id?: string) => items.find((i) => i.id === id && !str(i.disabledReason));
   const on = selectable ? can(v.pick) ?? can(rec?.id) : rec;
-  return { d, items, moreItems: all.length - items.length, lines, moreRows: every.length - lines.length, same, onlyDiff, visible, first, brief, rec, reason: rec && str(recommended.reason), selectable, on };
+  return { d, items, moreItems: all.length - items.length, lines, moreRows: every.length - lines.length, same, onlyDiff, visible, size, state, page, from, to, chat, brief, rec, reason: rec && str(recommended.reason), selectable, on };
 }
 
 function paint(v: View): void {
   const { ctx, phase } = v;
   const { root, label, part, format } = ctx;
-  const { d, items, moreItems, lines, moreRows, same, onlyDiff, visible, first, brief, rec, reason, selectable, on } = read(v);
+  const { d, items, moreItems, lines, moreRows, same, onlyDiff, visible, size, state, page, chat, brief, rec, reason, selectable, on } = read(v);
   const n = items.length;
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "table") as IconName;
   const redraw = () => paint(v);
@@ -201,10 +205,10 @@ function paint(v: View): void {
         }), inside) : inside);
   };
   const table = (shown: Line[]) => h("div", {
-    class: part("table"), id: v.id, role: "table", "aria-label": title || null, "aria-describedby": reason && noteId, "aria-rowcount": brief ? visible.length + 1 : null, "data-n": n,
+    class: part("table"), id: v.id, role: "table", "aria-label": title || null, "aria-describedby": reason && !brief && noteId, "data-n": n,
     // Three columns scroll sideways in a narrow card: with no radio to reach, the table takes the focus for the arrow keys.
     // An open list takes it itself.
-    tabindex: n > 2 && !reachable && (ctx.size === "full" || !v.open || visible.length <= first) && "0",
+    tabindex: n > 2 && !reachable && "0",
   },
   h("div", { class: "aui-compare__row aui-compare__row--head", role: "row" },
     h("div", { class: "aui-compare__corner", role: "columnheader" }, sr(label("attribute"))), items.map(heading)),
@@ -246,8 +250,9 @@ function paint(v: View): void {
   const footnote = str(d.footnote), best = !brief && visible.some((l) => l.top.size);
   const counts = { count: format.number(lines.length - same), total: format.number(lines.length), hidden: format.number(same) };
   const notes = [
+    // With pages the card has no room for it: the agent says why in its message (see data.recommended).
     reason && !brief && h("p", { class: part("note"), id: noteId }, h("b", {}, `${rec!.name}: `), reason),
-    same > 0 && !brief && h("div", { class: "aui-compare__tools" },
+    same > 0 && !chat && h("div", { class: "aui-compare__tools" },
       h("button", {
         ...control("input", "only-differences"), class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
         onclick: () => { v.onlyDiff = !onlyDiff; redraw(); },
@@ -267,32 +272,33 @@ function paint(v: View): void {
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null, "aria-busy": off && "true", "data-phase": phase, "data-brief": brief && "" },
     body: [
-      n > 0 && ShowMore({
-        className: "aui-rec__edge aui-compare__rows", label: title || label("attribute"), total: visible.length, first, all: ctx.size === "full", open: !!v.open,
-        onToggle: (open) => { v.open = open; redraw(); }, notShown: moreRows, labels: moreWords(ctx),
-        rows: (count) => table(visible.slice(0, count)),
+      n > 0 && Pages({
+        className: "aui-rec__edge aui-compare__rows", label: title || label("attribute"), total: visible.length, size, all: ctx.size === "full", page, hold: state.hold, locale: ctx.locale,
+        onPage: (to) => { state.page = to; redraw(); }, notShown: moreRows, labels: pageWords(ctx),
+        rows: (from, to) => table(visible.slice(from, to)),
       }),
-      reason && brief && h("span", { class: "aui-sr", id: noteId }, `${rec!.name}: ${reason}`),
       notes.length > 0 && h("div", { class: "aui-rec__edge aui-compare__notes" }, notes),
       errorBox(v),
     ],
     footer: (choose || way) && h("footer", { class: ["aui-rec__foot", part("footer")] }, cancel || null, choose || way),
   }));
+  keepPageHeight(root, state.hold);
+  keepHeight(root, chat);
 }
 
 /** For the agent: the options, the rows that show, and the column the user picked. */
 function describe(ctx: Ctx): Partial<ScreenState> {
   const v = views.get(ctx.root);
   if (!v) return {};
-  const { d, items, onlyDiff, visible, first, brief, on, selectable } = read(v);
+  const { d, items, onlyDiff, visible, from, to, on, selectable } = read(v);
   const name = str(d.title) ? `"${d.title}"` : "the comparison";
   const result = saved(ctx.props, items)?.result ?? (v.phase === "done" ? v.result : undefined);
   if (result) return { text: `The user chose ${result.label} in ${name}.`, selected: { chosen: result.chosen } };
   if (ctx.view !== "ready" || v.phase !== "idle" || v.error) return on && v.pick ? { selected: { chosen: on.id } } : {};
-  const count = brief ? first : visible.length;
+  const count = to - from;
   return {
     text: `The user is comparing ${items.map((i) => i.name).join(", ")} in ${name}; ${count} of ${visible.length} rows show.${selectable && on ? ` ${on.name} is marked${v.pick ? " by the user" : ""}, and nothing is chosen yet.` : ""}`,
-    shown: { options: items.map((i) => i.id), rows: visible.slice(0, count).map((l) => str(l.row.label) ?? ""), ...(onlyDiff && { onlyDifferences: true }) },
+    shown: { options: items.map((i) => i.id), rows: visible.slice(from, to).map((l) => str(l.row.label) ?? ""), ...(onlyDiff && { onlyDifferences: true }) },
     ...(selectable && v.pick && on && { selected: { chosen: on.id } }),
   };
 }

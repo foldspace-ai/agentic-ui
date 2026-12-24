@@ -56,7 +56,7 @@ export interface ComparisonData {
    */
   items: ComparisonItem[];
   /**
-   * The attributes, top to bottom, the ones that decide first: a chat starts with 5 and a button for the rest. Best with 4–12.
+   * The attributes, top to bottom, the ones that decide first: a chat shows 5 on a page, the ones that differ first, with arrows. Best with 4–12.
    * Past 40, the card says how many more there are.
    * @maxItems 40
    */

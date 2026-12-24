@@ -1,0 +1,51 @@
+{
+  "examples": [
+    {
+      "id": "import",
+      "why": "It takes minutes and runs by itself. The user sees that it moves, can stop it, and can do something else.",
+      "not": {
+        "name": "OnboardingCanvas",
+        "why": "Its steps are done by the user. These are done by your app."
+      }
+    },
+    {
+      "id": "invoices",
+      "why": "Your app knows how long it takes, so the user knows if they should wait.",
+      "not": {
+        "name": "Confirm",
+        "why": "It asks before the job starts. This one is already running."
+      }
+    }
+  ],
+  "states": [
+    "done",
+    "partial",
+    "failed"
+  ],
+  "do": [
+    "Send the same card again with new data each time it moves, and keep the ids of the steps.",
+    "Say what failed and why, in the user's words, with a file of those rows.",
+    "Say what is already done when it stops, so the user knows if they can start again."
+  ],
+  "dont": [
+    "Use it for something that takes a second or two. Show the result.",
+    "Guess the time left. Leave it out when you don't know."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for. Your app tells the agent when the job ends.",
+    "often": [
+      {
+        "name": "Confirm",
+        "for": "before it, when the job changes a lot"
+      },
+      {
+        "name": "FileUpload",
+        "for": "before it, for the file to import"
+      },
+      {
+        "name": "RecordsList",
+        "for": "after it, for what was created"
+      }
+    ]
+  }
+}

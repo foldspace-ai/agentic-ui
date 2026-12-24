@@ -28,12 +28,13 @@ const search = (el: Element, text: string) => type(q<HTMLInputElement>(el, "inpu
 const many = (n: number, checked = false): ChecklistData => ({ title: "Orders", items: Array.from({ length: n }, (_, i) => ({ id: `o${i + 1}`, label: `Order ${i + 1}`, checked })) });
 
 describe("Checklist, the rows", () => {
-  it("the agent's ticks are in, the count is on the button and over the rows, and the first rows show", () => {
+  it("the agent's ticks are in, the count is on the button and over the rows, and the rows turn pages with no \"Show all\"", () => {
     const { el } = card();
     expect(rows(el)).toEqual(["Ridge cap shingles", "Drip edge, white", "Ice and water shield", "Synthetic underlayment", "Pipe boot, 3 in"]);
     expect([count(el), submit(el).textContent]).toEqual(["7 selected", "Add 7 items"]);
-    click(button(el, "Show all 9"));
-    expect(rows(el)).toHaveLength(9);
+    expect([q(el, ".aui-pager [role=status]").textContent, el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual(["1–5 of 9", null, null]);
+    click(q(el, ".aui-pager__next"));
+    expect([rows(el).length, q(el, ".aui-pager [role=status]").textContent]).toEqual([4, "6–9 of 9"]);
     click(box(el, "Ridge vent"));
     click(box(el, "Coil nails"));
     expect([count(el), submit(el).textContent]).toEqual(["5 selected", "Add 5 items"]);
@@ -69,8 +70,30 @@ describe("Checklist, the rows", () => {
     expect(q(el, ".aui-checklist__none").textContent).toBe("Nothing matches “zzz”.");
     expect(allBox(el).disabled).toBe(true);
     search(el, "");
-    click(button(el, "Show all 9"));
+    click(q(el, ".aui-checklist__count"));
     expect(all<HTMLInputElement>(el, "li input").filter((i) => i.checked).map((i) => i.value)).toEqual(["ridge-cap", "nails", "vent"]);
+  });
+
+  it("the count is a button: one tap shows only the selected rows, so the user sees what the button will send; another shows every row", () => {
+    const { el } = card();
+    const only = () => q<HTMLButtonElement>(el, ".aui-checklist__count");
+    expect([only().tagName, only().getAttribute("aria-pressed"), only().textContent]).toEqual(["BUTTON", "false", "7 selected"]);
+    click(only());
+    expect([only().getAttribute("aria-pressed"), q(el, ".aui-pager [role=status]").textContent, rows(el)]).toEqual(["true", "1–5 of 7", ["Ridge cap shingles", "Drip edge, white", "Ice and water shield", "Synthetic underlayment", "Starter strip"]]);
+    // A row unticked here stays in view, so it can be ticked again: the list doesn't move under the finger.
+    click(box(el, "Drip edge, white"));
+    expect([only().textContent, rows(el)[1], box(el, "Drip edge, white").checked]).toEqual(["6 selected", "Drip edge, white", false]);
+    click(only());
+    expect([only().getAttribute("aria-pressed"), q(el, ".aui-pager [role=status]").textContent]).toEqual(["false", "1–5 of 9"]);
+    // It is read out when it changes.
+    expect(q(el, ".aui-checklist__all [role=status]").textContent).toBe("6 selected");
+  });
+
+  it("a search starts at its first page and doesn't change what is selected", () => {
+    const { el } = card({}, many(40, true));
+    click(q(el, ".aui-pager__next"));
+    search(el, "order 3");
+    expect([rows(el)[0], q(el, ".aui-pager [role=status]").textContent, count(el), submit(el).textContent]).toEqual(["Order 3", "1–5 of 11", "40 selected", "Use 40 items"]);
   });
 
   it("a minimum and a maximum: says it, holds the button, and the rows past it are off", () => {
@@ -87,7 +110,7 @@ describe("Checklist, the rows", () => {
 
   it("250 rows: 200 of them, and it says how many are missing", () => {
     const { el } = card({ size: "full" }, many(250, true));
-    expect([rows(el).length, count(el), q(el, ".aui-more__rest").textContent]).toEqual([200, "200 selected", "and 50 more"]);
+    expect([rows(el).length, count(el), q(el, ".aui-pages__rest").textContent]).toEqual([200, "200 selected", "and 50 more"]);
   });
 
   it("update(): new data keeps what the user ticked and typed", () => {

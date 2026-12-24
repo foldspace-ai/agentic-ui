@@ -3,6 +3,7 @@ import { asking, cancelButton, checkAnswer, drawOutcome, errorBox, isCancelled, 
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
+import { keepHeight } from "../../core/keep-height.ts";
 import { focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
 import { labelText } from "../../core/label.ts";
@@ -14,7 +15,7 @@ import { drawReceipt } from "../../primitives/draw-receipt.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { ProgressBar } from "../../primitives/ProgressBar.ts";
 import { SearchField } from "../../primitives/SearchField.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages, keepPageHeight } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { schema } from "./schema.gen.ts";
@@ -30,7 +31,7 @@ type Field = ChecklistValue & { options: { value: string; label: string }[] };
 const MAX_ITEMS = 200;
 /** This many rows get a search. */
 const SEARCH_FROM = 8;
-/** In the chat, more rows than this go behind "Show all". */
+/** In the chat, rows on a page. */
 const FIRST = 5;
 
 /** The answer, and what the user did so far, by row. It stays when the data changes. */
@@ -38,8 +39,12 @@ interface View extends Asking<Ctx, ChecklistResult> {
   ticks: Map<string, boolean>;
   values: Map<string, string>;
   query: string;
-  /** The whole list is open. */
-  open: boolean;
+  /** The page of rows that shows in a chat, from 1. */
+  page: number;
+  /** The height of a full page of rows. */
+  hold: { height?: number };
+  /** Only these rows show: the ones that were selected when "7 selected" was pressed. */
+  only?: Set<string>;
   /** The user pressed the button with a value missing: what is wrong shows from then on. */
   checked: boolean;
   /** What the app said about rows, by id, until the user changes them. */
@@ -138,7 +143,10 @@ function tool(v: View): Tool {
         for (const o of open) v.ticks.set(o.id, value.includes(o.id));
         v.said = {};
         v.query = "";
-        if (items.some((o, i) => i >= FIRST && value.includes(o.id))) v.open = true; // the user sees what they are asked to agree to
+        // The user sees what they are asked to agree to: the page of the first one ticked.
+        const where = items.findIndex((o) => value.includes(o.id));
+        v.only = undefined;
+        if (where >= 0) v.page = Math.floor(where / FIRST) + 1;
       } else {
         const id = name.slice("value_".length), { [id]: _, ...others } = v.said;
         v.values.set(id, value as string);
@@ -212,7 +220,8 @@ function paint(v: View): void {
       return paint(v);
     }
   }
-  const shown = items.filter(matches);
+  // "7 selected" pressed: only the rows that were selected then. One unticked there stays until the view changes.
+  const shown = items.filter((o) => matches(o) && (!v.only || v.only.has(o.id)));
   const problem = (o: Item): string | undefined => v.said[o.id] ?? (v.checked && field && isOn.has(o.id) ? wrong(v, field, valueOf(v, o)) : undefined);
 
   const submit = () => {
@@ -245,7 +254,7 @@ function paint(v: View): void {
     change(id);
   };
 
-  // All that the search shows, also the ones behind "Show all": the box says how many.
+  // All that the search shows, also the ones on other pages: the box says how many.
   const can = shown.filter((o) => !o.off), done = can.length > 0 && can.every((o) => isOn.has(o.id)), some = can.some((o) => isOn.has(o.id));
   const tooMany = on.length + can.filter((o) => !isOn.has(o.id)).length > max;
   const tickAll = () => {
@@ -287,18 +296,23 @@ function paint(v: View): void {
   const rows = (): Child => [
     items.length >= SEARCH_FROM && SearchField({
       className: part("search"), label: label("search", { count: n(items.length) }), value: v.query, disabled: off, found: term ? shown.length : undefined, total: items.length,
-      labels: { clear: label("clear"), found: (x: unknown) => label("found", x) }, onInput: (query) => { v.query = query; paint(v); },
+      labels: { clear: label("clear"), found: (x: unknown) => label("found", x) }, onInput: (query) => { v.query = query; v.page = 1; paint(v); },
     }),
     items.length > 1 && h("div", { class: part("all") },
       h("label", { class: "aui-checklist__check" },
         h("input", { ...control("input", "select-all"), class: "aui-check__box", type: "checkbox", checked: done, "data-some": some && !done && "", disabled: off || !can.length || (!done && tooMany), onchange: tickAll }),
         h("span", { class: "aui-checklist__text" }, term ? label("selectFound", { count: n(can.length) }) : label("selectAll"))),
-      h("span", { class: `aui-num ${part("count")}`, role: "status" }, label("count", { count: n(on.length) }))),
-    shown.length > 0 ? ShowMore({
-      className: part("rows"), label: title || label("selectAll"), total: shown.length, first: FIRST, all, notShown: term ? 0 : rest,
-      rows: (count) => h("ul", { class: part("list"), "data-values": field && "" }, shown.slice(0, count).map(draw)),
-      open: v.open, onToggle: (next) => { v.open = next; paint(v); },
-      labels: { showAll: (x: unknown) => label("showAll", x), showLess: label("showLess"), notShown: (x: unknown) => label("notShown", x) },
+      h("button", {
+        ...control("input", "only-selected"), class: `aui-num ${part("count")}`, type: "button", "aria-pressed": String(!!v.only), title: label("showSelected"), disabled: off || (!on.length && !v.only),
+        onclick: () => { v.only = v.only ? undefined : new Set(isOn); v.page = 1; paint(v); },
+      }, label("count", { count: n(on.length) })),
+      h("span", { class: "aui-sr", role: "status" }, label("count", { count: n(on.length) }))),
+    shown.length > 0 || v.hold.height ? Pages({
+      className: part("rows"), label: title || label("selectAll"), total: shown.length, size: FIRST, all, page: v.page, hold: v.hold, locale: ctx.locale, notShown: term || v.only ? 0 : rest,
+      // A search with no result is as tall as a page: the buttons stay where they are.
+      rows: (from, to) => (shown.length ? h("ul", { class: part("list"), "data-values": field && "" }, shown.slice(from, to).map(draw)) : h("p", { class: part("none") }, label("noMatch", { query: v.query.trim() }))),
+      onPage: (to) => { v.page = to; paint(v); },
+      labels: { range: (x: unknown) => label("range", x), previous: label("previous"), next: label("next"), notShown: (x: unknown) => label("notShown", x) },
     }) : h("p", { class: part("none") }, label("noMatch", { query: v.query.trim() })),
   ];
 
@@ -329,6 +343,8 @@ function paint(v: View): void {
           // One box: on a server page the number is a placeholder of its own, and the button would put its gap around it.
           : h("span", null, counted(d.submitLabel, d.submitOneLabel, on.length) ?? label("submit", { count: on.length })))),
   }));
+  keepPageHeight(root, v.hold);
+  keepHeight(root, ctx.size !== "full");
   // A click checks a box by itself: what is drawn decides. Nothing in HTML says "some of them".
   for (const i of root.querySelectorAll?.<HTMLInputElement>(".aui-check__box") ?? []) {
     const to = i.hasAttribute("checked");
@@ -340,7 +356,10 @@ function paint(v: View): void {
 /** Every row can be seen. */
 function reveal(v: View): void {
   v.query = "";
-  v.open = true;
+  v.only = undefined;
+  // The page of the first row with a message.
+  const { items } = read(v), where = items.findIndex((o) => v.said[o.id] ?? v.fields[o.id]);
+  if (where >= 0 && v.ctx.size !== "full") v.page = Math.floor(where / FIRST) + 1;
 }
 
 // ---------- for the agent ----------
@@ -404,7 +423,7 @@ export const Checklist = /* @__PURE__ */ defineComponent<ChecklistData, Checklis
   describe,
   render(ctx) {
     let v = views.get(ctx.root);
-    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, ChecklistResult>(ctx, uid("aui-checklist")), ticks: new Map(), values: new Map(), query: "", open: false, checked: false, said: {} }));
+    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, ChecklistResult>(ctx, uid("aui-checklist")), ticks: new Map(), values: new Map(), query: "", page: 1, hold: {}, checked: false, said: {} }));
     const view = v, { onSubmit } = ctx.props;
     // onSubmit gets a second argument: how it tells how far it is.
     v.ctx = typeof onSubmit !== "function" ? ctx : { ...ctx, props: { ...ctx.props, onSubmit: (result: ChecklistResult) => onSubmit(result, { progress: (done, label) => {

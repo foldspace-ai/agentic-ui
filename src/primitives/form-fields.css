@@ -4,7 +4,6 @@
 .aui-formcard .aui-card__sub { font-size: .96em; }
 /* Its last line and the bar's are one. */
 .aui-formrows { margin: 0 calc(-1 * var(--k-pad)) -1px; border-block: 1px solid var(--k-divider); }
-.aui-formrows .aui-more__list { margin: 0; padding: 0; }
 .aui-formrows ul { list-style: none; margin: 0; padding: 0; }
 .aui-formrow {
   appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(34px, var(--k-target)); margin: 0; padding: 5px var(--k-pad);
@@ -18,7 +17,7 @@ button.aui-formrow[disabled] { opacity: .55; cursor: default; }
 .aui-formrow__name { flex: 0 0 96px; color: var(--k-text-2); }
 .aui-formrow__value { flex: 1; min-width: 0; font-weight: 500; white-space: pre-line; }
 .aui-formrow > .aui-icon { color: var(--k-text-2); opacity: .7; }
-.aui-formrow:hover > .aui-icon { opacity: 1; color: var(--k-primary); }
+.aui-formrow:hover > .aui-icon { opacity: 1; color: var(--k-primary-text); }
 .aui .aui-formbar { flex-wrap: wrap; margin-block-start: 0; padding-block: 10px; background: none; }
 .aui-state > .aui-formbar { margin-block-start: 14px; }
 .aui-formcard .aui-failed { margin-block: 12px; padding: 8px 10px; }
@@ -56,7 +55,6 @@ button.aui-formrow[disabled] { opacity: .55; cursor: default; }
 .aui-formfield .aui-drop__icon { width: 24px; height: 24px; margin: 0; }
 .aui-formfield .aui-drop__icon .aui-icon { width: 14px; height: 14px; }
 .aui-formfield .aui-drop__hint { margin-inline-start: auto; }
-.aui-formfield .aui-drop__files { max-height: 240px; overflow-y: auto; }
 /* Two in a row; the line above a row runs from edge to edge, also where one stands alone in it. */
 @container (width >= 500px) {
   .aui-formlines { display: grid; grid-template-columns: 1fr 1fr; align-items: start; overflow: clip; }

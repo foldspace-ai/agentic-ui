@@ -1,5 +1,6 @@
 // FormApproval: an input card. The agent drafts a create or edit form; the user checks, edits and approves it.
 // What the user typed is the card's own: it outlives a failed save, an update from the app and a change of size.
+import { keepHeight } from "../../core/keep-height.ts";
 import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
@@ -14,10 +15,9 @@ import {
   type Answers, type Control, type Field,
 } from "../../primitives/form-fields.ts";
 import { fileField, stopFiles, type HeldFiles } from "../../primitives/file-field.ts";
-import { cancelledLine, doneLine, moreWords } from "../../primitives/form-done.ts";
+import { cancelledLine, doneLine } from "../../primitives/form-done.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
 import { bone } from "../../primitives/Skeleton.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { schema } from "./schema.gen.ts";
 import { formApprovalLabels, formApprovalParts } from "./labels.ts";
@@ -35,16 +35,12 @@ interface View extends Asking<Ctx, FormApprovalResult>, Answers {
   saved?: FormValues;
   /** Fields the user opened. In a chat the others are lines: a name and a value. */
   open: Set<string>;
-  /** Every field shows. */
-  all: boolean;
   files: HeldFiles;
 }
 const views = new WeakMap<HTMLElement, View>();
 
 const TYPES = ["text", "email", "number", "date", "select", "textarea", "file"];
 const MAX_FIELDS = 12;
-/** The fields a chat shows before "Show all". */
-const FIRST = 7;
 
 /** The data with everything wrong dropped (bad data never throws; text stays text). */
 function clean(raw: unknown) {
@@ -156,12 +152,10 @@ function line(v: View, f: DraftField): HTMLElement {
 function fields(v: View, d: Clean): HTMLElement {
   const { ctx } = v, compact = ctx.size === "compact";
   const draw = (f: DraftField, i: number) => (isOpen(v, f) ? field(v, f, i) : line(v, f));
-  return h("div", { key: "fields", class: compact && "aui-formrows" }, ShowMore({
-    label: ctx.label("fields"), total: d.fields.length, first: FIRST, notShown: d.cut, all: !compact || d.fields.slice(FIRST).every((f) => isOpen(v, f)), open: v.all, labels: moreWords(ctx),
-    // One that waits for the user is never behind the button.
-    rows: (n) => h("div", { class: [compact ? "aui-formlines" : "aui-formgrid", ctx.part("fields")] }, d.fields.map((f, i) => (i < n || isOpen(v, f) ? draw(f, i) : null))),
-    onToggle: (open) => { v.all = open; paint(v); },
-  }));
+  // What the user approves is read whole: every field shows, in a chat too, and no value is cut.
+  return h("div", { key: "fields", class: compact && "aui-formrows" },
+    h("div", { class: [compact ? "aui-formlines" : "aui-formgrid", ctx.part("fields")] }, d.fields.map(draw)),
+    d.cut > 0 && h("p", { class: "aui-pages__rest" }, ctx.label("notShown", { count: ctx.format.number(d.cut) })));
 }
 
 function card(v: View, d: Clean): HTMLElement {
@@ -213,7 +207,7 @@ const SK_LABEL = [34, 26, 22, 30, 24, 38, 28];
 /** The form in bones: the fields where they will be, the buttons. */
 function skeleton(v: View, d: Clean): HTMLElement {
   const compact = v.ctx.size === "compact";
-  const fields: { wide: boolean; type: string; open: boolean }[] = d.fields.length ? d.fields.slice(0, compact ? FIRST : undefined).map((f) => ({ ...f, open: isOpen(v, f) })) : SK_LABEL.map((_, i) => ({ wide: !i || i > 4, type: "text", open: !compact }));
+  const fields: { wide: boolean; type: string; open: boolean }[] = d.fields.length ? d.fields.map((f) => ({ ...f, open: isOpen(v, f) })) : SK_LABEL.map((_, i) => ({ wide: !i || i > 4, type: "text", open: !compact }));
   return h("div", {},
     h("div", { class: compact && "aui-formrows" }, h("div", { class: compact ? "aui-formlines" : "aui-formgrid" }, fields.map((f, i) => (f.open
       ? h("div", { class: ["aui-field aui-formfield aui-form__sk-field", f.wide && "aui-field--wide"] },
@@ -259,6 +253,8 @@ function paint(v: View): void {
     return;
   }
   patch(ctx.root, card(v, d));
+  // A message that comes and goes never pulls the buttons up again.
+  keepHeight(ctx.root, ctx.size !== "full");
   syncFields(ctx.root, (id) => v.values[id]);
 }
 
@@ -313,7 +309,7 @@ export const FormApproval = /* @__PURE__ */ defineComponent<FormApprovalData, Fo
   render(ctx) {
     let v = views.get(ctx.root);
     if (!v) {
-      v = { ...asking(ctx, uid("aui-form")), ...answers(), open: new Set(), all: false, files: new Map() };
+      v = { ...asking(ctx, uid("aui-form")), ...answers(), open: new Set(), files: new Map() };
       v.answered = !!savedPhase(ctx.props.answer);
       views.set(ctx.root, v);
     }

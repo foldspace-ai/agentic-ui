@@ -2,15 +2,17 @@
 // How it waits, fails and settles is core/settle.ts, the same for every input card.
 import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
+import { keepHeight } from "../../core/keep-height.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
 import { uid } from "../../core/ids.ts";
 import { asking, cancelButton, checkAnswer, drawOutcome, drawSettled, errorBox, receiptLink, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { dropTool, offerTool, quoted, type Tool } from "../../core/webmcp.ts";
 import { renderState } from "../../core/state.ts";
 import type { RenderContext } from "../../core/types.ts";
-import { cancelledLine, doneLine, moreWords } from "../../primitives/form-done.ts";
+import { cancelledLine, doneLine } from "../../primitives/form-done.ts";
+import { pageWords } from "../../primitives/RecordCard.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { MAX_PAGE_ROWS, PAGE_ROWS, Pages, keepPageHeight, pagesOf } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { schema } from "./schema.gen.ts";
@@ -24,8 +26,12 @@ type Ctx = RenderContext<ConfirmData, ConfirmResult, ConfirmProps>;
 /** The card's own state: kept across redraws and update(), never sent anywhere. One per mounted root. */
 interface View extends Asking<Ctx, ConfirmResult> {
   typed: string;
-  /** Every row shows. */
-  open: boolean;
+  /** The page of changes that shows in a chat, from 1. */
+  page: number;
+  /** The pages that were on the screen: the button waits for all of them. */
+  seen: Set<number>;
+  /** The height of a full page of changes. */
+  hold: { height?: number };
 }
 const views = new WeakMap<HTMLElement, View>();
 
@@ -76,13 +82,22 @@ function matches(v: View, word: string): boolean {
   return !word || v.typed.trim().toLowerCase() === word.toLowerCase();
 }
 
+/** Changes on a page in a chat: 5, and 10 when there are more than 15, so a hundred of them are ten pages. */
+const sizeOf = (changes: number) => (changes > MAX_PAGE_ROWS ? 10 : PAGE_ROWS);
+/** How a chat pages the changes, and whether every page was on the screen. Nothing is approved unseen. */
+function paging(v: View, changes: number) {
+  const size = sizeOf(changes), pages = v.ctx.size === "full" ? 1 : pagesOf(changes, size), page = Math.min(v.page, pages);
+  return { size, pages, page, sawAll: pages === 1 || Array.from({ length: pages }, (_, i) => i + 1).every((p) => p === page || v.seen.has(p)) };
+}
+
 /**
  * The confirm button's click, and Enter in the type-to-confirm field. Never a form submission: in an
  * iframe with sandbox="allow-scripts" the browser blocks forms (tests/e2e/sandbox.spec.ts).
  */
 function onConfirm(v: View, e: Event): void {
   e.preventDefault();
-  if (v.phase !== "idle" || !matches(v, clean(v.ctx.data).word)) return;
+  const d = clean(v.ctx.data);
+  if (v.phase !== "idle" || !matches(v, d.word) || !paging(v, d.changes.length).sawAll) return;
   // No values: the only field is the type-to-confirm word, a challenge the data already holds.
   v.ctx.track("confirmed");
   settle(v, "submit", () => paint(v), { confirmed: true } satisfies ConfirmResult);
@@ -130,7 +145,9 @@ function card(v: View, d: Clean): HTMLElement {
   const { ctx } = v;
   const { part, label } = ctx;
   const busy = v.phase === "busy";
-  const ok = matches(v, d.word);
+  const { size, pages, page, sawAll } = paging(v, d.changes.length);
+  v.seen.add(page);
+  const ok = matches(v, d.word) && sawAll;
   const ids = { title: `${v.id}-title`, sum: `${v.id}-sum`, word: `${v.id}-word`, hint: `${v.id}-hint` };
   const idle = [Icon(d.danger ? "trash" : "check", 16), d.confirmLabel ?? label(d.danger ? "delete" : "confirm")];
 
@@ -156,14 +173,16 @@ function card(v: View, d: Clean): HTMLElement {
         d.subtitle && h("p", { class: `aui-card__sub ${part("subtitle")}` }, d.subtitle))),
     d.summary && h("p", { class: part("summary"), id: ids.sum }, d.summary),
     d.danger && h("p", { class: part("alert") }, Icon("alert", 14), h("strong", {}, d.warning ?? label("warning"))),
-    d.changes.length > 0 && h("div", { class: "aui-formrows" }, ShowMore({
-      label: label("changes"), total: d.changes.length, notShown: d.cut, all: ctx.size === "full", open: v.open, labels: moreWords(ctx),
-      rows: (n) => h("ul", { class: part("changes"), "aria-label": label("changes") }, d.changes.slice(0, n).map((c) => row(ctx, d, c))),
-      onToggle: (open) => { v.open = open; paint(v); },
+    d.changes.length > 0 && h("div", { class: "aui-formrows" }, Pages({
+      label: label("changes"), total: d.changes.length, size, notShown: d.cut, all: ctx.size === "full", page, hold: v.hold, locale: ctx.locale, labels: pageWords(ctx),
+      rows: (from, to) => h("ul", { class: part("changes"), "aria-label": label("changes") }, d.changes.slice(from, to).map((c) => row(ctx, d, c))),
+      onPage: (to) => { v.page = to; paint(v); },
     })),
     d.impact && h("p", { class: part("impact") }, Icon(d.impactIcon, 14), h("span", {}, d.impact)),
     typeBox,
     errorBox(v),
+    // Its place is there from the start, so the buttons don't move when it changes.
+    pages > 1 && h("p", { class: part("seen"), role: "status" }, sawAll ? label("sawAll", { total: ctx.format.number(d.changes.length) }) : label("seeAll")),
     h("div", { class: `aui-formbar ${part("actions")}` },
       cancel(v, d),
       h("button", {
@@ -225,6 +244,8 @@ function paint(v: View): void {
     return;
   }
   patch(ctx.root, card(v, d));
+  keepPageHeight(ctx.root, v.hold);
+  keepHeight(ctx.root, ctx.size !== "full");
 }
 
 export const Confirm = /* @__PURE__ */ defineComponent<ConfirmData, ConfirmResult, ConfirmProps>({
@@ -275,7 +296,7 @@ export const Confirm = /* @__PURE__ */ defineComponent<ConfirmData, ConfirmResul
   render(ctx) {
     const known = !!answerPhase(ctx.props);
     let v = views.get(ctx.root);
-    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, ConfirmResult>(ctx, uid("aui-confirm")), typed: "", open: false, answered: known }));
+    if (!v) views.set(ctx.root, (v = { ...asking<Ctx, ConfirmResult>(ctx, uid("aui-confirm")), typed: "", page: 1, seen: new Set(), hold: {}, answered: known }));
     v.ctx = ctx;
     checkAnswer(v, known, "Confirm", "{ confirmed: boolean }");
     paint(v);

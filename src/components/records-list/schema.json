@@ -31,11 +31,11 @@
         },
         "noun": {
           "type": "string",
-          "description": "What the rows are, in the plural, for \"Show all 12 deals\". Default: \"records\"."
+          "description": "What the rows are, in the plural, for \"Open all 12 deals\". Default: \"records\"."
         },
         "allHref": {
           "type": "string",
-          "description": "Where \"Show all\" goes. Without it, it is a button when the app passes onShowAll, and not there otherwise.",
+          "description": "Where \"Open all\" goes. Without it, it is a button when the app passes onShowAll, and not there otherwise.",
           "format": "safe-url"
         },
         "avatarShape": {

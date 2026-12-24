@@ -11,6 +11,7 @@ import { focusIn, focusOn, unfocused } from "./focus.ts";
 import { tellAnswer } from "./screen.ts";
 import type { FailedItem, RenderContext } from "./types.ts";
 import { Icon } from "../primitives/Icon.ts";
+import { Pages } from "../primitives/Pages.ts";
 import { Receipt } from "../primitives/Receipt.ts";
 import { Spinner } from "../primitives/Spinner.ts";
 
@@ -271,9 +272,12 @@ export function drawOutcome(v: Asking, paint: () => void, retry: (ids: string[])
     status: "partial", title: label("partialTitle", { done, total }), focused: v.focused,
     text: v.message ?? label(closed && failed.length ? "leftOut" : "partialText", { count: n }),
     actions: !closed && [
-      h("ul", { class: "aui-outcome__list" }, failed.slice(0, MAX_ROWS).map((f) => h("li", { key: f.id, class: "aui-outcome__row" },
-        h("span", {}, f.label ?? f.id), f.reason && h("small", {}, f.reason))),
-      n > MAX_ROWS && h("li", { key: "\0more", class: "aui-outcome__row" }, h("small", {}, label("moreFailed", { count: n - MAX_ROWS })))),
+      Pages({
+        className: "aui-outcome__pages", label: label("partialTitle", { done, total }), total: Math.min(failed.length, MAX_ROWS), notShown: Math.max(0, n - MAX_ROWS), locale: v.ctx.locale,
+        labels: { range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next"), notShown: (p) => label("moreFailed", p) },
+        rows: (from, to) => h("ul", { class: "aui-outcome__list" }, failed.slice(from, to).map((f) => h("li", { key: f.id, class: "aui-outcome__row" },
+          h("span", {}, f.label ?? f.id), f.reason && h("small", {}, f.reason)))),
+      }),
       errorBox(v),
       h("div", { class: "aui-outcome__actions" },
         button(control("input", "leave-out"), label("leaveOut", { count: n }), "ghost", () => {

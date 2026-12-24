@@ -29,12 +29,12 @@ const unreachable = (page: Page) => page.evaluate(() => [...document.querySelect
 }));
 
 for (const [name, all] of Object.entries(CARDS)) {
-  test(`${name}: at every narrow width, first rows or all of them, the keyboard reaches what scrolls`, async ({ page }) => {
+  test(`${name}: at every narrow width, on the first page and the next, the keyboard reaches what scrolls`, async ({ page }) => {
     for (const [i, data] of all.entries()) {
       await open(page, name, { data, size: "compact" });
-      for (const state of ["first", "all"]) {
-        const more = page.locator(".aui-more__btn");
-        if (state === "all") {
+      for (const state of ["first", "next page"]) {
+        const more = page.locator(".aui-pager__next");
+        if (state === "next page") {
           if (!(await more.count())) continue;
           await more.click();
         }
@@ -49,18 +49,18 @@ for (const [name, all] of Object.entries(CARDS)) {
   });
 }
 
-test("a list that was open and has few rows now: the keyboard still reaches what scrolls sideways", async ({ page }) => {
+test("a list that had pages and has few rows now: the keyboard still reaches what scrolls sideways", async ({ page }) => {
   await open(page, "Comparison", { data: options(4, 12), size: "compact" });
   await cutOff(page, 290);
-  await page.locator(".aui-more__btn").click();
-  await page.getByRole("switch").click(); // two rows differ: no button, no list to open
-  await expect(page.locator(".aui-more__btn")).toHaveCount(0);
+  await page.locator(".aui-pager__next").click();
+  await page.evaluate((data) => (window as any).handle.update({ data }), options(4, 2));
+  await expect(page.locator(".aui-pager")).toHaveCount(0);
   expect(await unreachable(page), "Comparison").toEqual([]);
 
   await open(page, "DataTable", { data: table(8, 40), size: "compact" });
   await cutOff(page, 290);
-  await page.locator(".aui-more__btn").click();
+  await page.locator(".aui-pager__next").click();
   await page.evaluate((data) => (window as any).handle.update({ data }), table(8, 3));
-  await expect(page.locator(".aui-more__btn")).toHaveCount(0);
+  await expect(page.locator(".aui-pager")).toHaveCount(0);
   expect(await unreachable(page), "DataTable").toEqual([]);
 });

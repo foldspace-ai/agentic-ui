@@ -1,0 +1,46 @@
+{
+  "examples": [
+    {
+      "id": "vendor",
+      "why": "A long form in sections, filled in over a few turns. The agent writes what it finds, and the user does the rest beside the chat.",
+      "not": {
+        "name": "FormApproval",
+        "why": "It is for about eight fields the agent can fill in at once. This has twice as many."
+      }
+    },
+    {
+      "id": "event",
+      "why": "Nothing is known yet. The user tells it in their own words and sees the fields fill in, or types them.",
+      "not": {
+        "name": "Wizard",
+        "why": "It asks in a fixed order. Here the user tells things in any order."
+      }
+    }
+  ],
+  "states": [
+    "submitted"
+  ],
+  "do": [
+    "Three or four sections, with the fields that belong together.",
+    "Fill in what the agent finds, and leave empty what it isn't sure of.",
+    "Mark personal fields as sensitive."
+  ],
+  "dont": [
+    "Use it for a short form. FormApproval stays in the chat.",
+    "Change a field the user filled in, unless they ask."
+  ],
+  "withOthers": {
+    "gives": "Every value by field id when the user submits it. While they work, the values so far.",
+    "often": [
+      {
+        "name": "FileUpload",
+        "for": "before it, for a document the agent fills it in from"
+      },
+      {
+        "name": "EntityCard",
+        "for": "after it, to show the new record"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Use Wizard for the same questions in steps, or FormApproval when there are few."
+}

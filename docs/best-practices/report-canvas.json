@@ -1,0 +1,53 @@
+{
+  "examples": [
+    {
+      "id": "monthly",
+      "why": "The answer needs a summary, numbers, a trend, a breakdown and what to look at. It needs a page, and the user asks about it in the chat beside it.",
+      "not": {
+        "name": "KpiTiles",
+        "why": "It gives the numbers without the reason and what to do."
+      }
+    },
+    {
+      "id": "signups",
+      "why": "Two numbers and a trend belong together and get talked about, so they stay open beside the chat.",
+      "not": {
+        "name": "Chart",
+        "why": "It is enough for the trend alone. Here the numbers and the period around it matter too."
+      }
+    },
+    {
+      "id": "support",
+      "why": "A weekly report has the same parts each time, and the user looks for what got better or worse.",
+      "not": {
+        "name": "DataTable",
+        "why": "It shows the rows without saying what they mean."
+      }
+    }
+  ],
+  "states": [],
+  "do": [
+    "Answer the question in the summary, before the numbers.",
+    "Two to four findings that say what to look at.",
+    "When you aren't sure the user wants a report, start with KpiTiles in the chat. Open the report when they ask why or want the details.",
+    "Leave out the chart, the table or the findings when the question doesn't need them."
+  ],
+  "dont": [
+    "Use it when two numbers in the chat answer the question.",
+    "Put a raw export in it. Link to your app."
+  ],
+  "withOthers": {
+    "gives": "Nothing to wait for: the user reads it and asks about it.",
+    "often": [
+      {
+        "name": "DataTable",
+        "for": "for the rows behind a number"
+      },
+      {
+        "name": "Chart",
+        "for": "in the chat, for one part the user asks about"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Show the headline numbers with KpiTiles and the trend with Chart."
+}

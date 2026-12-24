@@ -11,5 +11,5 @@
 .aui-canvas-card div.aui-canvas-card__title { padding-block: 4px; }
 .aui-canvas-card div.aui-canvas-card__line { padding-block: 4px; }
 .aui-canvas-card__btn { flex: none; }
-.aui-canvas-card[data-open] .aui-canvas-card__btn { opacity: 1; background: var(--k-tint); color: var(--k-primary); }
+.aui-canvas-card[data-open] .aui-canvas-card__btn { opacity: 1; background: var(--k-tint); color: var(--k-primary-text); }
 @media (forced-colors: active) { .aui-canvas-card__btn { border: 1px solid ButtonBorder; } }

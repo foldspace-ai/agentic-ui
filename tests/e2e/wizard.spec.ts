@@ -73,7 +73,7 @@ for (const width of [320, 375]) {
   });
 }
 
-test("in a chat: every step and the review is 450 px high at most; with 8 steps the review scrolls and the buttons stay", async ({ page }) => {
+test("in a chat: every step and the review is 450 px high at most; a review of 8 steps is shown whole, with nothing that scrolls in the card", async ({ page }) => {
   const high = () => page.locator(".aui-wizard").evaluate((el) => el.getBoundingClientRect().height);
   await open(page, { ...WIZARD, width: 412 });
   await url(page).fill("https://api.acme.example");
@@ -86,8 +86,10 @@ test("in a chat: every step and the review is 450 px high at most; with 8 steps 
   await open(page, { name: "Wizard", width: 412, data: `{ title: 'Long', steps: ${steps} }` });
   for (let i = 0; i < 8; i++) await page.locator(".aui-wizard__next").click();
   await expect(page.locator(".aui-wizard__count")).toHaveText("Step 9 of 9");
-  expect(await high()).toBeLessThanOrEqual(450);
-  expect(await page.locator(".aui-wizard__review").evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  // What the user approves is read whole: the review is as long as its answers and nothing scrolls in the card. The chat scrolls.
+  expect(await page.locator(".aui-wizard *").evaluateAll((all) => all.filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).length)).toBe(0);
+  expect(await page.locator(".aui-wizard__review").evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await page.locator(".aui-wizard__submit").scrollIntoViewIfNeeded();
   await expect(page.locator(".aui-wizard__submit")).toBeInViewport();
 });
 

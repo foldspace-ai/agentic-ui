@@ -96,7 +96,7 @@ describe(`React ${expected}`, () => {
     const scope = container.querySelector<HTMLElement>(".aui-theme")!;
     const style = container.querySelector("style")!;
     expect(style.getAttribute("nonce") ?? (style as HTMLStyleElement & { nonce: string }).nonce).toBe("abc123");
-    expect(style.textContent).toBe(`[data-aui-theme=${JSON.stringify(scope.getAttribute("data-aui-theme"))}]{--aui-primary:#7c3aed;--aui-on-primary:#ffffff;}`);
+    expect(style.textContent).toBe(`[data-aui-theme=${JSON.stringify(scope.getAttribute("data-aui-theme"))}]{--aui-primary:#7c3aed;--aui-on-primary:#ffffff;--aui-primary-text:#7c3aed;}`);
     expect(scope.getAttribute("style")).toBeNull();
     act(() => root.render(e(React.StrictMode, null, e(ThemeProvider, { theme: { primary: "#0f766e" }, nonce: "abc123" }))));
     expect(container.querySelector("style")!.textContent).toContain("--aui-primary:#0f766e;");

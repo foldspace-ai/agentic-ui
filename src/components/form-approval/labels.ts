@@ -32,10 +32,6 @@ export const formApprovalLabels = {
   needed: "Needed",
   /** Read before a value that opens for editing, in a chat. */
   edit: "Edit",
-  /** Under the first fields of a long form, in a chat. {total} */
-  showAll: "Show all {total}",
-  /** The same button while every field shows. */
-  showLess: "Show less",
   /** Fields past the maximum. {count} */
   notShown: "and {count} more",
   /** Beside the buttons, where there is room. */

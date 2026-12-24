@@ -65,7 +65,7 @@ export interface TimelineData {
    * @maxItems 100
    */
   events: TimelineEvent[];
-  /** How many events a chat starts with, over a button for the rest. A page shows all of them. Default: 3. */
+  /** How many events a chat shows on a page, with arrows to the others (15 at most). With room all of them show. Default: 3. */
   visible?: number;
   /** A short note in the footer, e.g. "Last 30 days". */
   footnote?: string;

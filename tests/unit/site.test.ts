@@ -9,7 +9,7 @@ import { validate } from "../../src/index.ts";
 // @ts-expect-error: a plain .mjs script
 import { buildSite } from "../../scripts/build-site.mjs";
 // @ts-expect-error: a plain .mjs module
-import { firstSentence, markdown, section } from "../../site/markdown.mjs";
+import { blocks, firstSentence, markdown, section } from "../../site/markdown.mjs";
 
 const json = JSON.parse(readFileSync("dist/components.json", "utf8"));
 const dirs = readdirSync("src/components").filter((d) => existsSync(join("src/components", d, "index.ts")));
@@ -25,11 +25,11 @@ beforeAll(async () => {
 
 describe("the pages", () => {
   it("an overview, a page to install, and one per component in the library", () => {
-    expect(pages().sort()).toEqual(["frame.html", "agents/index.html", "index.html", "start/index.html", "webmcp/index.html", ...dirs.map((d) => `components/${d}/index.html`)].sort());
+    expect(pages().sort()).toEqual(["frame.html", "agents/index.html", "choose/index.html", "index.html", "start/index.html", "webmcp/index.html", ...dirs.map((d) => `components/${d}/index.html`)].sort());
   });
 
-  it("the WebMCP sign is on the five cards that are tools, on the overview and on their pages, and nowhere else", () => {
-    const tools = ["Checklist", "Confirm", "FormApproval", "Picker", "Wizard"];
+  it("the WebMCP sign is on the six cards that are tools, on the overview and on their pages, and nowhere else", () => {
+    const tools = ["AskUserQuestion", "Checklist", "Confirm", "FormApproval", "Picker", "Wizard"];
     expect(json.components.filter((c: any) => c.webmcp).map((c: any) => c.name).sort()).toEqual(tools);
     const tiles = read("index.html").split('<div class="tile">').slice(1);
     expect(tiles.filter((t) => t.includes('class="webmcp"')).map((t) => /components\/[\w-]+\/">(\w+)</.exec(t)![1]).sort()).toEqual(tools);
@@ -55,6 +55,34 @@ describe("the pages", () => {
     // The same files as in the package: no second version to keep right.
     for (const f of ["llms-full.txt", "AGENTS.md", "components.json", ...json.components.map((c: any) => c.docs)]) expect(read(f), f).toBe(read(f, "dist"));
     for (const c of json.components) expect(read(`components/${c.id}/index.html`)).toContain(`<link rel="alternate" type="text/markdown" href="../../${c.docs}">`);
+  });
+
+  it("each example says why this component and why not the closest other one; the page has the dos, the don'ts and what it gives other components", () => {
+    const text = (html: string) => html.replace(/<[^>]+>/g, "").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+    for (const c of json.components) {
+      const html = read(`components/${c.id}/index.html`), b = c.bestPractices;
+      for (const e of b.examples) {
+        const part = text(html.split(`<section class="example" id="${e.id}"`)[1]!.split("</section>")[0]!);
+        for (const words of [`Why ${c.name}`, e.why, `Why not ${e.not.name}`, e.not.why]) expect(part, `${c.name} ${e.id}`).toContain(words);
+      }
+      for (const words of [...b.do, ...b.dont, b.withOthers.gives, b.onPhone ?? ""]) expect(text(html), c.name).toContain(words);
+      for (const o of b.withOthers.often) expect(html, `${c.name}: ${o.name}`).toMatch(new RegExp(`<a href="\\.\\./[\\w-]+/">${o.name}</a>, `));
+    }
+  });
+
+  it("Which component? has every use case with its reason, a link to the live one, and the rule about one action or several", () => {
+    const html = read("choose/index.html");
+    for (const c of json.components) for (const e of c.bestPractices.examples) {
+      expect(html, `${c.name} ${e.id}`).toContain(`<a href="../components/${c.id}/#${e.id}">${c.name}</a>`);
+      expect(read(`components/${c.id}/index.html`)).toContain(`id="${e.id}"`);
+    }
+    expect(html).toContain('<h2 id="actions">One action or several</h2>');
+    expect(html).not.toMatch(/\*\*|\n- /);
+  });
+
+  it("a guide's lists and code: code keeps its empty lines and is never read as HTML", () => {
+    expect(blocks("One.\n\n- a\n- **b**\n\n```js\nif (a < b) {\n\n  go();\n}\n```\n\n1. c", "Steps")).toBe(
+      '<p>One.</p>\n<ul><li>a</li><li><b>b</b></li></ul>\n<div class="code"><pre tabindex="0" role="region" aria-label="Steps">if (a &lt; b) {\n\n  go();\n}</pre></div>\n<ol><li>c</li></ol>');
   });
 
   it("every page links to every component and says which page it is", () => {

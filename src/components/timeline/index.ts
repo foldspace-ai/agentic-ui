@@ -10,8 +10,8 @@ import type { IconName, RenderContext, ScreenState } from "../../core/types.ts";
 import { BeforeAfter } from "../../primitives/BeforeAfter.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, moreWords, recordHead } from "../../primitives/RecordCard.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages, keepPageHeight, pageRows, pageState, pagesOf } from "../../primitives/Pages.ts";
+import { pageWords, recordHead } from "../../primitives/RecordCard.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { timelineLabels, timelineParts } from "./labels.ts";
@@ -37,8 +37,6 @@ const KINDS: Record<TimelineKind, { icon: IconName; tone: string }> = {
   system: { icon: "zap", tone: "neutral" },
 };
 
-/** The cards whose reader opened all events. They stay open when the data or the size changes. */
-const opened = new WeakSet<HTMLElement>();
 
 /** The events with an action and a date, the newest first: by the day as written, then by the moment. */
 function itemsOf(v: unknown): Item[] {
@@ -141,44 +139,44 @@ const skeleton = (): Child => [
 function read(ctx: Ctx) {
   const d = obj<TimelineData>(ctx.data);
   const all = itemsOf(d.events), items = all.slice(0, MAX_EVENTS);
-  const first = firstOf(items.length, Math.max(1, Math.floor(num(d.visible) ?? FIRST)));
-  const page = ctx.size === "full", open = opened.has(ctx.root);
-  return { d, items, notShown: all.length - items.length, first, page, open, count: page || open ? items.length : first };
+  // data.visible is the events on a page in a chat; a page has room for all.
+  const size = pageRows(num(d.visible) ?? FIRST), whole = ctx.size === "full", state = pageState(ctx.root);
+  const pages = whole ? 1 : pagesOf(items.length, size), page = Math.min(state.page, pages);
+  const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(items.length, page * size) : items.length;
+  return { d, items, notShown: all.length - items.length, size, whole, state, page, from, to };
 }
 
 function render(ctx: Ctx): void {
   const { label, part, format } = ctx;
-  const { d, items, notShown, first, page, open, count } = read(ctx);
+  const { d, items, notShown, size, whole, state, page, from, to } = read(ctx);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "clock") as IconName;
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton });
 
-  const days: Item[][] = [];
-  items.slice(0, count).forEach((x) => {
-    const last = days.at(-1);
-    if (last?.[0]!.day === x.day) last.push(x); else days.push([x]);
-  });
+  const daysOf = (from: number, to: number) => {
+    const days: Item[][] = [];
+    items.slice(from, to).forEach((x) => {
+      const last = days.at(-1);
+      if (last?.[0]!.day === x.day) last.push(x); else days.push([x]);
+    });
+    return days;
+  };
   const link = obj<NonNullable<TimelineData["link"]>>(d.link);
   const href = hrefOf(link.href), text = str(link.label), note = str(d.footnote);
   const dayOf = (day: string) => format.date(day, { ...DAY, ...(day.slice(0, 4) !== String(new Date().getFullYear()) && { year: "numeric" }) });
-  const feed = () => h("div", { class: "aui-timeline__feed" }, days.map((group) => {
+  const feed = (from: number, to: number) => h("div", { class: "aui-timeline__feed" }, daysOf(from, to).map((group) => {
     const day = group[0]!.day, name = dayOf(day);
     return h("section", { class: part("day"), key: day, "aria-label": name },
       h("h4", { class: part("dayTitle"), title: format.date(day, { ...DAY, year: "numeric" }) }, name),
-      h("ol", { class: "aui-timeline__list" }, group.map((x) => eventRow(ctx, x, !page && open && items.indexOf(x) >= first))));
+      h("ol", { class: "aui-timeline__list" }, group.map((x) => eventRow(ctx, x, false))));
   }));
 
   patch(ctx.root, Card({
     header: recordHead(ctx, { title, subtitle, icon }),
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null },
-    body: items.length ? ShowMore({
-      className: "aui-rec__edge", label: title || label("system"), total: items.length, first, all: page, open, notShown, labels: moreWords(ctx), rows: feed,
-      onToggle: (next) => {
-        if (next) opened.add(ctx.root); else opened.delete(ctx.root);
-        render(ctx);
-        // To the first event that appeared. Closing keeps the focus on the button.
-        if (next) ctx.root.querySelectorAll<HTMLElement>(".aui-timeline__event")[first]?.focus();
-      },
+    body: items.length ? Pages({
+      className: "aui-rec__edge", label: title || label("system"), total: items.length, size, all: whole, page, hold: state.hold, locale: ctx.locale, notShown, labels: pageWords(ctx), rows: feed,
+      onPage: (to) => { state.page = to; render(ctx); },
     }) : h("p", { class: part("none") }, label("none")),
     footer: (note || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
       note && h("span", { class: ["aui-rec__text", part("footnote")] }, note),
@@ -191,19 +189,20 @@ function render(ctx: Ctx): void {
         },
       }, text)),
   }));
-  sayToday(ctx, days);
+  sayToday(ctx, daysOf(from, to));
+  keepPageHeight(ctx.root, state.hold);
 }
 
 /** For the agent: the events that show. */
 function describe(ctx: Ctx): Partial<ScreenState> {
   if (ctx.view !== "ready") return {};
-  const { d, items, count } = read(ctx);
+  const { d, items, from, to } = read(ctx);
   const name = str(d.title) ? `"${d.title}"` : "a timeline";
   if (!items.length) return { text: `The user sees ${name} with no events in it.` };
   const { e } = items[0]!;
   return {
-    text: `The user sees ${count} of ${items.length} events in ${name}, newest first; the newest: ${str(e.actor) ? `${e.actor} ` : ""}${e.action}.`,
-    shown: { events: items.slice(0, count).map((x) => str(x.e.id) ?? x.key) },
+    text: `The user sees ${to - from} of ${items.length} events in ${name}, newest first; the newest: ${str(e.actor) ? `${e.actor} ` : ""}${e.action}.`,
+    shown: { events: items.slice(from, to).map((x) => str(x.e.id) ?? x.key) },
   };
 }
 

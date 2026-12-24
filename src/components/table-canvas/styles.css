@@ -5,7 +5,7 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas:not([data-size="compact"]) { --row: max(40px, var(--k-target)); --small: max(28px, calc(var(--k-target) * 2 - 44px)); height: 100%; display: flex; flex-direction: column; }
 .aui-table-canvas__page { flex: 1; min-height: 440px; display: flex; flex-direction: column; background: var(--k-paper); }
 .aui-table-canvas__top { flex: none; padding: 14px 20px 10px; }
-.aui-table-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-table-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary-text); }
 .aui-table-canvas__top > .aui-table-canvas__title { margin: 8px 0 2px; font-size: 1.25em; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
 .aui-table-canvas__intro { margin: 0; color: var(--k-text-2); font-size: .93em; max-width: 64ch; overflow-wrap: anywhere; }
 
@@ -20,10 +20,10 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas__filter[aria-pressed="true"] { background: var(--k-paper); color: var(--k-text); box-shadow: 0 1px 2px color-mix(in srgb, var(--k-text) 14%, transparent), 0 0 0 1px var(--k-muted-border); }
 .aui-table-canvas__filterCount { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--k-hover); font-size: .9187em; line-height: 1.6; text-align: center; font-variant-numeric: tabular-nums; }
 .aui-table-canvas__filterCount[data-state="fix"] { background: color-mix(in srgb, var(--k-error) 13%, var(--k-paper)); color: color-mix(in srgb, var(--k-error) 80%, var(--k-text)); }
-.aui-table-canvas__filterCount[data-state="agent"] { background: var(--k-tint-2); color: color-mix(in srgb, var(--k-primary) 85%, var(--k-text)); }
+.aui-table-canvas__filterCount[data-state="agent"] { background: var(--k-tint-2); color: color-mix(in srgb, var(--k-primary-text) 85%, var(--k-text)); }
 .aui-table-canvas__review {
   appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(30px, var(--small)); padding: 0 10px 0 8px; border: 1px solid transparent; border-radius: 999px;
-  background: var(--k-tint); color: color-mix(in srgb, var(--k-primary) 85%, var(--k-text)); font: inherit; font-size: .86em; font-weight: 600; cursor: pointer; animation: aui-in .25s var(--k-ease) both;
+  background: var(--k-tint); color: color-mix(in srgb, var(--k-primary-text) 85%, var(--k-text)); font: inherit; font-size: .86em; font-weight: 600; cursor: pointer; animation: aui-in .25s var(--k-ease) both;
 }
 .aui-table-canvas__review:hover { background: var(--k-tint-2); }
 .aui-table-canvas__selection {
@@ -52,7 +52,7 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas__msg { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-weight: 500; }
 .aui-table-canvas__msg > span { overflow: hidden; text-overflow: ellipsis; }
 .aui-table-canvas__msg[data-state="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
-.aui-table-canvas__msg[data-state="agent"] { color: color-mix(in srgb, var(--k-primary) 85%, var(--k-text)); }
+.aui-table-canvas__msg[data-state="agent"] { color: color-mix(in srgb, var(--k-primary-text) 85%, var(--k-text)); }
 .aui-table-canvas__revert {
   appearance: none; flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: max(26px, calc(var(--small) - 2px)); padding: 0 8px; border: 1px solid var(--k-border); border-radius: var(--k-r);
   background: var(--k-paper); color: var(--k-text); font: inherit; font-weight: 500; cursor: pointer;
@@ -83,7 +83,7 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas__arrow { display: grid; margin-inline-start: auto; opacity: 0; transition: opacity .15s, rotate .2s var(--k-ease); }
 .aui-table-canvas__grid th:is(:hover, :focus) .aui-table-canvas__arrow { opacity: .55; }
 .aui-table-canvas__grid th[aria-sort] { color: var(--k-text); }
-.aui-table-canvas__grid th[aria-sort] .aui-table-canvas__arrow { opacity: 1; rotate: -90deg; color: var(--k-primary); }
+.aui-table-canvas__grid th[aria-sort] .aui-table-canvas__arrow { opacity: 1; rotate: -90deg; color: var(--k-primary-text); }
 .aui-table-canvas__grid th[aria-sort="descending"] .aui-table-canvas__arrow { rotate: 90deg; }
 .aui-table-canvas__grid th[aria-sort] .aui-table-canvas__arrow > * { scale: none; }
 .aui-table-canvas__grid th:hover { background: color-mix(in srgb, var(--k-text) 7%, var(--k-paper)); }
@@ -117,7 +117,7 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas__cell[aria-invalid] .aui-table-canvas__in > .aui-icon { color: var(--k-error); }
 .aui-table-canvas__grid tbody tr > .aui-table-canvas__cell[data-agent] { background: color-mix(in srgb, var(--k-primary) 8%, var(--k-paper)); }
 .aui-table-canvas__grid tbody tr[aria-selected="true"] > .aui-table-canvas__cell[data-agent] { background: var(--k-tint-2); }
-.aui-table-canvas__cell[data-agent]::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; border-style: solid; border-width: 8px 8px 0 0; border-color: var(--k-primary) transparent transparent; }
+.aui-table-canvas__cell[data-agent]::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; border-style: solid; border-width: 8px 8px 0 0; border-color: var(--k-primary-text) transparent transparent; }
 .aui-table-canvas__cell[data-agent]:dir(rtl)::before { border-width: 8px 0 0 8px; }
 /* The agent just changed it: it lights up once. */
 .aui-table-canvas__cell[data-flash="a"] { animation: aui-table-flash-a 2.2s var(--k-ease); }
@@ -125,14 +125,14 @@ aui-table-canvas { height: 100%; }
 @keyframes aui-table-flash-a { 0%, 30% { background-color: var(--k-tint-2); } }
 @keyframes aui-table-flash-b { 0%, 30% { background-color: var(--k-tint-2); } }
 
-.aui-table-canvas__grid :is(th, td):focus { outline: 2px solid var(--k-primary); outline-offset: -2px; z-index: 3; }
+.aui-table-canvas__grid :is(th, td):focus { outline: 2px solid var(--k-primary-text); outline-offset: -2px; z-index: 3; }
 .aui-table-canvas__grid thead th:focus { z-index: 5; }
-.aui-table-canvas__grid:not(:focus-within) td[tabindex="0"]:not(.aui-table-canvas__c0) { outline: 1px solid color-mix(in srgb, var(--k-primary) 45%, transparent); outline-offset: -1px; }
+.aui-table-canvas__grid:not(:focus-within) td[tabindex="0"]:not(.aui-table-canvas__c0) { outline: 1px solid color-mix(in srgb, var(--k-primary-text) 45%, transparent); outline-offset: -1px; }
 .aui-table-canvas__grid td[data-editing] { z-index: 6; }
 .aui-table-canvas__editor {
   position: absolute; z-index: 6; inset-inline-start: -1px; inset-block-start: -1px; width: calc(100% + 2px); min-width: 200px; height: calc(100% + 2px); margin: 0; padding: 0 11px;
-  border: 2px solid var(--k-primary); border-radius: var(--k-r); background: var(--k-paper); color: var(--k-text); font: inherit; font-size: var(--k-fs-field);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary) 20%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--k-text) 35%, transparent);
+  border: 2px solid var(--k-primary-text); border-radius: var(--k-r); background: var(--k-paper); color: var(--k-text); font: inherit; font-size: var(--k-fs-field);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary-text) 20%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--k-text) 35%, transparent);
 }
 .aui-table-canvas__editor:focus-visible { outline: none; }
 select.aui-table-canvas__editor { cursor: pointer; }

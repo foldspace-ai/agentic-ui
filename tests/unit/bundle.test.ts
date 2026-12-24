@@ -42,7 +42,7 @@ describe("tree shaking", () => {
     expect(inputs.filter((f) => f.endsWith("schemas.gen.ts") || f.endsWith("core/validate.ts"))).toEqual([]);
   });
 
-  for (const [name, dir] of [["Confirm", "confirm"], ["OnboardingCanvas", "onboarding-canvas"], ["EntityCard", "entity-card"], ["RecordsList", "records-list"], ["DataTable", "data-table"], ["Timeline", "timeline"], ["JobProgress", "job-progress"], ["Chart", "chart"], ["ReportCanvas", "report-canvas"], ["FormApproval", "form-approval"], ["Wizard", "wizard"], ["FormCanvas", "form-canvas"], ["CustomCanvas", "custom-canvas"], ["CodeCanvas", "code-canvas"], ["Comparison", "comparison"], ["Picker", "picker"], ["Checklist", "checklist"], ["FileUpload", "file-upload"], ["TableCanvas", "table-canvas"], ["ArticleCanvas", "article-canvas"]]) {
+  for (const [name, dir] of [["Confirm", "confirm"], ["OnboardingCanvas", "onboarding-canvas"], ["EntityCard", "entity-card"], ["RecordsList", "records-list"], ["DataTable", "data-table"], ["Timeline", "timeline"], ["JobProgress", "job-progress"], ["Chart", "chart"], ["ReportCanvas", "report-canvas"], ["FormApproval", "form-approval"], ["Wizard", "wizard"], ["FormCanvas", "form-canvas"], ["CustomCanvas", "custom-canvas"], ["CodeCanvas", "code-canvas"], ["Comparison", "comparison"], ["AskUserQuestion", "ask-user-question"], ["Picker", "picker"], ["Checklist", "checklist"], ["FileUpload", "file-upload"], ["TableCanvas", "table-canvas"], ["ArticleCanvas", "article-canvas"]]) {
     it(`${name} pulls no other component and no framework entry`, async () => {
       const inputs = await inputsFor(`import { ${name} } from "./src/index.ts"; console.log(${name});`);
       expect(inputs.some((f) => f.includes(`src/components/${dir}/`))).toBe(true);

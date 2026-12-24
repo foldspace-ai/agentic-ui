@@ -1,17 +1,17 @@
 // The site's pages as HTML. Each gets `site` (scripts/build-site.mjs makes it) and returns a whole document. Addresses are
 // relative to the page (`up` leads to the site's root), so the site works at / and under any folder.
-import { esc, firstSentence, markdown, section } from "./markdown.mjs";
+import { blocks, esc, firstSentence, markdown, section } from "./markdown.mjs";
 
-const MARK = `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="3" width="24" height="17" rx="5" fill="#3248f2"/><path d="M7 19v5l6-5z" fill="#3248f2"/><rect x="6" y="8" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="12.6" width="8" height="2.4" rx="1.2" fill="#fff" opacity=".75"/></svg>`;
+const MARK = `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="3" width="24" height="17" rx="5" fill="#1842ef"/><path d="M7 19v5l6-5z" fill="#1842ef"/><rect x="6" y="8" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="12.6" width="8" height="2.4" rx="1.2" fill="#fff" opacity=".75"/></svg>`;
 const ICON = `data:image/svg+xml,${encodeURIComponent(MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}`;
 
 /** Runs before the first paint: the mode the visitor chose, else their system's. */
 const MODE = `document.documentElement.dataset.mode = (() => { try { return localStorage.getItem("mode"); } catch { return null; } })() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");`;
 
 const GROUPS = [
-  ["Show information", (c) => c.surface !== "canvas" && c.kind === "read-only"],
-  ["Ask the user", (c) => c.surface !== "canvas" && c.kind !== "read-only"],
-  ["Canvas, beside the chat", (c) => c.surface === "canvas"],
+  ["Read-only cards", (c) => c.surface !== "canvas" && c.kind === "read-only"],
+  ["Input cards", (c) => c.surface !== "canvas" && c.kind !== "read-only"],
+  ["Canvas", (c) => c.surface === "canvas"],
 ];
 
 /** A card that is a WebMCP tool. With its words, as the sign is no standard one. */
@@ -21,7 +21,7 @@ const badge = `<span class="webmcp">${TOOL}WebMCP</span>`;
 /** The header's Theme menu: the brand color of every example on every page. The first is the library's own. */
 const THEMES = [["", "Default"], ["#0f766e", "Teal"], ["#c2410c", "Orange"], ["#7c3aed", "Violet"]];
 
-/** The frame around every page. `here`: "" for the overview, "start", "agents", "webmcp", or a component's id. `docs`: the same page as Markdown. */
+/** The frame around every page. `here`: "" for the overview, "start", "choose", "agents", "webmcp", or a component's id. `docs`: the same page as Markdown. */
 function shell(site, { here, title, description, up, body, wide, docs }) {
   const link = (id, href, text) => `<li><a href="${up}${href}"${id === here ? ' aria-current="page"' : ""}>${text}</a></li>`;
   const groups = GROUPS.map(([name, has]) => [name, site.components.filter(has)]).filter(([, list]) => list.length);
@@ -42,14 +42,14 @@ function shell(site, { here, title, description, up, body, wide, docs }) {
 <a class="logo" href="${up}">${MARK}Agentic-UI</a><span class="tag">v${esc(site.version)}${site.released ? "" : " · coming soon"}</span>
 <input class="search" id="site-search" type="search" placeholder="Search components" aria-label="Search components" autocomplete="off">
 <button class="plain theme" type="button" aria-label="Theme" popovertarget="site-theme"><i></i><span>Theme</span></button>
-<div id="site-theme" role="group" aria-label="Theme" popover>${THEMES.map(([color, name]) => `<button type="button" data-theme="${color}" aria-pressed="${!color}"><i style="background:${color || "#3248f2"}"></i>${name}</button>`).join("")}</div>
+<div id="site-theme" role="group" aria-label="Theme" popover>${THEMES.map(([color, name]) => `<button type="button" data-theme="${color}" aria-pressed="${!color}"><i style="background:${color || "#1842ef"}"></i>${name}</button>`).join("")}</div>
 <button class="plain" id="site-mode" type="button">Dark</button>
 <a class="plain" href="${esc(site.repo)}">GitHub</a>
 </header>
 <div class="shell">
 <nav class="side" aria-label="Pages">
 <p id="nav-start">Start</p>
-<ul aria-labelledby="nav-start">${link("", "", "Overview")}${link("start", "start/", "Install and use")}${link("agents", "agents/", "For coding agents")}${link("webmcp", "webmcp/", "WebMCP")}</ul>
+<ul aria-labelledby="nav-start">${link("", "", "Overview")}${link("start", "start/", "Install and use")}${link("choose", "choose/", "Which component?")}${link("agents", "agents/", "For coding agents")}${link("webmcp", "webmcp/", "WebMCP")}</ul>
 ${groups.map(([name, list], i) => `<div data-group><p id="nav-${i}">${esc(name)}</p>\n<ul aria-labelledby="nav-${i}">${list.map((c) => link(c.id, `components/${c.id}/`, esc(c.name))).join("")}</ul></div>`).join("\n")}
 </nav>
 <main id="site-main" tabindex="-1"${wide ? ' class="wide"' : ""}>
@@ -135,6 +135,26 @@ ${file("llms-full.txt", "Everything in one long file.")}</ul>
   });
 }
 
+/** Which component for which request, and why: the package's docs/best-practices.md, with links and what to choose first. */
+export function choose(site) {
+  const part = (name) => section(site.guide, name), up = (href) => `../components/${href}`;
+  const intro = site.guide.split("\n## ")[0].split("\n").slice(1).join("\n");
+  return shell(site, {
+    here: "choose", up: "../", title: "Which component? · Agentic-UI", description: "Every use case: what the user says, which component to use, why, and why not the closest other one.", wide: true, docs: "docs/best-practices.md",
+    body: `<h1>Which component?</h1>
+<p class="lead">What the user says, the component to use, and why. Read it all before you choose: people say "who owes us money", not "table".</p>
+${blocks(intro.trim().split(/\n{2,}/).slice(1).join("\n\n"))}
+<h2 id="actions">One action or several</h2>
+${blocks(part("One action or several"), "One action or several")}
+${GROUPS.map(([name, has]) => [name, site.components.filter(has)]).filter(([, list]) => list.length).map(([name, list]) => `<h2>${esc(name)}</h2>
+<div class="scroll cases" role="region" aria-label="${esc(name)}" tabindex="0"><table><thead><tr><th scope="col">The user says</th><th scope="col">Use</th><th scope="col">Why</th><th scope="col">Not</th></tr></thead><tbody>
+${list.flatMap((c) => c.bestPractices.examples.map((e) => `<tr><td>“${esc(e.ask)}”</td><td><a href="${up(`${c.id}/#${e.id}`)}">${c.name}</a></td><td>${esc(e.why)}</td><td><b>${esc(e.not.name)}</b>: ${esc(e.not.why)}</td></tr>`)).join("\n")}
+</tbody></table></div>`).join("\n")}
+<h2>Look-alikes, told apart</h2>
+${blocks(part("Look-alikes, told apart"))}`,
+  });
+}
+
 /** What a card does as a WebMCP tool, and which ones are. The same facts as docs/sections/webmcp.md. */
 export function webmcp(site) {
   const tools = site.components.filter((c) => c.webmcp), form = tools.find((c) => c.name === "FormApproval") ?? tools[0];
@@ -204,12 +224,13 @@ ${canvas ? `<div class="small"${c.opens ? ` data-component="${c.id}" data-exampl
 </div></div>`;
 }
 
-function example(c, e) {
+function example(site, c, e) {
+  const why = c.bestPractices.examples.find((x) => x.id === e.id);
   const codes = [["react", "React", e.snippets.react.code], ["html", "HTML, Vue", e.snippets.scriptTag.code], ["js", "JavaScript", e.snippets.jsMount.code], ["data", "What the agent sends", e.json]];
   return `<section class="example" id="${e.id}" aria-labelledby="${e.id}-title">
 <h2 id="${e.id}-title">${esc(e.title)}</h2>
 <p>${esc(e.when)}</p>
-<div class="demo" data-code>
+${why ? `<dl class="why"><div><dt>Why ${esc(c.name)}</dt><dd>${esc(why.why)}</dd></div><div><dt>Why not ${linked(site, c, why.not.name)}</dt><dd>${esc(why.not.why)}</dd></div></dl>\n` : ""}<div class="demo" data-code>
 ${stage(c, e)}
 <p class="knows" hidden><b>What your agent knows</b> <span></span></p>
 <div class="got"${e.tryIt ? "" : " hidden"}><p aria-live="polite" data-try="${esc(e.tryIt ?? "")}">${esc(e.tryIt ?? "")}</p><pre hidden tabindex="0" role="region" aria-label="What your app gets"></pre></div>
@@ -225,6 +246,18 @@ const linked = (site, c, text) => esc(text).replace(/\b[A-Z]\w+/g, (word) => {
   return other && other !== c ? `<a href="../${other.id}/">${word}</a>` : word;
 });
 
+/** How to use it well, and what it gives the next component. */
+function practices(site, c) {
+  const { do: dos, dont, withOthers, onPhone } = c.bestPractices, list = (items) => `<ul>${items.map((x) => `<li>${linked(site, c, x)}</li>`).join("")}</ul>`;
+  return `<h2 id="best-practices">Best practices</h2>
+<div class="when"><div><h3>Do</h3>${list(dos)}</div><div><h3>Don't</h3>${list(dont)}</div></div>
+${onPhone ? `<p><b>On a phone:</b> ${linked(site, c, onPhone)}</p>\n` : ""}<h3>With other components</h3>
+<p>It can be one part of a flow. Which flow is your decision: <a href="../../choose/#actions">one action or several</a>.</p>
+<p><b>It gives back:</b> ${linked(site, c, withOthers.gives)}</p>
+<p><b>Often with:</b></p>
+<div class="often">${list(withOthers.often.map((o) => `${o.name}, ${o.for}`))}</div>`;
+}
+
 export function component(site, c) {
   const part = (name) => `<h2>${name}</h2>\n${markdown(section(c.md, name), `${c.name}: ${name}`)}`;
   return shell(site, {
@@ -233,8 +266,9 @@ export function component(site, c) {
 <p class="lead">${esc(firstSentence(c.whenToUse))}</p>
 ${c.webmcp ? `<p class="tool"><a href="../../webmcp/">${badge}</a> ${c.name === "Confirm" ? "The user's own agent can ask this. The user answers." : "The user's own agent can fill this card in. The user presses the button, unless you let the agent."}</p>\n` : ""}${tools(c)}
 <noscript><p>The examples are live, so they need JavaScript. Their code is under each one.</p></noscript>
-${c.examples.map((e) => example(c, e)).join("\n")}
+${c.examples.map((e) => example(site, c, e)).join("\n")}
 <div class="when"><div><h2>Use it when</h2><p>${linked(site, c, c.whenToUse)}</p></div><div><h2>Use something else when</h2><p>${linked(site, c, c.whenNotToUse)}</p></div></div>
+${practices(site, c)}
 ${["Data", "Props", "Events", "Parts and classes", "Labels"].map(part).join("\n")}`,
   });
 }

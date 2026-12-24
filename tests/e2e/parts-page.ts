@@ -20,9 +20,6 @@ export async function openPart(page: Page, code: string, { mode = "light", dir =
 
 export const calls = (page: Page) => page.evaluate(() => (window as unknown as { calls: unknown[] }).calls);
 
-const LIST = `(n) => { const ul = document.createElement("ul"); ul.style.cssText = "margin: 0; padding: 0; list-style: none";
-  for (let i = 1; i <= n; i++) { const li = ul.appendChild(document.createElement("li")); li.textContent = "Ridge cap shingles, bundle " + i; li.style.padding = "8px 0"; } return ul; }`;
-
 const FILES = `[{ id: "a", name: "site-photo-1.png", size: 2100000, status: "done" }, { id: "b", name: "inspection.pdf", size: 8400000, status: "uploading", progress: .64 },
   { id: "c", name: "sensor-export-of-the-whole-building-2026-12-17.csv", size: 1900000 }, { id: "d", name: "walkthrough.mov", status: "failed", retry: false, note: "Videos can't be read. Add a photo or a PDF instead." },
   { id: "e", name: "plan", size: 980, status: "failed", note: "The upload stopped." }]`;
@@ -32,10 +29,6 @@ const PEOPLE = `[{ value: "dana", label: "Dana Ortiz", hint: "Finance, replies i
 
 /** Each part in each state worth a look: the code that returns its element. */
 export const PARTS: Record<string, Record<string, string>> = {
-  ShowMore: {
-    closed: `return P.ShowMore({ label: "Materials", total: 24, rows: ${LIST} });`,
-    open: `return P.ShowMore({ label: "Materials", total: 24, notShown: 12, open: true, rows: ${LIST} });`,
-  },
   Receipt: {
     done: `return P.Receipt({ title: "7 items added", text: "Order #1042 now has 21 items.", link: { label: "Open", href: "/orders/1042" } });`,
     unknown: `return P.Receipt({ status: "unknown", title: "We don't know if it was saved", text: "The server didn't answer. Check the deals list before trying again, so it isn't created twice.",

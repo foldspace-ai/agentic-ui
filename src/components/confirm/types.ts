@@ -24,7 +24,7 @@ export interface ConfirmData {
   icon?: IconName;
   /** One sentence: what happens when the user confirms. */
   summary: string;
-  /** Before and after rows. In a chat the first 5 show, with a button for the rest; 100 at most. */
+  /** Before and after rows. In a chat they show 5 on a page (10 when there are more than 15), with arrows, and the button waits until every page was seen; 100 at most. */
   changes?: ConfirmChange[];
   /** One line on how far the change reaches, e.g. "Affects 42 contacts". */
   impact?: string;

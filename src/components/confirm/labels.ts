@@ -14,10 +14,10 @@ export const confirmLabels = {
   warning: "This can't be undone.",
   /** The before/after list's accessible name. */
   changes: "What changes",
-  /** Under a long list of changes. {total} */
-  showAll: "Show all {total}",
-  /** The same button while the whole list shows. */
-  showLess: "Show less",
+  /** Under a list of changes with pages, until every page was on the screen. */
+  seeAll: "See every page to confirm",
+  /** The same line once they were. {total} */
+  sawAll: "You saw all {total}",
   /** Changes past the maximum. {count} */
   notShown: "and {count} more",
   /** The tag on a removed row (data.removedLabel wins). */
@@ -50,5 +50,5 @@ export const confirmLabels = {
 
 export const confirmParts = [
   "header", "icon", "title", "subtitle", "summary", "alert", "changes", "row", "field", "values", "tag", "impact",
-  "type", "input", "hint", "error", "actions", "cancel", "confirm", "done", "doneTitle", "doneText", "link", "cancelled",
+  "type", "input", "hint", "error", "seen", "actions", "cancel", "confirm", "done", "doneTitle", "doneText", "link", "cancelled",
 ] as const;

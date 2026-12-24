@@ -32,6 +32,9 @@ the consumer `AGENTS.md` (how an app uses the package). The repo root is private
 three to five real cases, each with the user's question (`ask`) and the agent's line before it (`say`), and up to two of an
 answer that went wrong (`returns`); their code on the page is written from them.
 
+Each example also says why it is this component and not the closest other one, in `docs/best-practices/<component>.json`
+(or its id is in `states` there, when it only shows a state). The build stops when a reason is missing.
+
 ## Branches
 
 There is one long-lived branch, `main`. Every change reaches it through a pull request, merged by squash, so each PR

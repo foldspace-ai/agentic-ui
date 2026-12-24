@@ -1,0 +1,53 @@
+{
+  "examples": [
+    {
+      "id": "plans",
+      "why": "Three plans with the same attributes. The user has to see what they gain and lose with each before choosing, and chooses in the same card.",
+      "not": {
+        "name": "Picker",
+        "why": "One line for each option hides the differences that decide here."
+      }
+    },
+    {
+      "id": "quotes",
+      "why": "Two offers on the same points. The user wants to understand them, so there is no button.",
+      "not": {
+        "name": "DataTable",
+        "why": "It is made to sort many rows. With two offers the user reads across, point by point."
+      }
+    },
+    {
+      "id": "laptops",
+      "why": "The options are almost the same. Showing only the rows that differ makes the choice clear.",
+      "not": {
+        "name": "RecordsList",
+        "why": "The user would have to remember the details of one while reading the next."
+      }
+    }
+  ],
+  "states": [
+    "answered"
+  ],
+  "do": [
+    "Put the attributes that decide first.",
+    "Recommend one and say why, when you know what the user needs.",
+    "Set selectable only when the next step is the choice."
+  ],
+  "dont": [
+    "Compare more than four. Narrow them down first.",
+    "Compare things that don't share the same attributes."
+  ],
+  "withOthers": {
+    "gives": "With selectable, the id and the name of the option, or that none was chosen. Without it, nothing to wait for.",
+    "often": [
+      {
+        "name": "Confirm",
+        "for": "after it, when the choice costs money"
+      },
+      {
+        "name": "FormApproval",
+        "for": "after it, when the choice needs a few details"
+      }
+    ]
+  }
+}

@@ -8,8 +8,6 @@ import type { RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, moreWords } from "../../primitives/RecordCard.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { entityLabels, entityParts } from "./labels.ts";
@@ -20,11 +18,7 @@ export type { EntityCardData, EntityCardLabel, EntityCardPart, EntityCardProps, 
 type Ctx = RenderContext<EntityCardData, never, EntityCardProps>;
 
 const MAX_FIELDS = 12;
-/** The fields a chat starts with. */
-const FIRST = 6;
 const MAX_LINKS = 2;
-/** The cards whose user opened all fields. It stays when the data or the size changes. */
-const opened = /* @__PURE__ */ new WeakSet<Element>();
 
 /** A link or a button was clicked: onLinkClick / aui-link-click, and the page stays when that is prevented. */
 const onClick = (ctx: Ctx, detail: EntityLinkClick) => (e: Event) => {
@@ -97,8 +91,8 @@ function skeleton(ctx: Ctx, d: Partial<EntityCardData>): Child {
 function read(ctx: Ctx) {
   const d = obj<EntityCardData>(ctx.data);
   const given = list<EntityField>(d.fields).filter((f) => str(f.label) && shown(ctx.format, f.value) !== undefined), fields = given.slice(0, MAX_FIELDS);
-  const first = firstOf(fields.length, FIRST), open = opened.has(ctx.root);
-  return { d, fields, first, open, notShown: given.length - fields.length, count: open || ctx.size === "full" ? fields.length : first };
+  // One record is read whole: every field shows, in a chat too.
+  return { d, fields, notShown: given.length - fields.length, count: fields.length };
 }
 
 /** For the agent: the record, and which of its fields show. */
@@ -142,7 +136,7 @@ export const EntityCard = /* @__PURE__ */ defineComponent<EntityCardData, never,
 }, schema);
 
 function render(ctx: Ctx): void {
-  const { d, fields, first, open, notShown, count } = read(ctx);
+  const { d, fields, notShown, count } = read(ctx);
   const name = str(d.name) ?? "", kind = str(d.kind);
   if (ctx.view !== "ready") return renderState(ctx, { title: name, subtitle: kind, skeleton: () => skeleton(ctx, d) });
 
@@ -164,11 +158,9 @@ function render(ctx: Ctx): void {
         str(d.subtitle) && h("p", { class: `aui-card__sub ${part("subtitle")}` }, d.subtitle)),
       str(status.label) && Badge({ label: status.label!, tone: toneOf(status.tone), className: part("status") })),
     body: [
-      fields.length > 0 && ShowMore({
-        className: "aui-rec__edge", label: name || kind || label("card", { kind: "", name: "" }), total: fields.length, first, all: ctx.size === "full", open,
-        onToggle: (on) => { if (on) opened.add(ctx.root); else opened.delete(ctx.root); render(ctx); }, notShown, labels: moreWords(ctx),
-        rows: () => h("dl", { class: part("fields") }, showing.map((f, i) => field(ctx, f, wide[i]!, i))),
-      }),
+      fields.length > 0 && h("div", { class: "aui-rec__edge" },
+        h("dl", { class: part("fields") }, showing.map((f, i) => field(ctx, f, wide[i]!, i))),
+        notShown > 0 && h("p", { class: "aui-pages__rest" }, label("notShown", { count: ctx.format.number(notShown) }))),
       tags.length > 0 && h("ul", { class: ["aui-rec__edge", part("tags")], "aria-label": label("tags") }, tags.map((t) => h("li", { class: part("tag") }, t))),
     ],
     footer: (str(owner.name) || links.length > 0) && h("footer", { class: ["aui-rec__foot", part("footer")] },

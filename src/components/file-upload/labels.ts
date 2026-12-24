@@ -31,9 +31,6 @@ export const fileUploadLabels = {
   remove: "Remove {name}",
   cancelFile: "Cancel {name}",
   retryFile: "Try {name} again",
-  /** Under the first files, when there are more. {total} */
-  showAll: "Show all {total}",
-  showLess: "Show less",
   /** Beside the buttons: uploaded so far {count} {total}; all of them {count}; and how many can't be used {count}. */
   readyOf: "{count} of {total} ready",
   readyCount: "{count} ready",
@@ -57,4 +54,4 @@ export const fileUploadLabels = {
   nothing: "No file was added.",
 };
 
-export const fileUploadParts = ["header", "title", "subtitle", "note", "template", "drop", "files", "error", "actions", "status", "stop", "cancel", "submit", "done", "cancelled"] as const;
+export const fileUploadParts = ["header", "title", "subtitle", "note", "steps", "template", "drop", "files", "error", "state", "actions", "status", "stop", "cancel", "submit", "done", "cancelled"] as const;

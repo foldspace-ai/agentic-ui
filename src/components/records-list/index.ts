@@ -9,8 +9,8 @@ import type { IconName, RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Card } from "../../primitives/Card.ts";
 import { Icon } from "../../primitives/Icon.ts";
-import { firstOf, recordHead } from "../../primitives/RecordCard.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { Pages, keepPageHeight, pageState, pagesOf } from "../../primitives/Pages.ts";
+import { pageWords, recordHead } from "../../primitives/RecordCard.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { recordsLabels, recordsParts } from "./labels.ts";
@@ -23,8 +23,6 @@ type Ctx = RenderContext<RecordsListData, never, RecordsListProps>;
 const MAX = 50;
 /** The rows a chat starts with. */
 const FIRST = 5;
-/** The cards whose user opened all rows. It stays when the data or the size changes. */
-const opened = /* @__PURE__ */ new WeakSet<Element>();
 
 /** What leads the row: the photo, else the icon, else the initials. */
 function lead(ctx: Ctx, r: Partial<ListRecord>, shape: "circle" | "square"): HTMLElement {
@@ -86,17 +84,19 @@ function read(ctx: Ctx) {
   const d = obj<RecordsListData>(ctx.data);
   const given = list<ListRecord>(d.records).filter((r) => str(r.title)), records = given.slice(0, MAX);
   const total = Math.max(num(d.total) ?? 0, given.length);
-  const first = firstOf(records.length, FIRST), open = opened.has(ctx.root);
-  return { d, records, total, first, open, count: open || ctx.size === "full" ? records.length : first };
+  // A chat shows a page of them; a page has room for all.
+  const pages = ctx.size === "full" ? 1 : pagesOf(records.length, FIRST), state = pageState(ctx.root);
+  const page = Math.min(state.page, pages), from = pages > 1 ? (page - 1) * FIRST : 0, to = pages > 1 ? Math.min(records.length, page * FIRST) : records.length;
+  return { d, records, total, state, page, from, to };
 }
 
 /** For the agent: which records show. */
 function describe(ctx: Ctx): Partial<ScreenState> {
   if (ctx.view !== "ready") return {};
-  const { d, records, total, count } = read(ctx);
+  const { d, records, total, from, to } = read(ctx);
   const name = str(d.title) ? `"${d.title}"` : "a list", noun = str(d.noun) ?? recordsLabels.noun;
   if (!records.length) return { text: `The user sees ${name} with no ${noun} in it.` };
-  return { text: `The user sees ${count} of ${total} ${noun} in ${name}.`, shown: { records: records.slice(0, count).map((r) => str(r.id) ?? r.title!) } };
+  return { text: `The user sees ${to - from} of ${total} ${noun} in ${name}.`, shown: { records: records.slice(from, to).map((r) => str(r.id) ?? r.title!) } };
 }
 
 export const RecordsList = /* @__PURE__ */ defineComponent<RecordsListData, never, RecordsListProps>({
@@ -116,14 +116,14 @@ export const RecordsList = /* @__PURE__ */ defineComponent<RecordsListData, neve
     ready: READY_EVENT,
     retry: RETRY_EVENT,
     recordClick: { detail: "{ record: ListRecord }", cancelable: true, doc: "A row was clicked. Prevent it (return false) to open the record yourself." },
-    showAll: { detail: "{ href?: string }", cancelable: true, doc: "\"Show all\" was clicked. Prevent it (return false) to handle the navigation yourself." },
+    showAll: { detail: "{ href?: string }", cancelable: true, doc: "\"Open all\" was clicked. Prevent it (return false) to handle the navigation yourself." },
     screenChange: SCREEN_EVENT,
     track: TRACK_EVENT,
   },
   tracks: {
     shown: { doc: "The records were first shown." },
     record_clicked: { doc: "The user clicked a row (also when your onRecordClick handles it). Which one is never sent." },
-    show_all_clicked: { doc: "The user clicked \"Show all\" (also when your onShowAll handles it)." },
+    show_all_clicked: { doc: "The user clicked \"Open all\" (also when your onShowAll handles it)." },
   },
   reports: [{ from: "onReady", means: "displayed", result: "The records were shown; the agent has nothing to wait for." }],
   describe,
@@ -131,7 +131,7 @@ export const RecordsList = /* @__PURE__ */ defineComponent<RecordsListData, neve
 }, schema);
 
 function render(ctx: Ctx): void {
-  const { d, records, total, first, open, count } = read(ctx);
+  const { d, records, total, state, page } = read(ctx);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "list") as IconName;
   const shape = d.avatarShape === "circle" ? "circle" : "square";
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton: () => skeleton(Math.min(6, records.length) || FIRST, shape) });
@@ -149,19 +149,15 @@ function render(ctx: Ctx): void {
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null },
     body: records.length
-      ? ShowMore({
-        className: "aui-rec__edge", label: title || noun, total: records.length, first, all: ctx.size === "full", open,
-        onToggle: (on) => { if (on) opened.add(ctx.root); else opened.delete(ctx.root); render(ctx); },
-        // With a way to the others, its button says how many there are.
-        notShown: all ? 0 : missing,
-        labels: {
-          // Next to "Show all 120 deals", which goes to the app, this one says what it brings.
-          showAll: () => (all ? label("showRest", { count: format.number(records.length - first) }) : label("showRows", { total: format.number(records.length) })),
-          showLess: () => label("showLess"), notShown: () => label("notShown", { count: format.number(missing) }),
-        },
-        rows: () => h("ul", { class: part("list") }, records.slice(0, count).map((r, i) => h("li", { key: keys[i], style: { animationDelay: `${Math.min(i, 8) * 40}ms` } }, row(ctx, r, shape, i)))),
+      ? Pages({
+        className: "aui-rec__edge", label: title || noun, total: records.length, size: FIRST, all: ctx.size === "full", page, hold: state.hold, locale: ctx.locale,
+        onPage: (to) => { state.page = to; render(ctx); },
+        // With a way to the others, its link says how many there are.
+        notShown: all ? 0 : missing, labels: pageWords(ctx),
+        rows: (from, to) => h("ul", { class: part("list") }, records.slice(from, to).map((r, i) => h("li", { key: keys[from + i], style: { animationDelay: `${Math.min(i, 8) * 40}ms` } }, row(ctx, r, shape, from + i)))),
       })
       : h("p", { class: part("none") }, str(d.emptyText) ?? label("none", { noun })),
     footer: (note || all) && h("footer", { class: ["aui-rec__foot", part("footer")] }, note && h("span", { class: `aui-rec__text ${part("footnote")} aui-num` }, note), all),
   }));
+  keepPageHeight(ctx.root, state.hold);
 }

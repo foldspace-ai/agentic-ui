@@ -1,4 +1,3 @@
-import { NOT_SHOWN, SHOW_ALL, SHOW_LESS } from "../../primitives/ShowMore.ts";
 
 /** Every word EntityCard shows or reads out (English defaults). "{name}" placeholders; a function works too. */
 export const entityLabels = {
@@ -6,12 +5,8 @@ export const entityLabels = {
   card: "{kind}: {name}",
   /** The tag list's accessible name. */
   tags: "Tags",
-  /** The button under the first fields. {total} */
-  showAll: SHOW_ALL,
-  /** The same button while all fields show. */
-  showLess: SHOW_LESS,
   /** Fields past the maximum. {count} */
-  notShown: NOT_SHOWN,
+  notShown: "and {count} more",
 };
 
 export const entityParts = [

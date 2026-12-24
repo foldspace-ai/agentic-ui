@@ -188,15 +188,16 @@ describe("Picker, the search", () => {
     const people = (n: number): PickerData => ({ title: "Owner", options: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, label: `Person ${i}` })) });
     const el = host(), onSubmit = vi.fn();
     Picker.mount(el, { data: people(112), ...still, size: "compact", onSubmit });
-    const more = () => q(el, ".aui-more__btn")?.textContent;
-    expect([names(el), more(), q(el, ".aui-more__rest").textContent]).toEqual([["Person 0", "Person 1", "Person 2", "Person 3"], "Show all 100", "and 12 more"]);
-    click(q(el, ".aui-more__btn"));
-    expect([names(el).length, more()]).toEqual([100, "Show less"]);
-    click(q(el, ".aui-more__btn"));
+    const range = () => el.querySelector(".aui-pager [role=status]")?.textContent;
+    expect([names(el), range(), q(el, ".aui-pages__rest").textContent]).toEqual([["Person 0", "Person 1", "Person 2", "Person 3"], "1–4 of 100", "and 12 more"]);
+    expect([el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([null, null]); // no "Show all", nothing scrolls in the card
+    click(q(el, ".aui-pager__next"));
+    expect([names(el), range()]).toEqual([["Person 4", "Person 5", "Person 6", "Person 7"], "5–8 of 100"]);
     search(el, "person 9");
-    expect([names(el), more()]).toEqual([["Person 9", "Person 90", "Person 91", "Person 92"], "Show all 11"]);
+    // A search starts at its first page.
+    expect([names(el), range()]).toEqual([["Person 9", "Person 90", "Person 91", "Person 92"], "1–4 of 11"]);
     search(el, "person 97");
-    expect([names(el), more()]).toEqual([["Person 97"], undefined]);
+    expect([names(el), range()]).toEqual([["Person 97"], undefined]);
     click(input(el, "Person 97"));
     search(el, "");
     expect(status(el)).toBe("Person 97"); // chosen, though its row isn't in view
@@ -204,7 +205,7 @@ describe("Picker, the search", () => {
     expect(onSubmit).toHaveBeenCalledWith({ selected: ["p97"], labels: ["Person 97"] });
     const page = host();
     Picker.mount(page, { data: people(100), ...still, size: "full" });
-    expect([names(page).length, q(page, ".aui-more__btn"), q(page, ".aui-more__rest")]).toEqual([100, null, null]);
+    expect([names(page).length, page.querySelector(".aui-pager"), page.querySelector(".aui-pages__rest")]).toEqual([100, null, null]);
   });
 
   it("in a chat, what the agent suggests is among the first rows; the answer keeps the options' order", () => {

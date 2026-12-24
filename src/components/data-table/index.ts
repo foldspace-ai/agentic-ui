@@ -11,8 +11,8 @@ import { Card } from "../../primitives/Card.ts";
 import { DownloadButton, toCsv } from "../../primitives/DownloadButton.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { Pager } from "../../primitives/Pager.ts";
-import { firstOf, moreWords, recordHead } from "../../primitives/RecordCard.ts";
-import { ShowMore } from "../../primitives/ShowMore.ts";
+import { recordHead } from "../../primitives/RecordCard.ts";
+import { MAX_PAGE_ROWS, pagesOf } from "../../primitives/Pages.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { tableLabels, tableParts, type TableWord } from "./labels.ts";
@@ -38,7 +38,6 @@ interface View {
   /** On a page. */
   page: number;
   /** In a chat: all rows show. */
-  open?: boolean;
   /** The last thing read out. */
   say: string;
 }
@@ -132,7 +131,7 @@ function skeleton(known: Column[], count: number): Child {
  */
 function reveal(e: FocusEvent): void {
   const button = e.currentTarget as HTMLElement;
-  const scroller = button.closest<HTMLElement>(".aui-more__list"), th = button.parentElement!, lead = scroller?.querySelector(".aui-table__lead");
+  const scroller = button.closest<HTMLElement>(".aui-table__scroll"), th = button.parentElement!, lead = scroller?.querySelector(".aui-table__lead");
   if (!scroller || !lead || th === lead || !button.matches(":focus-visible")) return;
   const at = th.getBoundingClientRect(), box = scroller.getBoundingClientRect(), names = lead.getBoundingClientRect().width;
   const rtl = getComputedStyle(scroller).direction === "rtl";
@@ -151,20 +150,20 @@ function read(ctx: Ctx, view: View) {
   const dir: Dir = by && own ? view.sort!.dir : d.sortDir === "asc" || d.sortDir === "desc" ? d.sortDir : by ? firstDir(by) : "asc";
   const every = list<Row>(d.rows);
   const rows = sorted(every.slice(0, MAX_ROWS), by, dir, ctx.locale);
-  const onPage = ctx.size === "full";
-  const size = Math.min(MAX_PAGE, Math.max(1, Math.floor(num(d.pageSize) ?? FIRST)));
-  const pages = onPage ? Math.max(1, Math.ceil(rows.length / size)) : 1;
+  // A chat has room for 15 rows at most, and nothing scrolls in the card: the rest is on the next page.
+  const chat = ctx.size !== "full";
+  const size = Math.min(chat ? MAX_PAGE_ROWS : MAX_PAGE, Math.max(1, Math.floor(num(d.pageSize) ?? FIRST)));
+  const pages = chat ? pagesOf(rows.length, size) : Math.max(1, Math.ceil(rows.length / size));
   const page = Math.min(view.page, pages - 1);
-  const first = firstOf(rows.length, Math.min(size, FIRST));
-  const shown = onPage ? rows.slice(page * size, (page + 1) * size) : view.open ? rows : rows.slice(0, first);
-  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, every, rows, onPage, size, pages, page, first, shown };
+  const shown = pages > 1 ? rows.slice(page * size, (page + 1) * size) : rows;
+  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, every, rows, chat, size, pages, page, shown };
 }
 
 function render(ctx: Ctx): void {
   const { label, part } = ctx;
   let view = views.get(ctx.root)!;
   if (!view) views.set(ctx.root, (view = { page: 0, say: "" }));
-  const { d, allColumns, columns, lead, by, dir, every, rows, onPage, size, pages, page, first, shown } = read(ctx, view);
+  const { d, allColumns, columns, lead, by, dir, every, rows, chat, size, pages, page, shown } = read(ctx, view);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "table") as IconName;
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton: () => skeleton(columns, Math.min(FIRST, size)) });
 
@@ -190,15 +189,15 @@ function render(ctx: Ctx): void {
         : h("span", { class: "aui-table__sort" }, c.label));
   };
   const table = () => h("table", {
-    class: part("table"), "aria-rowcount": shown.length < rows.length && !onPage ? rows.length + 1 : null,
-    // Columns can scroll: with no header to press, the table takes the focus for the arrow keys. An open list takes it itself.
-    tabindex: columns.every((c) => c.sortable === false) && (onPage || !view.open || rows.length <= first) && "0",
+    class: part("table"),
+    // Columns can scroll: with no header to press, the table takes the focus for the arrow keys.
+    tabindex: columns.every((c) => c.sortable === false) && "0",
   },
   h("caption", { class: "aui-sr" }, by ? label("caption", { title, column: by.label, order: order! }) : title),
   h("thead", {}, h("tr", {}, columns.map(th))),
   h("tbody", {},
     shown.map(([r, i]) => h("tr", { class: part("row"), key: `${i}` }, columns.map((c) => h("td", { ...attrs(c, "cell"), key: c.id },
-      c.kind === "text" && cell(r, c) !== undefined ? h("div", { class: "aui-table__text", title: !onPage && String(cell(r, c)) }, draw(ctx, c, r)) : draw(ctx, c, r))))),
+      c.kind === "text" && cell(r, c) !== undefined ? h("div", { class: "aui-table__text", title: chat && String(cell(r, c)) }, draw(ctx, c, r)) : draw(ctx, c, r))))),
     // A short last page keeps the table's height, so the pager stays under the finger.
     pages > 1 && Array.from({ length: size - shown.length }, () => h("tr", { class: "aui-table__pad", "aria-hidden": "true" }, h("td", { class: "aui-table__cell", colspan: columns.length })))));
 
@@ -211,17 +210,16 @@ function render(ctx: Ctx): void {
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null },
     body: [
-      columns.length > 0 && ShowMore({
-        className: "aui-rec__edge aui-table__rows", label: name, total: rows.length, first, all: onPage, open: !!view.open,
-        onToggle: (open) => { view.open = open; render(ctx); }, notShown: every.length - rows.length, labels: moreWords(ctx), rows: table,
-      }),
+      columns.length > 0 && h("div", { class: "aui-rec__edge aui-table__rows" },
+        h("div", { class: "aui-table__scroll" }, table()),
+        every.length > rows.length && h("p", { class: "aui-pages__rest" }, label("notShown", { count: ctx.format.number(every.length - rows.length) }))),
       h("span", { class: "aui-sr aui-table__say", "aria-live": "polite" }, view.say),
     ],
-    footer: (onPage || !rows.length || unseen > 0 || csv || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
+    footer: (pages > 1 || !chat || !rows.length || unseen > 0 || csv || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
       (!rows.length || unseen > 0) && h("div", { class: "aui-rec__text" },
         !rows.length && h("span", { class: part("noRows") }, label("noRows")),
         unseen > 0 && h("span", { class: "aui-table__rest" }, label("moreColumns", { count: unseen }))),
-      onPage && rows.length > 0 && Pager({
+      (pages > 1 || !chat) && rows.length > 0 && Pager({
         className: part("pager"), label: name, page: page + 1, size, total: rows.length, locale: ctx.locale,
         labels: { range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next") },
         onPage: (to) => { view.page = to - 1; view.say = ""; render(ctx); }, // it reads out the rows itself

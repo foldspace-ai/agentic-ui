@@ -29,13 +29,17 @@ const COLOR_KEYS = /* @__PURE__ */ Object.keys(COLOR_VARS) as ColorKey[];
 
 /** Defaults. LIGHT is mirrored as fallbacks in src/core/base.css (a unit test keeps them equal). */
 export const LIGHT: Record<ColorKey, string> = {
-  primary: "#3248f2", onPrimary: "#ffffff", text: "#121926", textSecondary: "#5b6676", background: "#f8fafc", paper: "#ffffff",
+  primary: "#1842ef", onPrimary: "#ffffff", text: "#121926", textSecondary: "#5b6676", background: "#f8fafc", paper: "#ffffff",
   border: "#e3e8ef", divider: "#e3e8ef", success: "#2e7d32", warning: "#b45309", error: "#d32f2f",
 };
 export const DARK: Record<ColorKey, string> = {
-  primary: "#8b9bff", onPrimary: "#0b1020", text: "#e6e9ef", textSecondary: "#a3adbb", background: "#0b0e13", paper: "#151a21",
+  primary: "#1842ef", onPrimary: "#ffffff", text: "#e6e9ef", textSecondary: "#a3adbb", background: "#0b0e13", paper: "#151a21",
   border: "#2e3540", divider: "#262c35", success: "#5cc77a", warning: "#f5a54a", error: "#f6787a",
 };
+/** The default dark primary as text, a line or a ring: the brand blue is a surface there, too dark to read on the paper. */
+export const DARK_PRIMARY_TEXT = "#7992f6";
+/** The dark text for a primary too light for white. */
+export const INK = "#0b1020";
 const NEUTRAL = new Set<ColorKey>(["text", "textSecondary", "background", "paper", "border", "divider"]);
 
 // ---------- color math (hex / rgb() / hsl(); anything else is used as given) ----------
@@ -123,8 +127,8 @@ function onColor(color: string): string {
     const y = "clamp(0,(.179 - y)*999,1)";
     return `color(from ${color} xyz-d65 calc(.95*${y}) ${y} calc(1.09*${y}))`;
   }
-  const white: RGB = [255, 255, 255], ink = parse(DARK.onPrimary)!;
-  return contrastRgb(white, rgb) >= contrastRgb(ink, rgb) ? "#ffffff" : DARK.onPrimary;
+  const white: RGB = [255, 255, 255], ink = parse(INK)!;
+  return contrastRgb(white, rgb) >= contrastRgb(ink, rgb) ? "#ffffff" : INK;
 }
 
 /** The text on a light theme's primary: white, unless it is too hard to read there (under 3:1). */
@@ -192,6 +196,11 @@ function usable(theme: object, path: string, colors?: boolean): Theme {
  * The variables and attributes a theme puts on its scope. Pure: ThemeProvider uses it on the server too.
  * inherited: the mode of the nearest scope above (only used when the theme has no mode of its own).
  */
+/** The primary where it is text: the primary itself, but the lighter blue when dark shows the default primary. */
+function primaryText(theme: Theme, mode: "light" | "dark", primary: string): string {
+  return mode === "dark" && theme.primary == null && theme.dark?.primary == null ? DARK_PRIMARY_TEXT : primary;
+}
+
 export function themeVars(theme: Theme, inherited: Mode = "light"): { vars: Record<string, string>; attrs: Record<string, string> } {
   const vars: Record<string, string> = {};
   const attrs: Record<string, string> = {};
@@ -205,10 +214,13 @@ export function themeVars(theme: Theme, inherited: Mode = "light"): { vars: Reco
       if (light[k] != null) vars[`--aui-l-${COLOR_VARS[k]}`] = light[k]!;
       if (dark[k] != null) vars[`--aui-d-${COLOR_VARS[k]}`] = dark[k]!;
     }
+    if (light.primary != null) vars["--aui-l-primary-text"] = light.primary;
+    if (dark.primary != null) vars["--aui-d-primary-text"] = primaryText(theme, "dark", dark.primary);
     if (explicit || hasColor) attrs["data-aui-mode"] = "auto";
   } else {
     const colors = palette(theme, mode, explicit);
     for (const k of COLOR_KEYS) if (colors[k] != null) vars[`--aui-${COLOR_VARS[k]}`] = colors[k]!;
+    if (colors.primary != null) vars["--aui-primary-text"] = primaryText(theme, mode, colors.primary);
     if (explicit) attrs["data-aui-mode"] = mode;
   }
   if (theme.fontFamily != null) vars["--aui-font"] = theme.fontFamily;

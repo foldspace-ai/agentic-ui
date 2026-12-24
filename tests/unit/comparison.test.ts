@@ -93,28 +93,24 @@ describe("Comparison, read-only", () => {
     expect(marked(none)).toBe(0);
   });
 
-  it("a chat starts with the first rows; the button brings all of them, with the sections, the reason and the switch", () => {
+  it("a chat shows the rows that differ first, a page at a time, without the reason, the switch, the counter or a \"Show all\"", () => {
     const el = host();
     const card = Comparison.mount(el, { data: plans(), ...still, size: "compact" });
     const labels = () => all(el, ".aui-compare__label").map((l) => l.firstChild!.textContent);
-    const more = () => q(el, ".aui-more__btn");
-    expect(labels()).toEqual(["Seats", "Storage", "API calls", "Shared dashboards", "SSO and audit log"]);
-    expect(more().textContent).toBe("Show all 8");
-    expect(q(el, "[role=table]").getAttribute("aria-rowcount")).toBe("9");
-    expect(all(el, ".aui-compare__group, .aui-compare__note, [role=switch]")).toEqual([]);
-    // The reason isn't drawn, and still read out with the table.
-    expect(document.getElementById(q(el, "[role=table]").getAttribute("aria-describedby")!)!.textContent).toContain("Team covers you");
-    click(more());
-    expect(labels()).toHaveLength(8);
-    expect(all(el, ".aui-compare__group").map((g) => g.textContent)).toEqual(["Usage", "Features", "Support"]);
-    expect(q(el, ".aui-compare__note").textContent).toContain("Team covers you");
-    expect(q(el, "[role=switch]")).not.toBeNull();
+    const range = () => q(el, ".aui-pager [role=status]").textContent;
+    expect([labels().length, range(), el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([5, "1–5 of 8", null, null]);
+    // The one row where the plans are alike comes last.
+    expect(labels()).not.toContain("Two-step sign-in");
+    expect(all(el, ".aui-compare__group, [role=switch], .aui-compare__count, .aui-compare__legend")).toEqual([]);
+    // With pages there is no room for the reason: the agent says it in its message, and the table doesn't point at a note that isn't there.
+    expect([el.querySelector(".aui-compare__note"), q(el, "[role=table]").getAttribute("aria-describedby")]).toEqual([null, null]);
+    click(q(el, ".aui-pager__next"));
+    expect([labels().length, range(), labels().at(-1)]).toEqual([3, "6–8 of 8", "Two-step sign-in"]);
     radio(el, "business").click();
-    for (const size of ["full", "compact"] as const) {
-      card.update({ size });
-      expect([labels().length, radio(el, "business").checked, button(el).textContent], size).toEqual([8, true, "Choose Business"]);
-    }
-    expect(more().textContent).toBe("Show less");
+    card.update({ size: "full" });
+    expect([labels().length, radio(el, "business").checked, button(el).textContent, q(el, "[role=switch]") !== null]).toEqual([8, true, "Choose Business", true]);
+    card.update({ size: "compact" });
+    expect([range(), radio(el, "business").checked]).toEqual(["6–8 of 8", true]);
   });
 
   it("six rows show at once, four options start with four rows, and what is past a maximum is said", () => {
@@ -122,12 +118,12 @@ describe("Comparison, read-only", () => {
       const el = host();
       const options = Array.from({ length: items }, (_, i) => ({ id: `i${i}`, name: `Option ${i}` }));
       Comparison.mount(el, { ...still, size: "compact", data: { title: "T", items: options, rows: Array.from({ length: rows }, (_, i) => ({ label: `Row ${i}`, values: { i0: i } })) } });
-      return [all(el, ".aui-compare__label").length, q(el, ".aui-more__btn")?.textContent, q(el, ".aui-more__rest")?.textContent, q(el, ".aui-compare__rest")?.textContent];
+      return [all(el, ".aui-compare__label").length, el.querySelector(".aui-pager [role=status]")?.textContent, el.querySelector(".aui-pages__rest")?.textContent, el.querySelector(".aui-compare__rest")?.textContent];
     };
     expect(at(6, 2)).toEqual([6, undefined, undefined, undefined]);
-    expect(at(7, 2)).toEqual([5, "Show all 7", undefined, undefined]);
-    expect(at(7, 4)).toEqual([4, "Show all 7", undefined, undefined]);
-    expect(at(43, 6)).toEqual([4, "Show all 40", "and 3 more", "and 2 more options"]);
+    expect(at(7, 2)).toEqual([5, "1–5 of 7", undefined, undefined]);
+    expect(at(7, 4)).toEqual([4, "1–4 of 7", undefined, undefined]);
+    expect(at(43, 6)).toEqual([4, "1–4 of 40", "and 3 more", "and 2 more options"]);
   });
 
   it("a row that is the same everywhere is quiet; the switch hides those rows and says how many", () => {
@@ -346,15 +342,15 @@ describe("Comparison, words, languages and bad data", () => {
     const el = host();
     Comparison.mount(el, {
       data: { ...plans(), chooseLabel: undefined, cancelLabel: undefined }, theme: { motion: "none" }, locale: "de-DE", dir: "rtl",
-      labels: { choose: "Take", cancel: "Neither", best: "top", showAll: (p) => `${p?.total} rows`, none: "absent", onlyDifferences: "Differences" },
+      labels: { choose: "Take", cancel: "Neither", best: "top", none: "absent", onlyDifferences: "Differences" },
     });
     expect(el.querySelector("[dir=rtl]")).not.toBeNull();
     expect(cells(el, "Storage")[2]).toBe("1.000 GB, top");
     expect(cells(el, "API calls")[0]).toBe("–absent");
     expect(button(el).textContent).toBe("Take Team");
     const chat = host();
-    Comparison.mount(chat, { data: plans(), ...still, size: "compact", labels: { showAll: (p) => `${p?.total} rows` } });
-    expect(q(chat, ".aui-more__btn").textContent).toBe("8 rows");
+    Comparison.mount(chat, { data: plans(), ...still, size: "compact", labels: { range: "{from} to {to} / {total} rows" } });
+    expect(q(chat, ".aui-pager [role=status]").textContent).toBe("1 to 5 / 8 rows");
     expect(q(el, "[role=switch]").textContent).toBe("Differences");
     expect(q(el, ".aui-compare__cancel").textContent).toBe("Neither");
   });

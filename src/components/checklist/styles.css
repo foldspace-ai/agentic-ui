@@ -6,7 +6,12 @@ aui-checklist { display: block; width: 100%; width: -webkit-fill-available; widt
 
 /* The box over the rows, and a row: the whole line ticks it. */
 .aui-checklist__all { display: flex; align-items: center; gap: 10px; border-block-end: 1px solid var(--k-border); font-weight: 500; }
-.aui-checklist__count { flex: none; color: var(--k-text-2); font-weight: 400; font-size: .96em; }
+.aui-checklist__count {
+  appearance: none; flex: none; min-height: max(28px, var(--k-target)); margin: 0; padding: 0 10px; border: 1px solid var(--k-border); border-radius: 999px;
+  background: none; color: var(--k-text-2); font: inherit; font-weight: 400; font-size: .96em; cursor: pointer;
+}
+.aui-checklist__count[aria-pressed="true"] { border-color: var(--k-primary); background: var(--k-primary); color: var(--k-on-primary); }
+.aui-checklist__count:disabled { cursor: default; opacity: .6; }
 .aui-checklist__list { margin: 0; padding: 0; list-style: none; }
 .aui-checklist__item { display: grid; align-content: center; border-block-end: 1px solid var(--k-divider); transition: background .15s; }
 .aui-checklist__list > :last-child { border-block-end: 0; }

@@ -18,7 +18,7 @@
 .aui-receipt__link {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; align-self: center; gap: 4px;
   min-height: max(24px, var(--k-target) * 3 - 88px); min-width: max(24px, var(--k-target) * 3 - 88px); margin: 0; padding: 0 2px;
-  border: 0; border-radius: var(--k-r); background: none; color: var(--k-primary); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+  border: 0; border-radius: var(--k-r); background: none; color: var(--k-primary-text); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
 }
 .aui-receipt__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .aui-receipt__actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding-inline-start: 34px; }

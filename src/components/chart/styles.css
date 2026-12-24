@@ -31,7 +31,7 @@ aui-chart { display: block; width: 100%; width: -webkit-fill-available; width: -
   transition: background .15s, opacity .15s;
 }
 .aui-chart__slice:hover, .aui-chart__slice[aria-pressed="true"] { background: var(--k-hover); }
-.aui-chart__slice:focus-visible { outline: 2px solid var(--k-primary); outline-offset: -2px; }
+.aui-chart__slice:focus-visible { outline: 2px solid var(--k-primary-text); outline-offset: -2px; }
 .aui-chart__dot { width: 10px; height: 10px; border-radius: min(var(--k-r), 3px); background: currentColor; }
 .aui-chart__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .93em; }
 .aui-chart__share { font-size: .93em; font-weight: 600; }

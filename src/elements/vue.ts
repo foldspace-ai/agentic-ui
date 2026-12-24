@@ -19,6 +19,7 @@ import type { CodeCanvasCardProps, CodeCanvasProps } from "../components/code-ca
 import type { ComparisonProps } from "../components/comparison/types.ts";
 import type { FileUploadProps } from "../components/file-upload/types.ts";
 import type { ChecklistProps } from "../components/checklist/types.ts";
+import type { AskUserQuestionProps } from "../components/ask-user-question/types.ts";
 import type { PickerProps } from "../components/picker/types.ts";
 import type { TableCanvasCardProps, TableCanvasProps } from "../components/table-canvas/types.ts";
 import type { ArticleCanvasCardProps, ArticleCanvasProps } from "../components/article-canvas/types.ts";
@@ -33,6 +34,7 @@ declare module "vue" {
     "aui-onboarding-canvas-card": DefineComponent<AuiVueProps<OnboardingCanvasCardProps>>;
     "aui-file-upload": DefineComponent<AuiVueProps<FileUploadProps>>;
     "aui-checklist": DefineComponent<AuiVueProps<ChecklistProps>>;
+    "aui-ask-user-question": DefineComponent<AuiVueProps<AskUserQuestionProps>>;
     "aui-picker": DefineComponent<AuiVueProps<PickerProps>>;
     "aui-comparison": DefineComponent<AuiVueProps<ComparisonProps>>;
     "aui-timeline": DefineComponent<AuiVueProps<TimelineProps>>;

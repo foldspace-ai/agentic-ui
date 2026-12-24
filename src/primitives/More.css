@@ -1,11 +1,8 @@
-/* ShowMore */
-.aui-more__list { min-width: 0; }
-.aui-more__list[data-open] { max-height: 320px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.aui-more__list:focus-visible { outline-offset: -2px; }
+/* "and 12 more" under a list that stops, and a button as wide as the card */
 .aui-more__rest { margin: 0; padding: 7px 0; border-block-start: 1px solid var(--k-divider); text-align: center; color: var(--k-text-2); font-size: .96em; }
 .aui-more__btn {
   appearance: none; display: block; width: 100%; min-height: max(34px, var(--k-target)); margin: 0; padding: 0 12px;
-  border: 0; border-block-start: 1px solid var(--k-divider); background: none; color: var(--k-primary);
+  border: 0; border-block-start: 1px solid var(--k-divider); background: none; color: var(--k-primary-text);
   font: inherit; font-weight: 500; cursor: pointer; transition: background .15s;
 }
 .aui-more__btn:hover { background: var(--k-hover); }

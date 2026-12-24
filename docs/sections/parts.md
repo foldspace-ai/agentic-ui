@@ -19,7 +19,6 @@ document.body.append(el);
 | `DateRange` | A first and a last day. It says itself when the end is before the start | `label`, `from`, `to`, `min`, `max`, `onChange({ from, to }, { ok })` |
 | `Tabs` | One of a few views, also with the arrow keys | `label`, `tabs`, `selected`, `onSelect(id)`, `panel(id)` |
 | `Pager` | "11–20 of 143" and the pages around it | `label`, `page` (from 1), `size`, `total`, `onPage(page)` |
-| `ShowMore` | The first rows of a list, then "Show all 24" | `label`, `total`, `rows(count)`, `first`, `notShown` |
 | `BeforeAfter` | Each value before and after a change | `changes` (`label`, `from`, `to`, `format`) |
 | `FileDrop` | A place to drop, browse or paste files, and a row per file | `label`, `hint`, `files`, `onFiles(files)`, `onRemove(id)`, `onRetry(id)` |
 | `DownloadButton` | A file the page makes itself; nothing is sent anywhere | `label`, `filename`, `content`, `onError(error)` |

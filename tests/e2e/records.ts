@@ -65,3 +65,9 @@ export const ring = (page: Page) => page.evaluate(() => {
   const el = document.activeElement!, s = getComputedStyle(el);
   return el !== document.body && el.matches(":focus-visible") && ((s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none");
 });
+
+/** In a chat the chat is the only thing that scrolls up and down: the parts of a card that have a scroll bar of their own. */
+export const innerScroll = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#box .aui *")]
+  .filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1 && !el.matches("textarea, select, [role=listbox]"))
+  .map((el) => `${el.tagName.toLowerCase()}.${el.className}`));
+

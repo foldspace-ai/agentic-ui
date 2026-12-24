@@ -68,10 +68,6 @@ export const jobProgressLabels = {
   closeSteps: "Hide steps",
   /** The list of what failed, as it is read out. */
   failures: "What failed",
-  /** Shows the rest of what failed. {total} */
-  showAll: "Show all {total}",
-  /** Puts it away again. */
-  showLess: "Show less",
   /** Steps or failed items past the maximum. {count} */
   notShown: "and {count} more",
   /** Announced when a step starts. {n}, {total}, {label} */

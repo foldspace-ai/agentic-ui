@@ -65,20 +65,27 @@ describe("DataTable", () => {
     expect(column(el, 1)).toEqual(["Team 9", "Team 10", "Ops", "sales", "Design"]);
   });
 
-  it("a chat starts with 5 rows, then all of them, sorted the same; the pager is for a page", () => {
+  it("a chat shows pages of 5 with arrows and no \"Show all\"; nothing scrolls up and down in the card", () => {
     const { el, handle } = mount({ data: data(), size: "compact" });
-    const more = () => el.querySelector<HTMLButtonElement>(".aui-more__btn");
-    expect([column(el, 1).length, more()!.textContent, pager(el).length]).toEqual([5, "Show all 23", 0]);
-    expect(el.querySelector("table")!.getAttribute("aria-rowcount")).toBe("24");
-    click(more()!);
-    expect([column(el, 1).length, more()!.textContent]).toEqual([23, "Show less"]);
+    expect([column(el, 1).length, el.querySelector(".aui-more__btn"), range(el), pager(el).length]).toEqual([5, null, ["1–5 of 23"], 2]);
+    click(pager(el)[1]!);
+    expect([column(el, 1).length, range(el)]).toEqual([5, ["6–10 of 23"]]);
     sortBy(el, "Amount");
-    expect([column(el, 1).length, column(el, 1)[0]]).toEqual([23, "Northwind Health"]);
+    expect([column(el, 1)[0], range(el)]).toEqual(["Northwind Health", ["1–5 of 23"]]);
+    expect(el.querySelector("[data-open]")).toBeNull();
     handle.update({ size: "full" });
-    expect([column(el, 1).length, column(el, 1)[0], more(), range(el)]).toEqual([5, "Northwind Health", null, ["1–5 of 23"]]);
-    handle.update({ size: "compact" });
-    expect(column(el, 1)).toHaveLength(23); // as they left it
-    expect(mount({ data: small(), size: "compact" }).el.querySelector(".aui-more__btn")).toBeNull();
+    expect([column(el, 1).length, column(el, 1)[0], range(el)]).toEqual([5, "Northwind Health", ["1–5 of 23"]]);
+    // Five rows fit on one page: no pager, and a sixth row is not worth a second page.
+    expect(pager(mount({ data: small(), size: "compact" }).el)).toHaveLength(0);
+    const six = small(); six.rows!.push({ team: "Legal", seats: 2, seen: null });
+    const one = mount({ data: six, size: "compact" });
+    expect([column(one.el, 1).length, pager(one.el).length]).toEqual([6, 0]);
+  });
+
+  it("in a chat an app can ask for up to 15 rows on a page", () => {
+    expect(column(mount({ data: { ...data(), pageSize: 12 }, size: "compact" }).el, 1)).toHaveLength(12);
+    const big = mount({ data: { ...data(), pageSize: 50 }, size: "compact" });
+    expect([column(big.el, 1).length, range(big.el)]).toEqual([15, ["1–15 of 23"]]);
   });
 
   it("the third press on a header goes back to the data's order", () => {
@@ -101,7 +108,7 @@ describe("DataTable", () => {
     const rows = Array.from({ length: 212 }, (_, i) => ({ c0: `Row ${i}`, c13: `last ${i}` }));
     const { el } = mount({ data: { title: "T", columns, rows, csv: {} }, size: "compact" });
     expect(text(el, "thead th")).toHaveLength(12);
-    expect([text(el, ".aui-more__btn"), text(el, ".aui-more__rest"), text(el, ".aui-table__rest")]).toEqual([["Show all 200"], ["and 12 more"], ["and 2 more columns"]]);
+    expect([range(el), text(el, ".aui-pages__rest"), text(el, ".aui-table__rest")]).toEqual([["1–5 of 200"], ["and 12 more"], ["and 2 more columns"]]);
     let file!: Blob, name = "";
     const make = vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { file = b as Blob; return "blob:x"; });
     const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });

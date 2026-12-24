@@ -65,12 +65,14 @@ test("a .mov, a 30 MB file, the same file twice, and 4 files where 3 fit: one cl
   await expect(row(page, "scan.pdf")).toContainText("30 MB is too large. The most is 20 MB.");
   await expect(page.getByText("Already added.")).toHaveCount(1);
   await drop(page, [{ name: "b.pdf", size: 10 }, { name: "c.pdf", size: 10 }, { name: "d.pdf", size: 10 }]);
-  await page.getByRole("button", { name: "Show all 7" }).click();
+  // The files that were just added are the ones in view: the last page.
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
   await expect(row(page, "d.pdf")).toContainText("Only 3 files can be added.");
   for (const name of ["site.png", "b.pdf", "c.pdf"]) await up.answer(name);
   await expect(status(page)).toHaveText("3 ready, 4 can't be used");
   expect(up.asked.sort()).toEqual(["b.pdf", "c.pdf", "site.png"]);
-  // Room again: the one too many can go now.
+  // Room again: the one too many can go now. c.pdf is a page back.
+  await page.locator(".aui-file-upload__files .aui-pager__turn").first().click();
   await page.getByRole("button", { name: "Remove c.pdf" }).click();
   await page.getByRole("button", { name: "Try d.pdf again" }).click();
   await up.answer("d.pdf");
@@ -144,13 +146,17 @@ async function busy(page: Page, props: object = {}) {
   await expect(status(page)).toHaveText(/1 of 5/);
 }
 
-test("in the chat (412 px) it stays under 450 px with many files, the list scrolls and the buttons stay in view", async ({ page }) => {
+test("in the chat (412 px) it stays under 450 px with many files, three on a page, nothing scrolls in the card and the buttons stay in view", async ({ page }) => {
   await busy(page);
   expect(await cutOff(page, 412)).toEqual([]);
   const height = () => page.locator("#box .aui-card").evaluate((el) => el.getBoundingClientRect().height);
   expect(await height()).toBeLessThanOrEqual(450);
-  await page.getByRole("button", { name: "Show all 8" }).click();
-  expect(await page.locator(".aui-more__list").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(320);
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  await expect(page.locator(".aui-file-upload__files .aui-pager [role=status]")).toHaveText("7–8 of 8");
+  await page.locator(".aui-file-upload__files .aui-pager__turn").first().click();
+  await expect(page.locator(".aui-drop__file")).toHaveCount(3);
+  expect(await height()).toBeLessThanOrEqual(450);
+  expect(await page.locator("#box .aui *").evaluateAll((all) => all.filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).length)).toBe(0);
   await expect(submit(page)).toBeInViewport();
 });
 

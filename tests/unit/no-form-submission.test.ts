@@ -28,6 +28,8 @@ import { fixtures as report } from "../../src/components/report-canvas/fixtures.
 import { fixtures as code } from "../../src/components/code-canvas/fixtures.ts";
 import { Comparison } from "../../src/index.ts";
 import { fixtures as comparison } from "../../src/components/comparison/fixtures.ts";
+import { AskUserQuestion } from "../../src/index.ts";
+import { fixtures as ask } from "../../src/components/ask-user-question/fixtures.ts";
 import { Picker } from "../../src/index.ts";
 import { fixtures as picker } from "../../src/components/picker/fixtures.ts";
 import { fixtures as tableCanvas } from "../../src/components/table-canvas/fixtures.ts";
@@ -73,6 +75,7 @@ const CASES: Record<string, [string, (el: HTMLElement) => void][]> = {
     [`CodeCanvas.Card ${k}`, (el: HTMLElement) => void CodeCanvas.Card.mount(el, { data, ...still })],
   ] as [string, (el: HTMLElement) => void][]),
   comparison: Object.entries(comparison).map(([k, data]) => [`Comparison ${k}`, (el) => void Comparison.mount(el, { data, ...still })]),
+  "ask-user-question": Object.entries(ask).map(([k, data]) => [`AskUserQuestion ${k}`, (el) => void AskUserQuestion.mount(el, { data, ...still })]),
   picker: Object.entries(picker).map(([k, data]) => [`Picker ${k}`, (el) => void Picker.mount(el, { data, ...still })]),
   checklist: Object.entries(checklist).map(([k, data]) => [`Checklist ${k}`, (el) => void Checklist.mount(el, { data, ...still })]),
   "file-upload": Object.entries(fileUpload).map(([k, data]) => [`FileUpload ${k}`, (el) => void FileUpload.mount(el, { data, onUpload: () => ({ id: "f" }), ...still })]),

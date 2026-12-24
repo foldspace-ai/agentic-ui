@@ -16,7 +16,7 @@
 .aui-combo__option:hover { background: var(--k-hover); }
 .aui-combo__option[data-active] { background: var(--k-tint); }
 .aui-combo__option[aria-selected="true"] { font-weight: 600; }
-.aui-combo__option > .aui-icon { color: var(--k-primary); }
+.aui-combo__option > .aui-icon { color: var(--k-primary-text); }
 .aui-combo__option[aria-disabled="true"] { opacity: .55; background: none; cursor: default; }
 .aui-combo__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .aui-combo__text small { display: block; font-size: .93em; font-weight: 400; color: var(--k-text-2); }

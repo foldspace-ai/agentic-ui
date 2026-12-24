@@ -1,0 +1,54 @@
+{
+  "examples": [
+    {
+      "id": "query",
+      "why": "The agent writes the query, the user reads and changes it, and your app runs it. Both see the result.",
+      "not": {
+        "name": "DataTable",
+        "why": "It shows the answer. The user asked for the query itself."
+      }
+    },
+    {
+      "id": "webhook",
+      "why": "The user checks the message and changes it. A missing comma is marked with its line.",
+      "not": {
+        "name": "FormCanvas",
+        "why": "It is for settings with fields of their own. Here the text itself is what matters."
+      }
+    },
+    {
+      "id": "formula",
+      "why": "The user knows the rule in words. They see the formula, try it, and correct it.",
+      "not": {
+        "name": "FormApproval",
+        "why": "A text field doesn't check the formula or run it."
+      }
+    }
+  ],
+  "states": [
+    "failed-run"
+  ],
+  "do": [
+    "Keep the code valid each time you change it.",
+    "Give a Run that only reads, so trying is safe.",
+    "Read lastRun, and fix the line that failed."
+  ],
+  "dont": [
+    "Use it for a snippet the user only copies. Put it in the chat.",
+    "Save before the user pressed Save."
+  ],
+  "withOthers": {
+    "gives": "The code as the user left it, and how the last run went.",
+    "often": [
+      {
+        "name": "DataTable",
+        "for": "for the rows a query returned"
+      },
+      {
+        "name": "Confirm",
+        "for": "before the code goes live"
+      }
+    ]
+  },
+  "onPhone": "The canvas doesn't open there. Show the code in the chat, and continue on a computer."
+}

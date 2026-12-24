@@ -83,7 +83,7 @@ describe("elements: Confirm and OnboardingCanvas", () => {
     const { components } = await import("../../src/elements/index.ts");
     for (const C of components) {
       const El = customElements.get(C.tag)!;
-      const own = ["Confirm", "FormApproval", "Wizard", "Comparison", "Picker", "FileUpload", "Checklist"].includes(C.name);
+      const own = ["Confirm", "FormApproval", "Wizard", "Comparison", "AskUserQuestion", "Picker", "FileUpload", "Checklist"].includes(C.name);
       expect("answer" in El.prototype, C.tag).toBe(own);
       expect((El as unknown as { observedAttributes: string[] }).observedAttributes.includes("answer"), C.tag).toBe(own);
     }

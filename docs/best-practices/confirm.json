@@ -1,0 +1,67 @@
+{
+  "examples": [
+    {
+      "id": "add-seats",
+      "why": "Everything is known: how many seats, what it costs before and after. Only the user's yes is missing, because it changes the bill.",
+      "not": {
+        "name": "FormApproval",
+        "why": "It is for values the user may still correct. Here there is nothing to fill in."
+      }
+    },
+    {
+      "id": "delete",
+      "why": "It can't be undone, so the user sees exactly what goes away and types a word. A quick click deletes nothing.",
+      "not": {
+        "name": "Checklist",
+        "why": "It is for choosing which ones to delete. Use it first when the user should choose."
+      }
+    },
+    {
+      "id": "send",
+      "why": "It reaches many people and can't be taken back. One line says how many.",
+      "not": {
+        "name": "JobProgress",
+        "why": "It shows the sending while it runs. The user has to agree before it starts."
+      }
+    },
+    {
+      "id": "access",
+      "why": "A role gives and takes rights the user may not know about. The card lists them before it happens.",
+      "not": {
+        "name": "Comparison",
+        "why": "It weighs options to choose one. The user already said which role."
+      }
+    }
+  ],
+  "states": [
+    "answered",
+    "no-answer",
+    "two-fail"
+  ],
+  "do": [
+    "Say in one sentence what will happen, with the numbers.",
+    "Name the action on the button, such as \"Delete 3 automations\", not \"OK\".",
+    "Set confirmWord for what can't be undone."
+  ],
+  "dont": [
+    "Ask before a change that is easy to undo and that the user asked for. Do it and show the result.",
+    "Ask for the same thing twice, in the chat and in the card."
+  ],
+  "withOthers": {
+    "gives": "Whether the user said yes or cancelled.",
+    "often": [
+      {
+        "name": "Checklist",
+        "for": "before it, to choose what is changed"
+      },
+      {
+        "name": "Picker",
+        "for": "before it, to choose the plan or the person"
+      },
+      {
+        "name": "JobProgress",
+        "for": "after it, when the change takes time"
+      }
+    ]
+  }
+}

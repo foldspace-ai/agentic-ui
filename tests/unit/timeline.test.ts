@@ -73,32 +73,28 @@ describe("Timeline", () => {
     expect(onEventClick).toHaveBeenCalledTimes(2);
   });
 
-  it("a chat starts with the newest: the button only when it hides two or more; the focus goes to the first one that appears, and an update keeps it open", () => {
+  it("a chat starts with the newest and turns pages, with no \"Show all\"; data.visible is the rows on a page", () => {
     const chat = (d: TimelineData) => mount({ data: d, size: "compact" });
     const { el, handle } = chat(data());
     const items = () => el.querySelectorAll("li[data-kind]");
-    const more = () => el.querySelector<HTMLButtonElement>(".aui-more__btn")!;
-    expect([items().length, more().textContent, more().getAttribute("aria-expanded")]).toEqual([3, "Show all 11", "false"]);
-    click(more());
-    expect([items().length, more().textContent, more().getAttribute("aria-expanded")]).toEqual([11, "Show less", "true"]);
-    expect(document.activeElement).toBe(items()[3]);
+    const range = () => text(el, ".aui-pager [role=status]");
+    expect([items().length, range(), el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([3, ["1–3 of 11"], null, null]);
+    click(el.querySelector(".aui-pager__next"));
+    expect([items().length, range()]).toEqual([3, ["4–6 of 11"]]);
     handle.update({ data: data() });
-    expect(items()).toHaveLength(11);
-    more().focus();
-    click(more());
-    expect([items().length, document.activeElement]).toEqual([3, more()]);
+    expect(range()).toEqual(["4–6 of 11"]); // an update keeps the page
     expect(chat({ ...data(), visible: 6 }).el.querySelectorAll("li[data-kind]")).toHaveLength(6);
-    expect(chat({ ...data(), visible: 10 }).el.querySelector(".aui-more__btn")).toBeNull(); // one more: it shows
+    expect(chat({ ...data(), visible: 10 }).el.querySelector(".aui-pager")).toBeNull(); // one more: it shows
     expect(text(chat({ ...data(), visible: 10 }).el, "li[data-kind]")).toHaveLength(11);
     handle.update({ size: "full" });
-    expect([items().length, el.querySelector(".aui-more__btn")]).toEqual([11, null]); // a page shows all of them
+    expect([items().length, el.querySelector(".aui-pager")]).toEqual([11, null]); // a page shows all of them
   });
 
   it("past 100 events it keeps the newest and says how many more there are", () => {
     const { el } = mount({ data: of(...Array.from({ length: 112 }, (_, i) => event(`e${i}`, new Date(Date.UTC(2026, 0, 1 + i)).toISOString()))) });
     expect(el.querySelectorAll("li[data-kind]")).toHaveLength(100);
     expect(text(el, ".aui-timeline__what")[0]).toContain("did e111");
-    expect(text(el, ".aui-more__rest")).toEqual(["and 12 more"]);
+    expect(text(el, ".aui-pages__rest")).toEqual(["and 12 more"]);
   });
 
   it("tells the agent which events show, newest first", () => {
@@ -108,8 +104,8 @@ describe("Timeline", () => {
       text: "The user sees 3 of 11 events in \"EU rollout · Globex Retail\", newest first; the newest: Dana Ortiz left a comment.",
       shown: { events: ["ev_311", "ev_310", "ev_309"] },
     });
-    click(el.querySelector(".aui-more__btn"));
-    expect(handle.screen()).toMatchObject({ text: expect.stringContaining("sees 11 of 11 events"), shown: { events: expect.arrayContaining(["ev_279"]) } });
+    click(el.querySelector(".aui-pager__next"));
+    expect(handle.screen()).toMatchObject({ text: expect.stringContaining("sees 3 of 11 events"), shown: { events: expect.not.arrayContaining(["ev_311"]) } });
     expect(mount({ data: of() }).handle.screen()).toMatchObject({ text: "The user sees \"T\" with no events in it." });
   });
 
@@ -137,9 +133,9 @@ describe("Timeline", () => {
   });
 
   it("takes the app's classes, words and locale", () => {
-    const { el } = mount({ data: { ...data(), visible: 5 }, size: "compact", locale: "de-DE", classNames: { root: "r", day: "my-day" }, labels: { today: "Heute", yesterday: "Gestern", showAll: (p: { total: string }) => `Alle ${p.total}`, comment: "Kommentar" } });
+    const { el } = mount({ data: { ...data(), visible: 5 }, size: "compact", locale: "de-DE", classNames: { root: "r", day: "my-day" }, labels: { today: "Heute", yesterday: "Gestern", range: "{from} bis {to} von {total}", comment: "Kommentar" } });
     expect(text(el, ".aui-timeline.r .my-day h4")).toEqual(["Heute", "Gestern"]);
-    expect(text(el, ".aui-more__btn")).toEqual(["Alle 11"]);
+    expect(text(el, ".aui-pager [role=status]")).toEqual(["1 bis 5 von 11"]);
     expect(text(el, "time")[0]).toBe("vor 12 Minuten");
     expect(text(el, ".aui-timeline__what")[0]).toContain("Kommentar: ");
   });

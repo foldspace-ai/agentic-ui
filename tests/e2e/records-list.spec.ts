@@ -1,8 +1,8 @@
 // RecordsList in a browser: its rows by keyboard and pointer, long texts, a narrow card, a phone, RTL, light and dark.
 import { expect, test } from "@playwright/test";
-import { axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
+import { innerScroll, axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
-test("keyboard: Tab goes row by row to Show all, with a ring; Enter and Space open a row the app opens itself", async ({ page, browserName }) => {
+test("keyboard: Tab goes row by row to Open all, with a ring; Enter and Space open a row the app opens itself", async ({ page, browserName }) => {
   const data = { title: "Deals", total: 9, records: [{ id: "a", title: "First" }, { id: "b", title: "Second" }] };
   await open(page, "RecordsList", { data }, { on: ["onRecordClick", "onShowAll"] });
   const rows = page.locator(".aui-records__row");
@@ -37,23 +37,25 @@ test("a long title is cut with its whole text in the title attribute, and the va
   await expect(title).toHaveAttribute("title", long);
 });
 
-test("a chat with 40 records: 450px at most, then all of them in a list that scrolls in the card, the link under it in view", async ({ page, browserName }) => {
+test("a chat with 40 records: 450px at most on every page, nothing scrolls in the card, and the link under them stays in view", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 412, height: 700 });
   await open(page, "RecordsList", {
     size: "compact", data: { title: "Deals", subtitle: "Your pipeline", total: 120, noun: "deals", allHref: "/all", records: Array.from({ length: 40 }, (_, i) => ({ id: `${i}`, title: `Deal ${i}`, meta: "Acme", value: 10, status: { label: "Open" }, href: `/deals/${i}` })) },
   });
-  const card = page.locator(".aui-records__card"), more = page.locator(".aui-more__btn");
+  const card = page.locator(".aui-records__card"), next = page.locator(".aui-pager__next");
   expect((await card.boundingBox())!.height).toBeLessThanOrEqual(450);
-  await more.focus();
+  await expect(page.locator(".aui-more__btn")).toHaveCount(0);
+  await next.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("li")).toHaveCount(40);
-  await expect(more).toBeFocused();
-  expect(Math.round((await page.locator(".aui-more__list").boundingBox())!.height)).toBeLessThanOrEqual(320);
+  await expect(page.locator(".aui-records__card .aui-pager [role=status]")).toHaveText("6–10 of 40");
+  await expect(page.locator(".aui-records__row")).toHaveCount(5);
+  await expect(next).toBeFocused();
+  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(450);
+  expect(await innerScroll(page)).toEqual([]);
   await expect(page.locator(".aui-records__showAll")).toBeInViewport();
   await page.locator(".aui-records__row").last().focus();
-  await expect(page.locator(".aui-records__row").last()).toBeInViewport();
   await page.keyboard.press(tabKey(browserName));
-  await expect(more).toBeFocused();
+  await expect(page.locator(".aui-pager__turn").first()).toBeFocused();
   expect(await axe(page)).toEqual([]);
 });
 

@@ -1,0 +1,4 @@
+/* Pages */
+.aui-pages__list { min-width: 0; }
+.aui-pages__rest { margin: 0; padding: 7px 0; border-block-start: 1px solid var(--k-divider); text-align: center; color: var(--k-text-2); font-size: .96em; }
+.aui-pages__pager { padding: 2px var(--k-pad); border-block-start: 1px solid var(--k-divider); }

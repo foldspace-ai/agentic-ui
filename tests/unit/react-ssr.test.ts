@@ -88,7 +88,7 @@ describe("React on the server", () => {
   it("no component's server HTML has a style attribute; every bone size class it uses exists in the CSS", async () => {
     const react = await import("../../src/react/index.ts");
     const css = readFileSync("src/primitives/primitives.css", "utf8");
-    const comps = { KpiTiles: [react.KpiTiles], Confirm: [react.Confirm], OnboardingCanvas: [react.OnboardingCanvas, react.OnboardingCanvas.Card], Timeline: [react.Timeline], DataTable: [react.DataTable], RecordsList: [react.RecordsList], EntityCard: [react.EntityCard], JobProgress: [react.JobProgress], Chart: [react.Chart], FormApproval: [react.FormApproval], Wizard: [react.Wizard], FormCanvas: [react.FormCanvas, react.FormCanvas.Card], CustomCanvas: [react.CustomCanvas, react.CustomCanvas.Card], ReportCanvas: [react.ReportCanvas, react.ReportCanvas.Card], CodeCanvas: [react.CodeCanvas, react.CodeCanvas.Card], Comparison: [react.Comparison], Picker: [react.Picker], Checklist: [react.Checklist], FileUpload: [react.FileUpload], TableCanvas: [react.TableCanvas, react.TableCanvas.Card], ArticleCanvas: [react.ArticleCanvas, react.ArticleCanvas.Card] } as const;
+    const comps = { KpiTiles: [react.KpiTiles], Confirm: [react.Confirm], OnboardingCanvas: [react.OnboardingCanvas, react.OnboardingCanvas.Card], Timeline: [react.Timeline], DataTable: [react.DataTable], RecordsList: [react.RecordsList], EntityCard: [react.EntityCard], JobProgress: [react.JobProgress], Chart: [react.Chart], FormApproval: [react.FormApproval], Wizard: [react.Wizard], FormCanvas: [react.FormCanvas, react.FormCanvas.Card], CustomCanvas: [react.CustomCanvas, react.CustomCanvas.Card], ReportCanvas: [react.ReportCanvas, react.ReportCanvas.Card], CodeCanvas: [react.CodeCanvas, react.CodeCanvas.Card], Comparison: [react.Comparison], AskUserQuestion: [react.AskUserQuestion], Picker: [react.Picker], Checklist: [react.Checklist], FileUpload: [react.FileUpload], TableCanvas: [react.TableCanvas, react.TableCanvas.Card], ArticleCanvas: [react.ArticleCanvas, react.ArticleCanvas.Card] } as const;
     let checked = 0;
     // React warns here about what it finds wrong in the drawing, an editable text with parts for one.
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -107,7 +107,7 @@ describe("React on the server", () => {
         }
       }
     }
-    expect(checked).toBe(5 + 5 + 5 + 6 + 5 * 2 + 5 + 5 + 5 + 5 + 8 + 7 + 6 * 2 + 5 * 2 + 5 * 2 + 5 * 2 + 5 * 2 + 5 + 5 + 5 * 2 + 5 * 2);
+    expect(checked).toBe(5 + 5 + 5 + 5 + 6 + 5 * 2 + 5 + 5 + 5 + 5 + 8 + 7 + 6 * 2 + 5 * 2 + 5 * 2 + 5 * 2 + 5 * 2 + 5 + 5 + 5 * 2 + 5 * 2);
     expect(said.mock.calls.map((c) => c.join(" ").slice(0, 120))).toEqual([]);
     said.mockRestore();
   });

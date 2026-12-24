@@ -76,11 +76,10 @@ exports[`snapshot with motion off 1`] = `
         class="aui-formrows"
       >
         <div
-          class="aui-more"
+          class="aui-pages"
         >
           <div
-            class="aui-more__list"
-            id="aui-more-2"
+            class="aui-pages__list"
           >
             <ul
               aria-label="What changes"

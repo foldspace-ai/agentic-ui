@@ -86,6 +86,8 @@ export function defineComponent<D, R, P extends BaseProps<D>>(def: ComponentDef<
 
     let destroyed = false;
     let cleanup: ((removed?: boolean) => void) | undefined;
+    /** The card's height before it went to loading again, kept while it loads. */
+    let roomWhileLoading = 0;
     let readyFired = false;
     let shownArmed = false;
     let removeTheme: (() => void) | undefined;
@@ -221,9 +223,19 @@ export function defineComponent<D, R, P extends BaseProps<D>>(def: ComponentDef<
         shownArmed = true;
         tracker.arm();
       }
+      // A card that loads again (a refresh, a retry) keeps the height it had, so the chat under it doesn't move.
+      const before = root.querySelector<HTMLElement>(":scope > .aui-card");
+      if (kind === "loading" && before && !before.hasAttribute("aria-busy")) roomWhileLoading = before.offsetHeight;
       try {
         const out = def.render(ctx);
         if (typeof out === "function") cleanup = out;
+        const card = root.querySelector<HTMLElement>(":scope > .aui-card");
+        // Through the CSSOM, never a style attribute: a strict CSP refuses those.
+        if (kind === "loading" && roomWhileLoading) card?.style.setProperty("min-height", `${roomWhileLoading}px`);
+        else if (kind !== "loading" && roomWhileLoading) {
+          roomWhileLoading = 0;
+          card?.style.removeProperty("min-height");
+        }
         tracker.drawn();
       } catch (err) {
         // Bad data never throws out of a component: show the error state instead.

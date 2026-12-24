@@ -69,7 +69,7 @@ export interface JobProgressData {
   };
   /**
    * What failed and why, when the job failed or partly failed: one item each ("Row 118", "No email address") or one reason
-   * each ("12 rows", "No email address"). A chat shows the first 3 and a button for the rest.
+   * each ("12 rows", "No email address"). A chat shows 5 on a page, with arrows.
    * @maxItems 200
    */
   failures?: FailedItem[];

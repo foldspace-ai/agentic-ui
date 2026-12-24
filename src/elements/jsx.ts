@@ -32,7 +32,9 @@ import type { FileUploadProps } from "../components/file-upload/types.ts";
 import type { AuiFileUploadElement } from "./index.ts";
 import type { ChecklistProps } from "../components/checklist/types.ts";
 import type { AuiChecklistElement } from "./index.ts";
+import type { AskUserQuestionProps } from "../components/ask-user-question/types.ts";
 import type { PickerProps } from "../components/picker/types.ts";
+import type { AuiAskUserQuestionElement } from "./index.ts";
 import type { AuiPickerElement } from "./index.ts";
 
 /** Props of an <aui-…> element in JSX: the component's props (objects as properties) plus HTML attributes. */
@@ -48,6 +50,7 @@ declare module "react" {
       "aui-onboarding-canvas-card": AuiJsxProps<OnboardingCanvasCardProps, AuiOnboardingCanvasCardElement>;
       "aui-file-upload": AuiJsxProps<FileUploadProps, AuiFileUploadElement>;
       "aui-checklist": AuiJsxProps<ChecklistProps, AuiChecklistElement>;
+      "aui-ask-user-question": AuiJsxProps<AskUserQuestionProps, AuiAskUserQuestionElement>;
       "aui-picker": AuiJsxProps<PickerProps, AuiPickerElement>;
       "aui-comparison": AuiJsxProps<ComparisonProps, AuiComparisonElement>;
       "aui-timeline": AuiJsxProps<TimelineProps, AuiTimelineElement>;

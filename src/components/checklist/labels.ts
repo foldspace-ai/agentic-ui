@@ -11,9 +11,8 @@ export const checklistLabels = {
   selectFound: "Select the {count} shown",
   /** Beside it. {count} */
   count: "{count} selected",
-  /** Under the first rows, when there are more. {total} */
-  showAll: "Show all {total}",
-  showLess: "Show less",
+  /** What pressing the count does, as its tooltip. */
+  showSelected: "Show only the selected",
   /** Rows past the maximum. {count} */
   notShown: "and {count} more",
   /** Beside the buttons: too few are ticked {min}; there is a limit {max}. */

@@ -63,11 +63,14 @@ describe("FileUpload, the files", () => {
     const { el, add, sent } = card({ onSubmit }, { maxFiles: 3, accept: "image/*,.pdf" });
     add(file("a.pdf"), file("clip.mov", 10, "video/quicktime"), file("plan.pdf", 30_000_000), file("a.pdf"), file("none.pdf", 0), file("b.png"), file("c.png"), file("d.png"));
     for (const n of ["a.pdf", "b.png", "c.png"]) await sent.get(n)!.ok();
-    const why = Object.fromEntries(rows(el).slice(0, 4).map((r) => r.split(": ")));
-    expect(why["clip.mov"]).toBe("failed, This type can't be used. Add images or PDF.");
     expect(status(el)).toBe("3 ready, 5 can't be used");
-    click(button(el, "Show all 8"));
-    expect(rows(el)).toEqual([
+    // The newest files are the ones in view: the last page, with arrows to the others and no "Show all".
+    expect([q(el, ".aui-pager [role=status]").textContent, el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual(["7–8 of 8", null, null]);
+    const last = rows(el);
+    click(q(el, ".aui-pager__turn"));
+    const middle = rows(el);
+    click(q(el, ".aui-pager__turn"));
+    expect([...rows(el), ...middle, ...last]).toEqual([
       "a.pdf: done, 1 kB", "clip.mov: failed, This type can't be used. Add images or PDF.", "plan.pdf: failed, 30 MB is too large. The most is 20 MB.", "a.pdf: failed, Already added.",
       "none.pdf: failed, This file is empty.", "b.png: done, 1 kB", "c.png: done, 1 kB", "d.png: failed, Only 3 files can be added.",
     ]);
@@ -112,29 +115,64 @@ describe("FileUpload, the files", () => {
     expect(document.activeElement?.className).toBe("aui-drop__area");
   });
 
-  it("a long list shows its first files; in the full size all of them", async () => {
+  it("many files: three on a page with arrows, the newest in view; in the full size all of them", async () => {
     const { el, handle, ready } = card({}, { maxFiles: 9 });
     await ready("1.pdf", "2.pdf", "3.pdf", "4.pdf", "5.pdf", "6.pdf");
-    expect(rows(el)).toHaveLength(4);
+    expect([rows(el).map((r) => r.split(":")[0]), q(el, ".aui-pager [role=status]").textContent]).toEqual([["4.pdf", "5.pdf", "6.pdf"], "4–6 of 6"]);
+    click(q(el, ".aui-pager__turn"));
+    expect(rows(el).map((r) => r.split(":")[0])).toEqual(["1.pdf", "2.pdf", "3.pdf"]);
+    await ready("7.pdf");
+    expect(rows(el).map((r) => r.split(":")[0])).toEqual(["7.pdf"]); // to the one that was added
     handle.update({ size: "full" });
-    expect(rows(el)).toHaveLength(6);
-    expect(q(el, ".aui-more__btn")).toBeNull();
+    expect([rows(el).length, el.querySelector(".aui-pager"), el.querySelector(".aui-more__btn")]).toEqual([7, null, null]);
   });
 
-  it("a folder: says what to do instead, until something else is added", async () => {
+  it("the bottom row is Cancel and the main button only; how far the files are, and Stop all, stand on the line above it", async () => {
     const { el, add } = card();
-    const drop = new Event("drop", { bubbles: true, cancelable: true });
-    Object.defineProperty(drop, "dataTransfer", { value: { types: ["Files"], files: [], items: [{ kind: "file", webkitGetAsEntry: () => ({ isDirectory: true }), getAsFile: () => null }] } });
-    q(el, ".aui-drop").dispatchEvent(drop);
+    add(file("a.pdf"), file("b.pdf"));
+    const bottom = q(el, ".aui-file-upload__actions");
+    expect(all(bottom, "button").map((b) => b.textContent)).toEqual(["Cancel", "Use 2 files"]);
+    expect(bottom.querySelector(".aui-file-upload__status, .aui-file-upload__stop")).toBeNull();
+    const line = q(el, ".aui-file-upload__state");
+    expect([q(line, ".aui-file-upload__status").textContent, q(line, ".aui-file-upload__stop").textContent]).toEqual(["0 of 2 ready", "Stop all"]);
+    // The line is there before any file, so the buttons don't move when the first one comes.
+    expect(card().el.querySelector(".aui-file-upload__state")).not.toBeNull();
+  });
+
+  it("a dropped folder adds the files in it; one the browser can't open says what to do instead, until something else is added", async () => {
+    const { el, add, sent } = card();
+    const dropped = (entry: object) => {
+      const drop = new Event("drop", { bubbles: true, cancelable: true });
+      Object.defineProperty(drop, "dataTransfer", { value: { types: ["Files"], files: [], items: [{ kind: "file", webkitGetAsEntry: () => entry, getAsFile: () => null }] } });
+      q(el, ".aui-drop").dispatchEvent(drop);
+    };
+    const leaf = (f: File) => ({ isFile: true, isDirectory: false, name: f.name, file: (ok: (f: File) => void) => ok(f) });
+    const dir = (name: string, ...inside: object[]) => {
+      let read = false;
+      return { isFile: false, isDirectory: true, name, createReader: () => ({ readEntries: (ok: (e: object[]) => void) => { ok(read ? [] : inside); read = true; } }) };
+    };
+    dropped(dir("invoices", leaf(file("jan.pdf")), leaf(file(".DS_Store")), dir("older", leaf(file("dec.pdf")))));
+    await tick(); await tick();
+    expect([...sent.keys()], "the files in it and in its folders, without hidden ones").toEqual(["jan.pdf", "dec.pdf"]);
+    expect(el.querySelector(".aui-drop__error")).toBeNull();
+    dropped({ isDirectory: true });
     expect(q(el, ".aui-drop__error").textContent).toBe("A folder can't be added. Open it and add the files in it.");
     add(file("a.pdf"));
     expect(q(el, ".aui-drop__error")).toBeNull();
   });
 
-  it("the template is a link to download, and an unsafe one is left out", () => {
-    const link = q<HTMLAnchorElement>(card({}, fixtures.template).el, ".aui-file-upload__template");
-    expect([link.textContent, link.getAttribute("href"), link.hasAttribute("download")]).toEqual(["Download the template", "/templates/price-list.csv", true]);
-    expect(q(card({}, { template: { label: "x", href: "javascript:alert(1)" } }).el, ".aui-file-upload__template")).toBeNull();
+  it("a template comes first: step 1 is a button that downloads it, step 2 is the upload; an unsafe one is left out", () => {
+    const { el } = card({}, fixtures.template);
+    const steps = all(el, ".aui-file-upload__steps > li");
+    expect(steps).toHaveLength(2);
+    const link = q<HTMLAnchorElement>(steps[0]!, ".aui-file-upload__template");
+    expect([link.textContent, link.getAttribute("href"), link.hasAttribute("download"), link.classList.contains("aui-btn--ghost")]).toEqual(["Download the template", "/templates/price-list.csv", true, true]);
+    expect(steps.map((li) => q(li, ".aui-file-upload__n").textContent)).toEqual(["1", "2"]);
+    expect(steps[1]!.querySelector(".aui-drop")).not.toBeNull();
+    // Without a template there are no steps: the upload is the card.
+    const plain = card().el;
+    expect([plain.querySelector(".aui-file-upload__steps"), plain.querySelector(".aui-drop") !== null]).toEqual([null, true]);
+    expect(card({}, { template: { label: "x", href: "javascript:alert(1)" } }).el.querySelector(".aui-file-upload__template")).toBeNull();
   });
 
   it("update(): the newest onUpload and the newest rules count", async () => {

@@ -10,7 +10,7 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
 }
 .aui-picker__option + .aui-picker__option { border-block-start: 1px solid var(--k-divider); }
 .aui-picker__option:hover { background: var(--k-hover); }
-.aui-picker__option:has(:focus-visible) { outline: 2px solid var(--k-primary); outline-offset: -2px; border-radius: var(--k-r); }
+.aui-picker__option:has(:focus-visible) { outline: 2px solid var(--k-primary-text); outline-offset: -2px; border-radius: var(--k-r); }
 .aui-picker__option[data-on] { background: color-mix(in srgb, var(--k-primary) 6%, var(--k-paper)); }
 .aui-picker__option:is([data-disabled], [data-locked]) { cursor: not-allowed; background: none; }
 .aui-picker__option:is([data-disabled], [data-locked]) :is(.aui-picker__lead, .aui-picker__name, .aui-picker__meta, .aui-picker__mark) { opacity: .6; }
@@ -20,13 +20,13 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden;
   border-radius: var(--k-r-md); color: var(--k-text-2);
 }
-.aui-picker__option[data-on] .aui-picker__lead { color: var(--k-primary); }
-.aui-picker__lead.aui-avatar { border-radius: 50%; font-size: .79em; font-weight: 600; background: var(--k-tint); color: var(--k-primary); }
+.aui-picker__option[data-on] .aui-picker__lead { color: var(--k-primary-text); }
+.aui-picker__lead.aui-avatar { border-radius: 50%; font-size: .79em; font-weight: 600; background: var(--k-tint); color: var(--k-primary-text); }
 
 .aui-picker__main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
 .aui-picker__label { grid-column: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
 .aui-picker__name { font-weight: 500; overflow-wrap: anywhere; }
-.aui-picker__badge { padding: 0 7px; border-radius: calc(var(--k-r) * 100); background: var(--k-tint); color: var(--k-primary); font-size: .85em; font-weight: 600; overflow-wrap: anywhere; }
+.aui-picker__badge { padding: 0 7px; border-radius: calc(var(--k-r) * 100); background: var(--k-tint); color: var(--k-primary-text); font-size: .85em; font-weight: 600; overflow-wrap: anywhere; }
 .aui-picker__description { grid-column: 1; font-size: .92em; color: var(--k-text-2); overflow-wrap: anywhere; }
 .aui-picker__meta { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; text-align: end; white-space: nowrap; }
 .aui-picker__meta b { font-weight: 600; }
@@ -38,7 +38,7 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
   border: 1.5px solid color-mix(in srgb, var(--k-text) 40%, var(--k-border)); background: var(--k-paper); color: var(--k-on-primary);
 }
 .aui-picker__mark > .aui-icon { opacity: 0; }
-.aui-picker__option[data-on] .aui-picker__mark { border: 5px solid var(--k-primary); }
+.aui-picker__option[data-on] .aui-picker__mark { border: 5px solid var(--k-primary-text); }
 .aui-picker__card[data-multiple] .aui-picker__mark { border-radius: min(var(--k-r), 4px); }
 .aui-picker__card[data-multiple] .aui-picker__option[data-on] .aui-picker__mark { border-width: 1.5px; background: var(--k-primary); }
 .aui-picker__card[data-multiple] .aui-picker__option[data-on] .aui-picker__mark > .aui-icon { opacity: 1; }
@@ -46,7 +46,7 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
 /* Tiles for short options: as many side by side as fit. */
 .aui-picker__list--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: 6px; padding: 10px var(--k-pad); }
 .aui-picker__list--grid > .aui-picker__option { justify-content: center; padding: 6px 8px; border: 1px solid var(--k-border); border-radius: var(--k-r-md); text-align: center; }
-.aui-picker__list--grid > .aui-picker__option[data-on] { border-color: var(--k-primary); box-shadow: inset 0 0 0 1px var(--k-primary); }
+.aui-picker__list--grid > .aui-picker__option[data-on] { border-color: var(--k-primary-text); box-shadow: inset 0 0 0 1px var(--k-primary-text); }
 .aui-picker__list--grid .aui-picker__main { grid-template-columns: minmax(0, 1fr); }
 .aui-picker__list--grid .aui-picker__label { justify-content: center; }
 .aui-picker__card:not([data-multiple]) .aui-picker__list--grid .aui-picker__mark { display: none; }
@@ -74,3 +74,5 @@ aui-picker { display: block; width: 100%; width: -webkit-fill-available; width: 
 /* States: the options in bones. */
 .aui-picker__sk-option { cursor: default; pointer-events: none; min-height: 48px; }
 .aui-picker__sk-option > .aui-sk-stack { flex: 1; min-width: 0; }
+/* In a chat the count has its own line, always: the two buttons under it never wrap or move. */
+.aui[data-size="compact"] .aui-picker__status { flex-basis: 100%; min-height: 1.45em; }

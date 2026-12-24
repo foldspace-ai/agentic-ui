@@ -1,5 +1,6 @@
 // Wizard: an input card for a short setup. A few small steps, each checked before the next one, a review of every answer
 // with Edit, then one submit. Every step sits in the same place, so the card is as tall as its tallest step and doesn't jump.
+import { keepHeight } from "../../core/keep-height.ts";
 import { control, controlName } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, cancelButton, drawOutcome, drawSettled, errorBox, listen, receiptLink, savedPhase, settle, type Asking } from "../../core/settle.ts";
@@ -390,6 +391,8 @@ function paint(v: View): void {
     return;
   }
   patch(ctx.root, card(v, d));
+  // The review can be longer than a step: the card grows once and stays, also on the way back.
+  keepHeight(ctx.root, ctx.size !== "full");
   syncFields(ctx.root, (id) => v.values[id]);
 }
 

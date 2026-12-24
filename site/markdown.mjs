@@ -27,6 +27,17 @@ export function markdown(text, name = "Table") {
   }).join("\n");
 }
 
+/** The same for a guide, which has lists and code too: a block of "- " or "1. " lines, and a fenced block. */
+export const blocks = (text, name = "Code") => text.trim().split(/^```\w+\n([\s\S]*?)\n```$/m).map((part, i) => {
+  if (i % 2) return `<div class="code"><pre tabindex="0" role="region" aria-label="${esc(name)}">${esc(part)}</pre></div>`;
+  return part.trim().split(/\n{2,}/).filter(Boolean).map((block) => {
+    const lines = block.split("\n"), mark = [/^- /, /^\d+\. /].find((m) => lines.every((l) => m.test(l)));
+    if (!mark) return markdown(block, name);
+    const tag = mark.test("- ") ? "ul" : "ol";
+    return `<${tag}>${lines.map((l) => `<li>${inline(l.replace(mark, ""))}</li>`).join("")}</${tag}>`;
+  }).join("\n");
+}).join("\n");
+
 /** The text under "## <name>" in a page. */
 export function section(md, name) {
   const text = md.split(`\n## ${name}\n`)[1];

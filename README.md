@@ -12,11 +12,12 @@ fill it, and draws its own loading, empty and error states. One contract, four w
 call, an import map, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
 and no inline styles (it runs under a strict Content-Security-Policy).
 
-This README describes version 0.2.0. Components in it:
+This README describes version 0.3.0. Components in it:
 
 | Component | Tag | Kind | Use it when |
 |---|---|---|---|
 | **ArticleCanvas** | `<aui-article-canvas>` | canvas, desktop only | The user and the agent write one article together over several turns: a help article, a blog post, release notes. The user writes and formats; the agent drafts, shortens or rewrites parts. |
+| **AskUserQuestion** | `<aui-ask-user-question>` | input card | The agent can't go on without 1–4 short answers, and for each it can offer 2–4 likely ones: a period, a format, a scope. The user can also write their own answer or skip. |
 | **Chart** | `<aui-chart>` | read-only card | The answer is a shape, not one number: a trend over time (line), amounts per period or channel (bars), or how a whole splits up (donut). One to three series, plus a previous period to compare against. |
 | **Checklist** | `<aui-checklist>` | input card | The agent found a list of items and the user decides which ones to go on with, 2 to 200: invoice lines to add, contacts to invite, orders to close. The agent ticks its suggestion; each row can have a number, a text or a choice of its own. |
 | **CodeCanvas** | `<aui-code-canvas>` | canvas, desktop only | A query, a formula, a script or a config the user and the agent write together. The agent keeps it valid, and the user runs a preview before your app saves it. |
@@ -47,15 +48,15 @@ npm install @foldspace_npm/agentic-ui
 ```
 
 Without a bundler, serve the files of the package's `cdn/` folder from your own server. No other domain is involved, so your Content-Security-Policy stays as it is. Copy
-`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.2.0/`, or wherever your app keeps static files. The snippets
-below load them from `/agentic-ui/0.2.0/`, with these integrity hashes (change the path if yours is another):
+`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.3.0/`, or wherever your app keeps static files. The snippets
+below load them from `/agentic-ui/0.3.0/`, with these integrity hashes (change the path if yours is another):
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `/agentic-ui/0.2.0/agentic-ui.css` | `sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.2.0/agentic-ui.js` | `sha384-bPgkw4lf87jCeiIyVsEIsYZ1JzYh7O4tVcSupBMoQFCidTsYL3pcljPGg1Q348Zo` |
-| ES module | `/agentic-ui/0.2.0/agentic-ui.mjs` | `sha384-D4XM3BGGLinKuNWk7qtjcwTJAFbRLtfgZyEeBxYjySbVqNBxfkGsYYoda8rM1lQM` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.2.0/agentic-ui-inline.mjs` | `sha384-WUuGlav+ay0L1GnJm0qr0nRHkMsoqIOHw6nQp8iiokuqasJYj2PSvy40AZ8S3gub` |
+| Styles | `/agentic-ui/0.3.0/agentic-ui.css` | `sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.3.0/agentic-ui.js` | `sha384-Zdtin5E7T9ikTVbptGRCtiTQZwuJpx6xo5RsWgvJFTAxh0+WfRmkKTqQNqk7RNoM` |
+| ES module | `/agentic-ui/0.3.0/agentic-ui.mjs` | `sha384-g5+vgIMro38cg9Qlvpr8jHEHfFEqtspxk4ltj2lzT61Q/w2+upX7xIAJkUv9sjSf` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.3.0/agentic-ui-inline.mjs` | `sha384-3uZp/8dQxcWBCvMpYv+18NVs69REWoc3nsAbcfNjN+3zdgq14krb0DRAyIC8K3Qd` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -67,8 +68,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.2.0/agentic-ui.css" integrity="sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.2.0/agentic-ui.js" integrity="sha384-bPgkw4lf87jCeiIyVsEIsYZ1JzYh7O4tVcSupBMoQFCidTsYL3pcljPGg1Q348Zo" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.3.0/agentic-ui.js" integrity="sha384-Zdtin5E7T9ikTVbptGRCtiTQZwuJpx6xo5RsWgvJFTAxh0+WfRmkKTqQNqk7RNoM" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -161,11 +162,11 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 **3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.2.0/agentic-ui.css" integrity="sha384-T/abVW6d4EwVf9Wg11qnsZaPbQBlpGA5JnCevWXecCn4z2j4W/tQ1ZMeuXwpH9TC" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc" crossorigin="anonymous">
 <script type="importmap">
   {
-    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.2.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.2.0/agentic-ui.mjs": "sha384-D4XM3BGGLinKuNWk7qtjcwTJAFbRLtfgZyEeBxYjySbVqNBxfkGsYYoda8rM1lQM" }
+    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.3.0/agentic-ui.mjs" },
+    "integrity": { "/agentic-ui/0.3.0/agentic-ui.mjs": "sha384-g5+vgIMro38cg9Qlvpr8jHEHfFEqtspxk4ltj2lzT61Q/w2+upX7xIAJkUv9sjSf" }
   }
 </script>
 
@@ -284,7 +285,7 @@ export const ApproveCard = (props: ConfirmProps) => <Confirm {...props} onSubmit
 
 ## WebMCP
 
-The cards that ask the user for something (FormApproval, Wizard, Picker, Checklist, Confirm) are
+The cards that ask the user for something (FormApproval, Wizard, AskUserQuestion, Picker, Checklist, Confirm) are
 [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools, with nothing to set up: in a browser that has it, the user's
 own agent can fill the card in, then the user checks it and presses the button. With `webmcp: { submit: true }` the agent sends
 it too; Confirm always waits for the user. Files and fields marked `sensitive` are never offered. `webmcp: false` turns it off:
@@ -321,7 +322,7 @@ A read-only card (KpiTiles) has no answer: let the agent go on. Each component's
 what to pass on.
 
 Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline`, or, without a
-bundler, from the one file `/agentic-ui/0.2.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
+bundler, from the one file `/agentic-ui/0.3.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
 `mount` your `nonce` if your Content-Security-Policy needs one).
 
 **Building a Foldspace agent?** These components have built-in support in the Foldspace SDK; you don't need this section.

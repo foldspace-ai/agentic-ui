@@ -2,7 +2,7 @@
 // RTL, light and dark.
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { axe, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
+import { innerScroll, axe, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
 const LINK = { label: "All invoices", href: "/invoices" };
 const TYPES = ["text", "date", "currency", "status", "number", "text", "text", "number", "date", "currency", "status", "text"];
@@ -42,17 +42,22 @@ test("the pager stays in its place on a short last page", async ({ page }) => {
   expect(await next.boundingBox()).toEqual(before);
 });
 
-test("a chat: 12 columns and 200 rows are all there to reach, with the names in view both ways", async ({ page, browserName }) => {
+test("a chat: 12 columns and 200 rows are all there to reach, a page at a time, with the names in view", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 460, height: 740 });
   await open(page, "DataTable", { size: "compact" });
   await wide(page, 12, 200);
   await cutOff(page, 412);
   expect((await page.locator(".aui-table__card").boundingBox())!.height).toBeLessThanOrEqual(450);
   await expect(page.locator("tbody tr")).toHaveCount(5);
-  await page.getByRole("button", { name: "Show all 200" }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(200);
-  const list = page.locator(".aui-more__list");
-  expect(Math.round((await list.boundingBox())!.height)).toBeLessThanOrEqual(320);
+  // Five on a page, with arrows to the other 195: no "Show all", and nothing that scrolls up and down in the card.
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  await expect(page.locator(".aui-table__footer [role=status]")).toHaveText("1–5 of 200");
+  await page.locator(".aui-pager__next").click();
+  await expect(page.locator(".aui-table__footer [role=status]")).toHaveText("6–10 of 200");
+  await expect(page.locator("tbody tr")).toHaveCount(5);
+  expect((await page.locator(".aui-table__card").boundingBox())!.height).toBeLessThanOrEqual(450);
+  expect(await innerScroll(page)).toEqual([]);
+  const list = page.locator(".aui-table__scroll");
   const last = page.locator("tbody tr").last().locator("td").last();
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
@@ -91,7 +96,7 @@ test("a chat: a long text stops after two lines with its whole text on hover, so
 
 test("columns that fit fill the card, the others scroll in it; no text is cut", async ({ page }) => {
   await open(page, "DataTable", { size: "full" });
-  const scrolls = () => page.locator(".aui-more__list").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  const scrolls = () => page.locator(".aui-table__scroll").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
   for (const [n, width, over] of [[3, 320, false], [4, 412, false], [5, 412, true], [6, 720, false], [12, 720, true]] as const) {
     await wide(page, n);
     const out = await cutOff(page, width);
@@ -114,7 +119,7 @@ test("columns that scroll with nothing to press in them: the table takes the foc
   expect(await ring(page)).toBe(true);
   await expect(async () => {
     await page.keyboard.press("ArrowRight");
-    expect(await page.locator(".aui-more__list").evaluate((el) => el.scrollLeft)).toBeGreaterThan(40);
+    expect(await page.locator(".aui-table__scroll").evaluate((el) => el.scrollLeft)).toBeGreaterThan(40);
   }).toPass({ intervals: [300], timeout: 10_000 });
 });
 
@@ -136,9 +141,10 @@ test.describe("a phone", () => {
       expect(await tooSmall(page)).toEqual([]);
       await page.locator("thead button").nth(2).tap();
       await expect(page.locator("tbody td").first()).toHaveText("Northwind Health");
-      await page.locator(".aui-more__btn").tap();
-      await expect(page.locator("tbody tr")).toHaveCount(23);
-      expect(await tooSmall(page), "all rows").toEqual([]);
+      await page.locator(".aui-pager__next").tap();
+      await expect(page.locator(".aui-table__footer [role=status]")).toContainText("23");
+      await expect(page.locator("tbody tr")).toHaveCount(5);
+      expect(await tooSmall(page), "the next page").toEqual([]);
     }
   });
 });
@@ -154,7 +160,7 @@ test("right to left: the first column is on the right, and the sort arrows still
 });
 
 for (const mode of ["light", "dark"]) {
-  test(`axe, ${mode}: ready, all rows of a wide table, loading, empty and error`, async ({ page }) => {
+  test(`axe, ${mode}: ready, the next page of a wide table, loading, empty and error`, async ({ page }) => {
     for (const example of ["default", "loading", "empty", "error"]) {
       await open(page, "DataTable", { theme: { mode, motion: "none" } }, { example });
       expect(await axe(page), example).toEqual([]);
@@ -162,7 +168,7 @@ for (const mode of ["light", "dark"]) {
     await open(page, "DataTable", { theme: { mode, motion: "none" }, size: "compact" });
     await wide(page, 12, 30, { csv: {}, link: LINK });
     await cutOff(page, 412);
-    await page.locator(".aui-more__btn").click();
-    expect(await axe(page), "wide, all rows").toEqual([]);
+    await page.locator(".aui-pager__next").click();
+    expect(await axe(page), "wide, the next page").toEqual([]);
   });
 }

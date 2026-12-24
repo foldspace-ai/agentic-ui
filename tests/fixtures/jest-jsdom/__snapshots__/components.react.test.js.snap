@@ -79,11 +79,10 @@ exports[`snapshots with motion off: confirm 1`] = `
           class="aui-formrows"
         >
           <div
-            class="aui-more"
+            class="aui-pages"
           >
             <div
-              class="aui-more__list"
-              id="aui-more-2"
+              class="aui-pages__list"
             >
               <ul
                 aria-label="What changes"
@@ -562,7 +561,7 @@ exports[`snapshots with motion off: guide 1`] = `
                 class="aui-onboarding__main"
               >
                 <button
-                  aria-controls="aui-onb-3-s2"
+                  aria-controls="aui-onb-2-s2"
                   aria-expanded="true"
                   class="aui-onboarding__toggle"
                   data-fs-control="step:calendar"
@@ -582,7 +581,7 @@ exports[`snapshots with motion off: guide 1`] = `
                 </button>
                 <div
                   class="aui-onboarding__body"
-                  id="aui-onb-3-s2"
+                  id="aui-onb-2-s2"
                 >
                   <p
                     class="aui-onboarding__detail"

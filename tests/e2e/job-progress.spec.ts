@@ -154,15 +154,16 @@ test.describe("in a chat of 412px", () => {
   const chat = (page: Page, props: string) => open(page, `size: "compact", ${props}`, `style="width:412px"`);
   const height = async (page: Page, sel: string) => Math.round((await page.locator(sel).boundingBox())!.height * 100) / 100;
 
-  test("40 steps open in a list of 320px at most, at the step the job is at; the buttons stay in view and the keyboard gets there", async ({ page }) => {
+  test("40 steps open five on a page, at the step the job is at; nothing scrolls in the card, the buttons stay in view and the keyboard gets there", async ({ page }) => {
     await chat(page, `onCancel() {}, data: { ...JOB, steps: Array.from({ length: 40 }, (_, i) => ({ id: "s" + i, label: "Step number " + (i + 1), status: i < 29 ? "done" : i === 29 ? "running" : "pending" })) }`);
-    const closed = await height(page, ".aui-job__card");
     const toggle = page.locator(".aui-job__toggle");
     await toggle.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".aui-job__steps")).toBeVisible();
-    expect(await height(page, ".aui-job__steps")).toBeLessThanOrEqual(320);
-    expect(await height(page, ".aui-job__card") - closed).toBeLessThanOrEqual(325);
+    await expect(page.locator(".aui-job__step")).toHaveCount(5);
+    await expect(page.locator(".aui-job__fold .aui-pager [role=status]")).toHaveText("26–30 of 40");
+    expect(await height(page, ".aui-job__card")).toBeLessThanOrEqual(450);
+    expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".aui *")].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).length)).toBe(0);
     await expect(page.locator('[aria-current="step"]')).toBeInViewport();
     await expect(page.locator(".aui-job__cancel")).toBeInViewport();
     await expect(toggle).toBeFocused();
@@ -198,16 +199,20 @@ test.describe("in a chat of 412px", () => {
     }
   });
 
-  test("the failed rows open in place, and the card keeps to the chat's height", async ({ page }) => {
-    await chat(page, `onRetryJob() {}, data: { ...${PARTIAL}, failures: Array.from({ length: 40 }, (_, i) => ({ id: "r" + i, label: "Row " + (i + 1), reason: "No email address" })) }`);
-    const closed = await height(page, ".aui-job__card");
-    expect(closed).toBeLessThanOrEqual(450);
-    await page.locator(".aui-more__btn").focus();
+  test("the failed rows come five on a page, and the card keeps to the chat's height on every one", async ({ page }) => {
+    await chat(page, `onRetryJob() {}, data: { ...${PARTIAL}, failures: Array.from({ length: 42 }, (_, i) => ({ id: "r" + i, label: "Row " + (i + 1), reason: "No email address" })) }`);
+    const first = await height(page, ".aui-job__card");
+    expect(first).toBeLessThanOrEqual(450);
+    await expect(page.locator(".aui-more__btn")).toHaveCount(0);
+    // To the last page, which has two rows: as tall as the others. The arrow keeps the focus on the way.
+    const next = page.locator(".aui-job__failures .aui-pager__next");
+    await next.focus();
+    for (let i = 0; i < 7; i++) await page.keyboard.press("Enter");
+    await expect(next).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".aui-job__failure")).toHaveCount(40);
-    expect(await height(page, ".aui-job__failures .aui-more__list")).toBeLessThanOrEqual(320);
-    await expect(page.locator(".aui-more__btn")).toHaveText("Show less");
-    await expect(page.locator(".aui-more__btn")).toBeFocused();
+    await expect(page.locator(".aui-job__failures .aui-pager [role=status]")).toHaveText("41–42 of 42");
+    await expect(page.locator(".aui-job__failure")).toHaveCount(2);
+    expect(Math.abs(await height(page, ".aui-job__card") - first)).toBeLessThan(1);
   });
 });
 

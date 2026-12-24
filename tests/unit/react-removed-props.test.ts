@@ -7,6 +7,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Chart, Confirm, JobProgress, KpiTiles, OnboardingCanvas, OnboardingCanvasCard, ThemeProvider, FormApproval, Wizard, FormCanvas, FormCanvasCard, ReportCanvas, ReportCanvasCard, TableCanvas, TableCanvasCard } from "../../src/react/index.ts";
+import { AskUserQuestion } from "../../src/react/index.ts";
 import { Picker } from "../../src/react/index.ts";
 import { Checklist, FileUpload } from "../../src/react/index.ts";
 import { Comparison } from "../../src/react/index.ts";
@@ -59,6 +60,7 @@ const COMPONENTS = {
   DataTable: { C: DataTable, data: fixtures.DataTable.default.data, labels: { previous: "Back" } },
   Timeline: { C: Timeline, data: fixtures.Timeline.default.data, labels: { from: "before:" } },
   Comparison: { C: Comparison, data: fixtures.Comparison.default.data, labels: { onlyDifferences: "Just differences" } },
+  AskUserQuestion: { C: AskUserQuestion, data: fixtures.AskUserQuestion.default.data, labels: { skip: "Not now" } },
   Picker: { C: Picker, data: fixtures.Picker.default.data, labels: { chooseOne: "Take one" } },
   Checklist: { C: Checklist, data: fixtures.Checklist.default.data, labels: { selectAll: "Every one" } },
   FileUpload: { C: FileUpload, data: fixtures.FileUpload.default.data, labels: { drop: "Put files here" } },
@@ -93,7 +95,7 @@ const VALUES: Record<string, unknown> = {
   testId: "mine",
   style: { marginTop: "7px" },
   stepHeight: "own",
-  answer: { confirmed: true, approved: true, chosen: "team", selected: ["team"], files: [{ id: "f1", name: "a.pdf" }] },
+  answer: { confirmed: true, approved: true, chosen: "team", selected: ["team"], answers: [{ header: "Period", selected: ["This month"] }], files: [{ id: "f1", name: "a.pdf" }] },
 };
 
 for (const [name, { C, data, labels }] of Object.entries(COMPONENTS)) {

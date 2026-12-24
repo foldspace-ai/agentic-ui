@@ -1,5 +1,4 @@
 import { SETTLE_LABELS } from "../../core/state.ts";
-import { NOT_SHOWN, SHOW_ALL, SHOW_LESS } from "../../primitives/ShowMore.ts";
 
 /** Every word Comparison shows or reads out (English defaults). "{name}" placeholders; a function works too. */
 export const compareLabels = /* @__PURE__ */ (() => ({
@@ -15,12 +14,8 @@ export const compareLabels = /* @__PURE__ */ (() => ({
   differ: "{count} of {total} rows differ",
   /** Beside the switch while it hides rows. */
   differHidden: "{count} of {total} rows differ · {hidden} hidden",
-  /** The button under the first rows. {total} */
-  showAll: SHOW_ALL,
-  /** The same button while all rows show. */
-  showLess: SHOW_LESS,
   /** Rows past the maximum. {count} */
-  notShown: NOT_SHOWN,
+  notShown: "and {count} more",
   /** Options past the fourth. {count} */
   moreItems: ({ count }: { count: number }) => (count === 1 ? "and 1 more option" : `and ${count} more options`),
   /** Values drawn as an icon, read out. */

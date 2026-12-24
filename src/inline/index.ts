@@ -18,6 +18,7 @@ import { ReportCanvas as CoreReportCanvas } from "../components/report-canvas/in
 import { Comparison as CoreComparison } from "../components/comparison/index.ts";
 import { FileUpload as CoreFileUpload } from "../components/file-upload/index.ts";
 import { Checklist as CoreChecklist } from "../components/checklist/index.ts";
+import { AskUserQuestion as CoreAskUserQuestion } from "../components/ask-user-question/index.ts";
 import { Picker as CorePicker } from "../components/picker/index.ts";
 import type { ConfirmProps } from "../components/confirm/index.ts";
 import type { KpiTilesProps } from "../components/kpi-tiles/index.ts";
@@ -42,6 +43,7 @@ import type { CodeCanvasCardProps, CodeCanvasProps } from "../components/code-ca
 import type { ComparisonProps } from "../components/comparison/index.ts";
 import type { FileUploadProps } from "../components/file-upload/index.ts";
 import type { ChecklistProps } from "../components/checklist/index.ts";
+import type { AskUserQuestionProps } from "../components/ask-user-question/index.ts";
 import type { PickerProps } from "../components/picker/index.ts";
 import { TableCanvas as CoreTableCanvas } from "../components/table-canvas/index.ts";
 import type { TableCanvasCardProps, TableCanvasProps } from "../components/table-canvas/index.ts";
@@ -88,6 +90,7 @@ export const CodeCanvas = /* @__PURE__ */ inline<CodeCanvasProps>(CoreCodeCanvas
 export const Comparison = /* @__PURE__ */ inline<ComparisonProps>(CoreComparison);
 export const FileUpload = /* @__PURE__ */ inline<FileUploadProps>(CoreFileUpload);
 export const Checklist = /* @__PURE__ */ inline<ChecklistProps>(CoreChecklist);
+export const AskUserQuestion = /* @__PURE__ */ inline<AskUserQuestionProps>(CoreAskUserQuestion);
 export const Picker = /* @__PURE__ */ inline<PickerProps>(CorePicker);
 export const TableCanvas = /* @__PURE__ */ inline<TableCanvasProps>(CoreTableCanvas) as Omit<Component<TableCanvasProps & StylesheetOptions>, "Card"> & { readonly Card: Component<TableCanvasCardProps & StylesheetOptions> };
 export const ArticleCanvas = /* @__PURE__ */ inline<ArticleCanvasProps>(CoreArticleCanvas) as Omit<Component<ArticleCanvasProps & StylesheetOptions>, "Card"> & { readonly Card: Component<ArticleCanvasCardProps & StylesheetOptions> };
