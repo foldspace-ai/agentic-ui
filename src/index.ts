@@ -39,6 +39,8 @@ export { FileUpload } from "./components/file-upload/index.ts";
 export type { FileUploadData, FileUploadLabel, FileUploadPart, FileUploadProps, FileUploadResult } from "./components/file-upload/index.ts";
 export { Checklist } from "./components/checklist/index.ts";
 export type { ChecklistData, ChecklistItem, ChecklistLabel, ChecklistPart, ChecklistProps, ChecklistResult, ChecklistValue } from "./components/checklist/index.ts";
+export { AskUserQuestion } from "./components/ask-user-question/index.ts";
+export type { AskAnswer, AskOption, AskQuestion, AskUserQuestionData, AskUserQuestionLabel, AskUserQuestionPart, AskUserQuestionProps, AskUserQuestionResult } from "./components/ask-user-question/index.ts";
 export { Picker } from "./components/picker/index.ts";
 export type { PickerData, PickerLabel, PickerOption, PickerPart, PickerProps, PickerResult } from "./components/picker/index.ts";
 export { TableCanvas } from "./components/table-canvas/index.ts";

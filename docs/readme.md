@@ -78,7 +78,7 @@ export const ApproveCard = (props: ConfirmProps) => <Confirm {...props} onSubmit
 
 ## WebMCP
 
-The cards that ask the user for something (FormApproval, Wizard, Picker, Checklist, Confirm) are
+The cards that ask the user for something (FormApproval, Wizard, AskUserQuestion, Picker, Checklist, Confirm) are
 [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools, with nothing to set up: in a browser that has it, the user's
 own agent can fill the card in, then the user checks it and presses the button. With `webmcp: { submit: true }` the agent sends
 it too; Confirm always waits for the user. Files and fields marked `sensitive` are never offered. `webmcp: false` turns it off:

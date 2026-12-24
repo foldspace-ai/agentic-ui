@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AskUserQuestionData",
+  "definitions": {
+    "AskUserQuestionData": {
+      "type": "object",
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AskQuestion"
+          },
+          "description": "1–4 questions, one on a page.",
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "questions"
+      ],
+      "description": "AskUserQuestion data: what the agent needs to know before it goes on."
+    },
+    "AskQuestion": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "The question, as the agent would ask it."
+        },
+        "header": {
+          "type": "string",
+          "description": "One or two words: the question's name in the steps, and in the answer. Default: Question 1, Question 2, …"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AskOption"
+          },
+          "description": "1–4 options, the likely ones first. Under them the user can always write an answer of their own.",
+          "maxItems": 4
+        },
+        "multiSelect": {
+          "type": "boolean",
+          "description": "The user can choose several. Default: false, one."
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ]
+    },
+    "AskOption": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What the user reads, and what onSubmit gets."
+        },
+        "description": {
+          "type": "string",
+          "description": "One line under the label."
+        }
+      },
+      "required": [
+        "label"
+      ]
+    }
+  }
+}

@@ -34,6 +34,7 @@ export default [
   app({ name: "ReportCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ ReportCanvas }", limit: "23.5 kB" }),
   app({ name: "CodeCanvas from \".\" (production, the canvas and its card)", path: "dist/index.js", import: "{ CodeCanvas }", limit: "22.8 kB" }),
   app({ name: "Comparison from \".\" (production)", path: "dist/index.js", import: "{ Comparison }", limit: "21.2 kB" }),
+  app({ name: "AskUserQuestion from \".\" (production)", path: "dist/index.js", import: "{ AskUserQuestion }", limit: "23 kB" }),
   app({ name: "Picker from \".\" (production)", path: "dist/index.js", import: "{ Picker }", limit: "24.7 kB" }),
   app({ name: "Checklist from \".\" (production)", path: "dist/index.js", import: "{ Checklist }", limit: "24.5 kB" }),
   app({ name: "FileUpload from \".\" (production)", path: "dist/index.js", import: "{ FileUpload }", limit: "22.9 kB" }),
@@ -51,15 +52,15 @@ export default [
   app({ name: "Receipt alone", path: "dist/index.js", import: "{ Receipt }", limit: "3.3 kB" }),
   app({ name: "applyTheme alone", path: "dist/index.js", import: "{ applyTheme }", limit: "2.3 kB" }),
   app({ name: "validate (every schema)", path: "dist/index.js", import: "{ validate }", limit: "5.1 kB" }),
-  app({ name: "./elements (every tag)", path: "dist/elements.js", limit: "119.6 kB" }),
+  app({ name: "./elements (every tag)", path: "dist/elements.js", limit: "122.5 kB" }),
   // Like an app's bundle for a sandboxed frame: the component plus the whole stylesheet as text. Gzip, like the CDN entries.
-  app({ name: "./inline KpiTiles (production, gzip, with the stylesheet)", brotli: false, gzip: true, path: "dist/inline.js", import: "{ KpiTiles }", limit: "50 kB" }),
+  app({ name: "./inline KpiTiles (production, gzip, with the stylesheet)", brotli: false, gzip: true, path: "dist/inline.js", import: "{ KpiTiles }", limit: "51 kB" }),
   // The opt-in reporter (./reporter): never in another entry (tests/unit/bundle.test.ts).
   app({ name: "./reporter (createReporter)", path: "dist/reporter.js", import: "{ createReporter }", limit: "1 kB" }),
   app({ name: "./react KpiTiles", path: "dist/react.js", import: "{ KpiTiles }", ignore: ["react"], limit: "17.9 kB" }),
-  { name: "CDN agentic-ui.mjs (gzip)", path: "dist/cdn/agentic-ui.mjs", brotli: false, gzip: true, limit: "160.3 kB" },
-  { name: "CDN agentic-ui.js (gzip, with the CSS for injectStyles)", path: "dist/cdn/agentic-ui.js", brotli: false, gzip: true, limit: "194.8 kB" },
+  { name: "CDN agentic-ui.mjs (gzip)", path: "dist/cdn/agentic-ui.mjs", brotli: false, gzip: true, limit: "164 kB" },
+  { name: "CDN agentic-ui.js (gzip, with the CSS for injectStyles)", path: "dist/cdn/agentic-ui.js", brotli: false, gzip: true, limit: "199 kB" },
   // Informative total: every component and the stylesheet in the one file a sandboxed frame loads, cached once per page.
-  { name: "CDN agentic-ui-inline.mjs (gzip, informative total: every component + the stylesheet)", path: "dist/cdn/agentic-ui-inline.mjs", brotli: false, gzip: true, limit: "188.1 kB" },
-  { name: "agentic-ui.css (gzip)", path: "dist/agentic-ui.css", brotli: false, gzip: true, limit: "32 kB" },
+  { name: "CDN agentic-ui-inline.mjs (gzip, informative total: every component + the stylesheet)", path: "dist/cdn/agentic-ui-inline.mjs", brotli: false, gzip: true, limit: "192 kB" },
+  { name: "agentic-ui.css (gzip)", path: "dist/agentic-ui.css", brotli: false, gzip: true, limit: "32.5 kB" },
 ];

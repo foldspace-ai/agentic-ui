@@ -20,7 +20,7 @@ afterEach(() => { document.head.innerHTML = ""; document.body.innerHTML = ""; })
 describe("./inline", () => {
   it('has exactly the exports of "."', () => {
     expect(Object.keys(inline).sort()).toEqual(Object.keys(core).sort());
-    expect(names).toEqual(expect.arrayContaining(["KpiTiles", "Confirm", "OnboardingCanvas", "EntityCard", "RecordsList", "DataTable", "Timeline", "Comparison", "Picker"]));
+    expect(names).toEqual(expect.arrayContaining(["KpiTiles", "Confirm", "OnboardingCanvas", "EntityCard", "RecordsList", "DataTable", "Timeline", "Comparison", "AskUserQuestion", "Picker"]));
   });
 
   it("importing it adds nothing: no style, no element, nothing on window", async () => {

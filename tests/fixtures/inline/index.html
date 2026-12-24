@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- A component in an iframe made from srcdoc, sandbox="allow-scripts" (no forms, opaque origin), as an agent's host
      does with generated UI.
-     ?c=kpi|confirm|onboarding|onboarding-card|entity|records|table|timeline|form-canvas|form-canvas-card|wizard|form-approval|custom-canvas|code-canvas|compare|picker|checklist|file-upload|table-canvas|table-canvas-card|article-canvas
+     ?c=kpi|confirm|onboarding|onboarding-card|entity|records|table|timeline|form-canvas|form-canvas-card|wizard|form-approval|custom-canvas|code-canvas|compare|ask|picker|checklist|file-upload|table-canvas|table-canvas-card|article-canvas
      ?css=inline  no stylesheet at all: the component comes from cdn/agentic-ui-inline.mjs
      ?css=link    the usual way, for comparison: the CSS file and cdn/agentic-ui.mjs
      ?css=none    cdn/agentic-ui.mjs and no CSS file: what it looks like without
@@ -32,6 +32,7 @@
     "custom-canvas": ["CustomCanvas", { data: window.CUSTOM_CANVAS_DATA }, "onAction"],
     "code-canvas": ["CodeCanvas", { data: window.CODE_CANVAS_DATA }, "onRun"],
     compare: ["Comparison", { data: window.COMPARISON_DATA }, "onCancel"],
+    ask: ["AskUserQuestion", { data: window.ASK_DATA }, "onCancel"],
     picker: ["Picker", { data: window.PICKER_DATA }, "onCancel"],
     checklist: ["Checklist", { data: window.CHECKLIST_DATA }, "onCancel"],
     "file-upload": ["FileUpload", { data: window.FILE_UPLOAD_DATA }, "onCancel"],

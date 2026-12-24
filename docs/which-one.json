@@ -9,6 +9,7 @@
     { "name": "Timeline", "surface": "card" },
     { "name": "Comparison", "surface": "card" },
     { "name": "FormApproval", "surface": "card" },
+    { "name": "AskUserQuestion", "surface": "card" },
     { "name": "Picker", "surface": "card" },
     { "name": "Confirm", "surface": "card" },
     { "name": "Wizard", "surface": "card" },
@@ -26,6 +27,7 @@
   "lookAlikes": [
     { "components": ["DataTable", "TableCanvas", "RecordsList", "Comparison"], "rule": "Rows to read, each with one value or status: RecordsList. 6–200 rows to compare and sort across 3–12 columns: DataTable. Rows the user fixes before your app saves them is TableCanvas. 2–4 options compared attribute by attribute is Comparison." },
     { "components": ["Confirm", "FormApproval"], "rule": "Every value settled and the user only says yes or no: Confirm. The user still checks or edits values before anything is written: FormApproval." },
+    { "components": ["AskUserQuestion", "Picker", "FormApproval"], "rule": "Up to four short questions, each with 2–4 likely answers in words: AskUserQuestion. One choice between records, plans or times your app knows by id: Picker. Values with a type to check or fill in: FormApproval." },
     { "components": ["Picker", "Wizard"], "rule": "One choice among 2–100 options the agent already has: Picker. 5–12 answers in 2–8 small groups, where later answers depend on earlier ones: Wizard." },
     { "components": ["Picker", "Checklist", "TableCanvas"], "rule": "A choice between options that each need a line or a price of their own: Picker. A list to tick, up to 200 rows, each with at most one value: Checklist. Rows with several fields to fix: TableCanvas." },
     { "components": ["FileUpload", "FormApproval", "JobProgress"], "rule": "The files are the whole question: FileUpload. A file beside other answers: a field of type file in a form. What your app then does with the files: JobProgress." },

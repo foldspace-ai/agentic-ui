@@ -26,6 +26,7 @@ const COMPONENTS = [
   { name: "KpiTiles", dir: "kpi-tiles" },
   { name: "Confirm", dir: "confirm" },
   { name: "OnboardingCanvas", dir: "onboarding-canvas" },
+  { name: "AskUserQuestion", dir: "ask-user-question" },
   { name: "Picker", dir: "picker" },
   { name: "Comparison", dir: "comparison" },
   { name: "Timeline", dir: "timeline" },

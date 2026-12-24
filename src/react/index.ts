@@ -39,6 +39,8 @@ import { FileUpload as FileUploadComponent } from "../components/file-upload/ind
 import type { FileUploadProps } from "../components/file-upload/types.ts";
 import { Checklist as ChecklistComponent } from "../components/checklist/index.ts";
 import type { ChecklistProps } from "../components/checklist/types.ts";
+import { AskUserQuestion as AskUserQuestionComponent } from "../components/ask-user-question/index.ts";
+import type { AskUserQuestionProps } from "../components/ask-user-question/types.ts";
 import { Picker as PickerComponent } from "../components/picker/index.ts";
 import type { PickerProps } from "../components/picker/types.ts";
 import { TableCanvas as TableCanvasComponent } from "../components/table-canvas/index.ts";
@@ -158,6 +160,7 @@ export const Timeline = /* @__PURE__ */ createReactComponent<TimelineProps>(Time
 export const Comparison = /* @__PURE__ */ createReactComponent<ComparisonProps>(ComparisonComponent);
 export const FileUpload = /* @__PURE__ */ createReactComponent<FileUploadProps>(FileUploadComponent);
 export const Checklist = /* @__PURE__ */ createReactComponent<ChecklistProps>(ChecklistComponent);
+export const AskUserQuestion = /* @__PURE__ */ createReactComponent<AskUserQuestionProps>(AskUserQuestionComponent);
 export const Picker = /* @__PURE__ */ createReactComponent<PickerProps>(PickerComponent);
 
 export const JobProgress = /* @__PURE__ */ createReactComponent<JobProgressProps>(JobProgressComponent);
@@ -217,6 +220,7 @@ export type { ReportCanvasCardProps, ReportCanvasData, ReportCanvasProps } from 
 export type { CompareValue, ComparisonData, ComparisonItem, ComparisonProps, ComparisonResult, ComparisonRow } from "../components/comparison/types.ts";
 export type { FileUploadData, FileUploadProps, FileUploadResult } from "../components/file-upload/types.ts";
 export type { ChecklistData, ChecklistItem, ChecklistProps, ChecklistResult, ChecklistValue } from "../components/checklist/types.ts";
+export type { AskAnswer, AskOption, AskQuestion, AskUserQuestionData, AskUserQuestionProps, AskUserQuestionResult } from "../components/ask-user-question/types.ts";
 export type { PickerData, PickerOption, PickerProps, PickerResult } from "../components/picker/types.ts";
 export type { TableCanvasCardProps, TableCanvasColumn, TableCanvasData, TableCanvasProps, TableCanvasResult, TableCanvasRow } from "../components/table-canvas/types.ts";
 export type { Theme } from "../core/theme.ts";

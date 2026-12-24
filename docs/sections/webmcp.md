@@ -1,4 +1,4 @@
-WebMCP is a proposed web standard: a page offers **tools**, and an agent outside the page (the one in the user's browser, for example) uses them instead of guessing where to click. Every card that asks the user for something is such a tool, with nothing to set up: **FormApproval**, **Wizard**, **Picker**, **Checklist** and **Confirm**.
+WebMCP is a proposed web standard: a page offers **tools**, and an agent outside the page (the one in the user's browser, for example) uses them instead of guessing where to click. Every card that asks the user for something is such a tool, with nothing to set up: **FormApproval**, **Wizard**, **AskUserQuestion**, **Picker**, **Checklist** and **Confirm**.
 
 What happens, with a "New deal" FormApproval on the page:
 
