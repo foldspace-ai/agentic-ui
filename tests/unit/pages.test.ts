@@ -75,10 +75,30 @@ describe("Pages", () => {
 
   it("keeps the height of a full page once it was measured, so a short page doesn't move what is under it", () => {
     const hold = { height: 240 };
-    const { list, draw } = show({ hold, page: 3 });
+    const { box, list, draw } = show({ hold, page: 1 });
+    keepPageHeight(box, hold);
+    box.dispatchEvent(new Event("pointerdown", { bubbles: true })); // the user is in it
+    draw({ page: 3 });
     expect(list().style.minHeight).toBe("240px");
     draw({ page: 1 });
     expect(list().style.minHeight).toBe("240px");
+  });
+
+  it("until the user is in the card no height is kept: a page measured while a server page comes alive doesn't hold the list", () => {
+    const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get");
+    try {
+      const hold: { height?: number } = {};
+      const { box, list, draw } = show({ hold, page: 1 });
+      tall.mockReturnValue(516); // not settled yet
+      keepPageHeight(box, hold);
+      draw({ page: 1 });
+      keepPageHeight(box, hold);
+      expect(list().style.minHeight).toBe("");
+      tall.mockReturnValue(423); // settled
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      draw({ page: 3 });
+      expect(list().style.minHeight).toBe("423px");
+    } finally { tall.mockRestore(); }
   });
 
   it("the card got narrower and its rows taller: the full page is measured again before the next one is drawn", () => {
@@ -90,6 +110,7 @@ describe("Pages", () => {
       keepPageHeight(box, hold);
       expect(hold.height).toBe(205);
       tall.mockReturnValue(289); // the same page, in a narrower card
+      box.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
       draw({ page: 3 });
       expect(list().style.minHeight).toBe("289px");
     } finally { tall.mockRestore(); }

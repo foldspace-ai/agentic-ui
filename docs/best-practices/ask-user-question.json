@@ -1,0 +1,58 @@
+{
+  "examples": [
+    {
+      "id": "report",
+      "why": "The agent misses three small things and has likely answers for each. The user answers all of them in one card, without typing.",
+      "not": {
+        "name": "Wizard",
+        "why": "It is for setting something up, with fields to fill in and a review before it is created. These are three quick answers."
+      }
+    },
+    {
+      "id": "one",
+      "why": "One thing is missing. The likely answers are two names and \"Split them evenly\", and the user can write a name that isn't there.",
+      "not": {
+        "name": "Picker",
+        "why": "Every option there is a record your app knows by its id. \"Split them evenly\" isn't one, and the agent only needs the words."
+      }
+    },
+    {
+      "id": "several",
+      "why": "The agent asks what the user wants, and more than one answer can be right. The user can add their own words to what they choose.",
+      "not": {
+        "name": "Checklist",
+        "why": "It is for rows the agent found, such as invoice lines, to go on with some of them. These are answers to a question."
+      }
+    }
+  ],
+  "states": [
+    "answered"
+  ],
+  "do": [
+    "Ask everything that is missing in one card, up to four questions.",
+    "Offer two to four likely answers for each, the most likely first. The user can always write their own.",
+    "Give each question a header of one or two words. The answers come back under it."
+  ],
+  "dont": [
+    "Ask what the agent can look up or safely assume. Do it, and say what you assumed.",
+    "Use it for a yes before a change. That is Confirm, which shows what changes.",
+    "Add an \"Other\" option. The card has one for each question."
+  ],
+  "withOthers": {
+    "gives": "One answer for each question, by its header: the words the user chose or wrote, or that they skipped it. Words, not ids.",
+    "often": [
+      {
+        "name": "ReportCanvas",
+        "for": "after it, for the report the answers describe"
+      },
+      {
+        "name": "FormApproval",
+        "for": "after it, for a draft the agent filled in from the answers"
+      },
+      {
+        "name": "Picker",
+        "for": "in its place, when the answer is one of your records"
+      }
+    ]
+  }
+}

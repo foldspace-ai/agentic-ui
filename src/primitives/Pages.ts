@@ -50,26 +50,34 @@ export const pagesOf = (total: number, size: number): number => (total <= size +
 /** The list each kept height was read from. */
 const live = /* @__PURE__ */ new WeakMap<object, HTMLElement>();
 
+/** The holds whose card the user has pressed, typed or keyed in, and each watched root's hold. */
+const used = /* @__PURE__ */ new WeakSet<object>();
+const watched = /* @__PURE__ */ new WeakMap<ParentNode, object>();
+/** The full page that is on the screen, measured again before the next draw: the card may be narrower than it was. */
+function measure(hold: { height?: number }): void {
+  const shown = live.get(hold);
+  if (!shown?.isConnected || !shown.hasAttribute("data-full")) return;
+  const kept = shown.style.minHeight;
+  shown.style.minHeight = "";
+  const tall = shown.offsetHeight;
+  shown.style.minHeight = kept;
+  if (tall) hold.height = tall;
+}
+
 /** A long list a page at a time: five rows, "1–5 of 12" and the arrows. Nothing scrolls in itself, and the card keeps its height. */
 export function Pages(props: PagesProps): HTMLElement {
   const word = words(PAGES_LABELS, props.labels);
   const total = whole(props.total), rest = whole(props.notShown), size = pageRows(props.size);
   const pages = props.all ? 1 : pagesOf(total, size);
   const hold = props.hold ?? {};
-  // The full page that is on the screen is measured again before the next draw: the card may be narrower than it was.
-  const shown = live.get(hold);
-  if (shown?.isConnected && shown.hasAttribute("data-full")) {
-    const kept = shown.style.minHeight;
-    shown.style.minHeight = "";
-    const tall = shown.offsetHeight;
-    shown.style.minHeight = kept;
-    if (tall) hold.height = tall;
-  }
+  // Until the user is in the card it may still find its size (a server page coming alive, its fonts): no height is kept.
+  const keep = used.has(hold);
+  if (keep) measure(hold);
 
   const inside = (page: number): Child[] => {
     const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(total, page * size) : total;
     const full = pages > 1 && to - from >= size;
-    const list = h("div", { class: "aui-pages__list", "data-full": full && "", style: hold.height ? { minHeight: `${hold.height}px` } : null }, props.rows(from, to));
+    const list = h("div", { class: "aui-pages__list", "data-full": full && "", style: (keep || used.has(hold)) && hold.height ? { minHeight: `${hold.height}px` } : null }, props.rows(from, to));
     return [
       list,
       rest > 0 && h("p", { class: "aui-pages__rest" }, word("notShown", { count: rest })),
@@ -78,6 +86,8 @@ export function Pages(props: PagesProps): HTMLElement {
         labels: { range: (p) => word("range", p), previous: () => word("previous"), next: () => word("next") },
         onPage: (to) => {
           if (props.page === undefined) {
+            used.add(hold);
+            measure(hold);
             patch(root, inside(to));
             keepPageHeight(root, hold);
           }
@@ -96,6 +106,11 @@ export function Pages(props: PagesProps): HTMLElement {
  * next draw (a short last page, a search with two rows) is as tall. Without a layout (a server, a test) it does nothing.
  */
 export function keepPageHeight(root: ParentNode, hold: { height?: number }, later = false): void {
+  if (!watched.has(root)) {
+    const start = () => { const now = watched.get(root); if (now) used.add(now); };
+    for (const type of ["pointerdown", "keydown", "input"]) root.addEventListener(type, start, true);
+  }
+  watched.set(root, hold);
   const read = () => {
     const list = root.querySelector<HTMLElement>(".aui-pages__list");
     if (list) live.set(hold, list);

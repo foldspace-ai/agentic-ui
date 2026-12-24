@@ -362,7 +362,7 @@ export const Picker = /* @__PURE__ */ defineComponent<PickerData, PickerResult, 
   meta: {
     title: "Picker",
     whenToUse: "The next step depends on a choice between 2–100 concrete options the agent already has (a plan, a time slot, an owner), and each option needs more than a word: a description, a price, a badge.",
-    whenNotToUse: "Two or three one-word answers (quick replies in the chat). A yes or no before a change (Confirm). Values the user types in (FormApproval). Answers that build on each other (Wizard). More than 100 options (ask, then search).",
+    whenNotToUse: "Short questions whose answers are a few words (AskUserQuestion). A yes or no before a change (Confirm). Values the user types in (FormApproval). Answers that build on each other (Wizard). More than 100 options (ask, then search).",
     mobile: "same",
   },
   parts: pickerParts,

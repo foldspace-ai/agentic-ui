@@ -45,7 +45,8 @@
   "dont": [
     "Use it for yes or no. That is Confirm.",
     "Offer options you haven't checked, such as a time that may be taken.",
-    "Add a Confirm after it when the choice is all there is to decide. Name the action on the Picker's own button."
+    "Add a Confirm after it when the choice is all there is to decide. Name the action on the Picker's own button.",
+    "Use it for a short question whose answer is a few words, such as which period or which format. That is AskUserQuestion."
   ],
   "withOthers": {
     "gives": "The ids and names of what was chosen, or the user's own words with other.",
