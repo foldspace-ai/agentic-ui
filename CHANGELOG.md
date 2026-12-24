@@ -1,5 +1,23 @@
 # @foldspace_npm/agentic-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- [#11](https://github.com/foldspace-ai/agentic-ui/pull/11) [`cd3b659`](https://github.com/foldspace-ai/agentic-ui/commit/cd3b659d8a621d8d2e960d6665248a7d83cbc1ff) Thanks [@jonataneast](https://github.com/jonataneast)! - New `AskUserQuestion`: the agent asks 1–4 short questions, one on a page. The user picks one or several options, writes an answer of their own, skips or goes back, all of it with the keyboard too, and `onSubmit` gets one answer per question.
+
+- [#11](https://github.com/foldspace-ai/agentic-ui/pull/11) [`cd3b659`](https://github.com/foldspace-ai/agentic-ui/commit/cd3b659d8a621d8d2e960d6665248a7d83cbc1ff) Thanks [@jonataneast](https://github.com/jonataneast)! - The package says when and why to use each component. `docs/best-practices.md` has every use case on one page: what the user says, the component, why, and why not the closest other one, with a rule for one action or several. Each component's page has the same for that component, with dos, don'ts and what it gives other components. `docs/use-cases/` has what to pass for each case, and `components.json` has it all as `bestPractices`.
+
+- [#11](https://github.com/foldspace-ai/agentic-ui/pull/11) [`cd3b659`](https://github.com/foldspace-ai/agentic-ui/commit/cd3b659d8a621d8d2e960d6665248a7d83cbc1ff) Thanks [@jonataneast](https://github.com/jonataneast)! - Chat cards no longer scroll inside the chat: a long list shows five rows on a page with arrows (up to 15 when the app asks), "Show all" and the scroll boxes are gone, and a card never gets shorter while the user works in it. `FileUpload` puts the template first as step 1 and takes the files out of a dropped folder. New `flow()` shows several components in one action and gives one answer with every step's result.
+  
+  Fixed: a number that counts up (ReportCanvas, KpiTiles, Chart) could start far below zero on a busy page and take seconds to settle. It now starts at zero and ends on time.
+  
+  The default `primary` is now the brand blue `#1842ef` (was `#3248f2`). An app that sets its own `primary` sees no change.
+  
+  In dark, the default `primary` stays the brand blue `#1842ef` with white text on it; where the primary is text, a line or a focus ring, the default dark uses the lighter `#7992f6` (new CSS variable `--aui-primary-text`). A theme with its own `primary` looks as before.
+  
+  Removed, with nothing kept for compatibility: the `ShowMore` part and its `ShowMoreProps`, and the `showAll` and `showLess` labels of the cards that turn pages now. `RecordsList` keeps `showAll` for its link to the app, and its default text is "Open all {total} {noun}".
+
 ## 0.2.0
 
 ### Minor Changes
