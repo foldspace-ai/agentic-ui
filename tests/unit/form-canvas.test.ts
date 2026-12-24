@@ -331,7 +331,7 @@ describe("FormCanvas: flow events, labels, the card, states, bad data", () => {
     expect(mount({ state: { kind: "error", title: "No form" } }).q(".aui-error").textContent).toContain("No form");
   });
 
-  it("bad data draws without throwing; at most 8 sections of 16 fields", async () => {
+  it("bad data draws without throwing; any number of sections and fields is drawn", async () => {
     await captureWarnings(() => {
       for (const d of [null, {}, { title: 1, sections: "x", values: 3, suggested: "y" }, { title: "T", sections: [null, { id: "a" }, { id: "b", title: "B", fields: [null, { id: "__proto__", label: "P" }, { id: "constructor", label: "C" }] }], values: { b: {} } }]) {
         const c = mount({ data: d as never });
@@ -340,7 +340,8 @@ describe("FormCanvas: flow events, labels, the card, states, bad data", () => {
         expect(c.q(".aui").getAttribute("data-state")).toBe("ready");
       }
       const many = mount({ data: { title: "T", sections: Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, title: "S", fields: Array.from({ length: 40 }, (_, j) => ({ id: `f${i}-${j}`, label: "F" })) })) } });
-      expect([many.all("section").length, many.all("[data-field]").length]).toEqual([8, 8 * 16]);
+      expect([many.all("section").length, many.all("[data-field]").length]).toEqual([20, 20 * 40]);
+      expect(many.q(".aui-more__rest")).toBeNull();
       const none = mount({ data: { title: "T", sections: [{ id: "s", title: "S", fields: [{ id: "a", label: "A" }] }] } });
       expect(none.texts(".aui-form-canvas__section .aui-form-canvas__count")).toEqual(["Optional"]);
     });
@@ -489,10 +490,16 @@ describe("FormCanvas: what the agent is told, and the maximums", () => {
     expect(c.handle.screen().text).toBe('The card of "New vendor onboarding" shows how far it is: 6 of 10 required fields are right. Still to fill in or correct: Tax ID, Remittance email, Category, Access to your data.');
   });
 
-  it("past 8 sections or 16 fields it says how many more", () => {
-    const fields = Array.from({ length: 18 }, (_, j) => ({ id: `f${j}`, label: `F${j}` }));
-    const c = mount({ data: undefined, defaultData: { title: "T", sections: Array.from({ length: 11 }, (_, i) => ({ id: `s${i}`, title: `S${i}`, fields: i ? [{ id: `x${i}`, label: "X" }] : fields })) } });
-    expect(c.texts(".aui-more__rest")).toEqual(["and 2 more", "and 3 more"]);
+  it("412 fields in 5 sections: every one is drawn, checked and sent", async () => {
+    const onSubmit = vi.fn();
+    const sizes = [120, 100, 90, 60, 42];
+    const sections = sizes.map((n, i) => ({ id: `s${i}`, title: `S${i}`, fields: Array.from({ length: n }, (_, j) => ({ id: `f${i}_${j}`, label: `F${j}`, required: i === 4 && j === 41 })) }));
+    const c = mount({ data: undefined, defaultData: { title: "Filters", sections, values: { f4_41: "last", f0_0: "first" } }, onSubmit });
+    expect([c.all("section").length, c.all("[data-field]").length]).toEqual([5, 412]);
+    expect(c.q(".aui-more__rest")).toBeNull();
+    click(c.q(".aui-form-canvas__submit"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onSubmit.mock.calls[0]![0].values).toMatchObject({ f0_0: "first", f4_41: "last" });
   });
 });
 

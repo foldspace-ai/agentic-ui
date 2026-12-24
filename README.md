@@ -28,7 +28,7 @@ This README describes version 0.4.0. Components in it:
 | **EntityCard** | `<aui-entity-card>` | read-only card | The user asks about one record (an account, a contact, an order, a project): what it is, its status and 4–12 key fields, with a way to open it in your app. |
 | **FileUpload** | `<aui-file-upload>` | input card | The agent needs one or more files from the user to go on: photos, a PDF, a spreadsheet to import. Each file goes to your server with real progress, and the agent gets references, names and sizes. |
 | **FormApproval** | `<aui-form-approval>` | input card | The agent is about to create or change a record and has drafted most values. The user checks, edits and approves; only then is anything written. |
-| **FormCanvas** | `<aui-form-canvas>` | canvas, desktop only | A long form (3–4 sections, 10–16 fields) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas. |
+| **FormCanvas** | `<aui-form-canvas>` | canvas, desktop only | A long form (a few sections, from ten fields to hundreds) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas. |
 | **JobProgress** | `<aui-job-progress>` | read-only card | The agent started a job that takes more than a few seconds and runs on its own: an import, an export, a sync, a bulk update. The user watches it move, stops it, and acts on what failed. |
 | **KpiTiles** | `<aui-kpi-tiles>` | read-only card | The user asks how something is doing and the answer is 2–6 headline numbers (totals, rates, counts), each with a change vs a period. |
 | **OnboardingCanvas** | `<aui-onboarding-canvas>` | canvas, desktop only | A new user needs to finish 3–7 setup steps in your app, in order. The guide stays open beside the chat while the user works and the agent explains the current step. |
@@ -54,9 +54,9 @@ below load them from `/agentic-ui/0.4.0/`, with these integrity hashes (change t
 | File | URL | Integrity |
 |---|---|---|
 | Styles | `/agentic-ui/0.4.0/agentic-ui.css` | `sha384-N6qRV84p8ZSz10k4YTawquvlmB18wtHFAsurgyOCQvFWaKVb5v81KamAdWVv+bpf` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.4.0/agentic-ui.js` | `sha384-jM/B9X/6TPSTlBZCBlbmAZdQrZdMgivbnCa0bhNdMX/HsWCUi27mVCaG7HIFAmqF` |
-| ES module | `/agentic-ui/0.4.0/agentic-ui.mjs` | `sha384-V6c0UaEyVFrQbTOlDXBhGa0/TZ7f+tzr6dSfjaEDUat47W3B8fcYiIeg3HYYnBDm` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.4.0/agentic-ui-inline.mjs` | `sha384-r3U+XB1agyFou5GyoCuimJX+6cpDNjMx1S7JkoZz/Vp1v283eXXzlKIMGNZWTXEu` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.4.0/agentic-ui.js` | `sha384-81G19c7vIvd8LOffVNBqWiGVq/JUUYN4Z+8L7NW/M3SQmrgynYlDeWOdgLo5b39H` |
+| ES module | `/agentic-ui/0.4.0/agentic-ui.mjs` | `sha384-wnntER4E1GjhHWBxzrA2EX8ZPV5g4yPv46Z0jwb4GCrbv/HwKt5w4wD/bV89AJPP` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.4.0/agentic-ui-inline.mjs` | `sha384-/Zz+pTN/4RwYt8efljtsVNZHhlfglA5MwGM4kLdwOPCaxZ1Sh9IosukM85bFlKoG` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -69,7 +69,7 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 
 ```html
 <link rel="stylesheet" href="/agentic-ui/0.4.0/agentic-ui.css" integrity="sha384-N6qRV84p8ZSz10k4YTawquvlmB18wtHFAsurgyOCQvFWaKVb5v81KamAdWVv+bpf" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.4.0/agentic-ui.js" integrity="sha384-jM/B9X/6TPSTlBZCBlbmAZdQrZdMgivbnCa0bhNdMX/HsWCUi27mVCaG7HIFAmqF" crossorigin="anonymous"></script>
+<script defer src="/agentic-ui/0.4.0/agentic-ui.js" integrity="sha384-81G19c7vIvd8LOffVNBqWiGVq/JUUYN4Z+8L7NW/M3SQmrgynYlDeWOdgLo5b39H" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -166,7 +166,7 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 <script type="importmap">
   {
     "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.4.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.4.0/agentic-ui.mjs": "sha384-V6c0UaEyVFrQbTOlDXBhGa0/TZ7f+tzr6dSfjaEDUat47W3B8fcYiIeg3HYYnBDm" }
+    "integrity": { "/agentic-ui/0.4.0/agentic-ui.mjs": "sha384-wnntER4E1GjhHWBxzrA2EX8ZPV5g4yPv46Z0jwb4GCrbv/HwKt5w4wD/bV89AJPP" }
   }
 </script>
 

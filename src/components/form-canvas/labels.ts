@@ -90,8 +90,6 @@ export const formCanvasLabels = {
   onComputer: "Open on a computer",
   /** Shown when there is no section to show. */
   noSections: "Nothing to fill in",
-  /** Sections or fields past the maximum. {count} */
-  notShown: "and {count} more",
   /** Read while the form loads. */
   loading: "Loading the form…",
   /** A file field's drop area: several files, or one. The second half is what a press does. */

@@ -32,7 +32,6 @@ export type {
 type Ctx = RenderContext<FormCanvasData, FormCanvasResult, FormCanvasProps>;
 
 const TYPES = ["text", "email", "tel", "url", "number", "date", "select", "textarea", "file"];
-const MAX_SECTIONS = 8, MAX_FIELDS = 16;
 /** The typing is handed over this long after it stops. */
 const SHARE_MS = 600;
 
@@ -77,16 +76,14 @@ const fresh = () => ({
 });
 
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-const over = (list: unknown, max: number): number => (Array.isArray(list) ? Math.max(0, list.length - max) : 0);
 const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
 
 /** The data with everything wrong dropped (bad data never throws; text stays text). */
 function clean(raw: unknown) {
   const d = object(raw) as Partial<FormCanvasData>;
   const ids = new Set<string>(), fieldIds = new Set<string>(["__proto__"]);
-  const sections = (Array.isArray(d.sections) ? d.sections.slice(0, MAX_SECTIONS) : []).filter((s) => str(s?.id) && str(s.title) && !ids.has(s.id) && ids.add(s.id)).map((s) => ({
-    id: s.id, title: s.title, description: str(s.description), icon: (str(s.icon) ?? "doc") as IconName, fields: cleanFields(s.fields, TYPES, MAX_FIELDS, fieldIds),
-    cut: over(s.fields, MAX_FIELDS),
+  const sections = (Array.isArray(d.sections) ? d.sections : []).filter((s) => str(s?.id) && str(s.title) && !ids.has(s.id) && ids.add(s.id)).map((s) => ({
+    id: s.id, title: s.title, description: str(s.description), icon: (str(s.icon) ?? "doc") as IconName, fields: cleanFields(s.fields, TYPES, Infinity, fieldIds),
   }));
   const sent = d.submitted && typeof d.submitted === "object" ? d.submitted : null;
   return {
@@ -94,7 +91,6 @@ function clean(raw: unknown) {
     intro: str(d.intro),
     eyebrow: str(d.eyebrow),
     sections,
-    cut: over(d.sections, MAX_SECTIONS),
     fields: sections.flatMap((s) => s.fields),
     values: object(d.values),
     suggested: new Set(texts(d.suggested)),
@@ -380,10 +376,8 @@ function section(v: View, s: Section, i: number): HTMLElement {
         h("h3", { class: part("sectionTitle"), id: `${v.id}-s${i}`, tabindex: "-1" }, s.title),
         s.description && h("p", { class: part("sectionDescription") }, s.description)),
       pill(v, count(v, s.fields))),
-    h("div", { class: part("fields") }, s.fields.map((f) => field(v, s, f)), more(v, s.cut)));
+    h("div", { class: part("fields") }, s.fields.map((f) => field(v, s, f))));
 }
-const more = (v: View, count: number): Child => count > 0 && h("p", { class: "aui-more__rest" }, v.ctx.label("notShown", { count: v.ctx.format.number(count) }));
-
 function navItem(v: View, s: Section): HTMLElement {
   const { part, label, format } = v.ctx;
   const n = count(v, s.fields);
@@ -422,7 +416,7 @@ function page(v: View, d: Clean): HTMLElement {
       top(v, d),
       h("div", { class: part("layout") },
         h("nav", { class: part("nav"), "aria-label": label("sections") }, h("ol", {}, d.sections.map((s) => navItem(v, s)))),
-        h("div", { class: part("main") }, d.sections.map((s, i) => section(v, s, i)), more(v, d.cut)))),
+        h("div", { class: part("main") }, d.sections.map((s, i) => section(v, s, i))))),
     h("footer", { class: part("footer") }, h("div", { class: "aui-form-canvas__footIn" },
       outcomeBox(v, () => answered(v)) ?? errorBox(v), otherErrors(v.fields, d.fields),
       !unsettledPhase(v) && h("div", { class: "aui-form-canvas__footRow" },
@@ -576,7 +570,7 @@ const TRACKS: Record<string, TrackDoc> = {
 
 // Module-level values here are plain literals (no spread, no property read): anything else keeps this component in
 // every bundle, even one that imports only applyTheme.
-const WHEN_TO_USE = "A long form (3–4 sections, 10–16 fields) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas.";
+const WHEN_TO_USE = "A long form (a few sections, from ten fields to hundreds) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas.";
 const WHEN_NOT_TO_USE = "Up to ~8 fields the agent can draft in one go (FormApproval). Answers that depend on earlier ones, in a few steps (Wizard). Rows of the same shape (TableCanvas).";
 const DATA_CHANGE: EventDoc = {
   detail: "{ data: FormCanvasData; reason: \"values\" | \"submitted\" }",
