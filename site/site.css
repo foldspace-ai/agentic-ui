@@ -1,6 +1,6 @@
 /* The site's own look. The components bring theirs: they live in frames. */
 :root {
-  --bg: #fff; --side: #f8fafc; --line: #ddd; --text: #1e1e1e; --dim: #5b6472; --accent: #3648e9; --on-accent: #fff; --soft: #e3ebf6;
+  --bg: #fff; --side: #f8fafc; --line: #ddd; --text: #1e1e1e; --dim: #5b6472; --accent: #1842ef; --on-accent: #fff; --soft: #e3ebf6;
   --code: #0f1420; --on-code: #dbe2ee; --stage: #eceff1; --top: 60px;
   color-scheme: light;
 }
