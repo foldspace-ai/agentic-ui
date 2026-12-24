@@ -9,6 +9,8 @@
 }
 .aui-drop__area:hover { background: var(--k-tint); }
 .aui-drop[data-over] .aui-drop__area { background: var(--k-tint-2); border-color: var(--k-primary-text); border-style: solid; }
+/* The tint under a dragged file is darker than the paper: the small line takes the text color to stay readable on it. */
+.aui-drop[data-over] .aui-drop__hint { color: var(--k-text); }
 .aui-drop__area:disabled { opacity: .55; cursor: default; }
 .aui-drop__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-block-end: 4px; border-radius: 50%; background: var(--k-tint); color: var(--k-primary-text); }
 .aui-drop__text b { font-weight: 600; color: color-mix(in srgb, var(--k-primary-text) 85%, var(--k-text)); }

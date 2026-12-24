@@ -10,10 +10,11 @@ Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: tru
 afterEach(() => { document.body.innerHTML = ""; });
 afterAll(() => { Object.defineProperty(HTMLElement.prototype, "offsetHeight", original); });
 
-const card = () => {
+const card = (touched = true) => {
   const root = document.body.appendChild(document.createElement("div"));
   const el = root.appendChild(document.createElement("section"));
   el.className = "aui-card";
+  if (touched) { keepHeight(root, true); root.dispatchEvent(new Event("pointerdown", { bubbles: true })); } // the user is in it
   const draw = (height: number, working = true) => { heights.set(el, height); keepHeight(root, working); return [el.style.minHeight, el.hasAttribute("data-held")]; };
   return { root, el, draw };
 };
@@ -32,6 +33,14 @@ describe("keepHeight", () => {
     expect(draw(300)).toEqual(["473px", true]);
     expect(draw(500)).toEqual(["", false]);
     expect(draw(480)).toEqual(["500px", true]);
+  });
+
+  it("until the user touches the card nothing is kept: a first drawing that was taller (a server page coming alive) doesn't hold it", () => {
+    const { root, draw } = card(false);
+    draw(516);
+    expect(draw(423)).toEqual(["", false]);
+    root.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
+    expect(draw(249)).toEqual(["423px", true]); // from the height it had when the user started
   });
 
   it("once the user answered, the card folds to its line: nothing is kept", () => {
