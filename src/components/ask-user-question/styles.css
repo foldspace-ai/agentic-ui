@@ -61,5 +61,6 @@ aui-ask-user-question { display: block; width: 100%; width: -webkit-fill-availab
 /* High contrast drops backgrounds: the chosen one keeps a thick edge. */
 @media (forced-colors: active) {
   .aui-ask__number { border: 1px solid; }
+  .aui-ask__option { border: 1px solid ButtonBorder; }
   .aui-ask__option[data-on] { border: 3px solid Highlight; }
 }
