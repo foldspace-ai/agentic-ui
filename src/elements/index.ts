@@ -38,6 +38,8 @@ import { FileUpload } from "../components/file-upload/index.ts";
 import type { FileUploadProps } from "../components/file-upload/types.ts";
 import { Checklist } from "../components/checklist/index.ts";
 import type { ChecklistProps } from "../components/checklist/types.ts";
+import { AskUserQuestion } from "../components/ask-user-question/index.ts";
+import type { AskUserQuestionProps } from "../components/ask-user-question/types.ts";
 import { Picker } from "../components/picker/index.ts";
 import type { PickerProps } from "../components/picker/types.ts";
 import { TableCanvas } from "../components/table-canvas/index.ts";
@@ -52,7 +54,7 @@ declare const process: { env: Record<string, string | undefined> };
 /** Every component that has a tag. */
 export const components = [
   KpiTiles, Confirm, OnboardingCanvas, OnboardingCanvas.Card,
-  EntityCard, RecordsList, DataTable, Timeline, Comparison, Picker, Checklist, FileUpload,
+  EntityCard, RecordsList, DataTable, Timeline, Comparison, AskUserQuestion, Picker, Checklist, FileUpload,
   JobProgress, Chart, ReportCanvas, ReportCanvas.Card,
   FormApproval, Wizard, FormCanvas, FormCanvas.Card, TableCanvas, TableCanvas.Card,
   CustomCanvas, CustomCanvas.Card,
@@ -108,6 +110,7 @@ export type AuiTimelineElement = AuiElement<TimelineProps>;
 export type AuiComparisonElement = AuiElement<ComparisonProps>;
 export type AuiFileUploadElement = AuiElement<FileUploadProps>;
 export type AuiChecklistElement = AuiElement<ChecklistProps>;
+export type AuiAskUserQuestionElement = AuiElement<AskUserQuestionProps>;
 export type AuiPickerElement = AuiElement<PickerProps>;
 /** Builds the element class for a component. Only call where HTMLElement exists. */
 export function createElementClass<P extends BaseProps<unknown>>(C: Component<P>): CustomElementConstructor {
@@ -219,6 +222,7 @@ declare global {
     "aui-onboarding-canvas-card": AuiOnboardingCanvasCardElement;
     "aui-file-upload": AuiFileUploadElement;
     "aui-checklist": AuiChecklistElement;
+    "aui-ask-user-question": AuiAskUserQuestionElement;
     "aui-picker": AuiPickerElement;
     "aui-comparison": AuiComparisonElement;
     "aui-timeline": AuiTimelineElement;

@@ -25,6 +25,8 @@ import type { FileUploadData } from "../components/file-upload/types.ts";
 import { fixtures as fileUpload } from "../components/file-upload/fixtures.ts";
 import type { ChecklistData } from "../components/checklist/types.ts";
 import { fixtures as checklist } from "../components/checklist/fixtures.ts";
+import type { AskUserQuestionData } from "../components/ask-user-question/types.ts";
+import { fixtures as askUserQuestion } from "../components/ask-user-question/fixtures.ts";
 import type { PickerData } from "../components/picker/types.ts";
 import { fixtures as picker } from "../components/picker/fixtures.ts";
 import { fixtures as confirm } from "../components/confirm/fixtures.ts";
@@ -466,6 +468,26 @@ export const comparisonFixtures: Fixtures<ComparisonData> = {
   },
 };
 
+const noQuestions: AskUserQuestionData = { questions: [] };
+
+export const askUserQuestionFixtures: Fixtures<AskUserQuestionData> = {
+  default: { data: askUserQuestion.default },
+  empty: { data: noQuestions, state: { kind: "empty", title: "Nothing left to ask", text: "The report already has a period, a split and a format.", icon: "check" } },
+  error: { data: noQuestions, state: { kind: "error", title: "Couldn't load the questions", text: "Reload the chat to go on.", details: "HTTP 504 from the agent" } },
+  loading: { data: noQuestions, state: "loading" },
+  bad: {
+    data: {
+      questions: [
+        { question: SCRIPT, header: { nested: true }, multiSelect: "yes", options: [{ label: "<b>A</b>", description: 12 }, "not an option", { label: 5 }, { label: "Same" }, { label: "Same" }] },
+        "not a question",
+        { question: "No options" },
+        { options: [{ label: "No question" }] },
+        ...Array.from({ length: 6 }, () => ({ question: "Again?", options: Array.from({ length: 9 }, (_, i) => ({ label: `Option ${i}` })) })),
+      ],
+    } as unknown as AskUserQuestionData,
+  },
+};
+
 /** The question is known, the plans aren't yet. */
 const choosePlan: PickerData = { ...picker.default, note: undefined, subtitle: undefined, options: [] };
 
@@ -596,6 +618,7 @@ export const fixtures = {
   ReportCanvas: reportCanvasFixtures,
   CodeCanvas: codeCanvasFixtures,
   Comparison: comparisonFixtures,
+  AskUserQuestion: askUserQuestionFixtures,
   Picker: pickerFixtures,
   Checklist: checklistFixtures,
   FileUpload: fileUploadFixtures,

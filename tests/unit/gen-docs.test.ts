@@ -92,7 +92,7 @@ describe("components.json", () => {
 
   it("reports and canvas are the definition's, in neutral words (from, means, result; role, editable)", async () => {
     const lib = await import("../../src/index.ts");
-    const defs = Object.fromEntries([lib.KpiTiles, lib.Confirm, lib.OnboardingCanvas, lib.EntityCard, lib.RecordsList, lib.DataTable, lib.Timeline, lib.JobProgress, lib.Chart, lib.FormApproval, lib.Wizard, lib.FormCanvas, lib.CustomCanvas, lib.ReportCanvas, lib.CodeCanvas, lib.Comparison, lib.Picker, lib.Checklist, lib.FileUpload, lib.TableCanvas, lib.ArticleCanvas].map((C) => [C.name, C.def]));
+    const defs = Object.fromEntries([lib.KpiTiles, lib.Confirm, lib.OnboardingCanvas, lib.EntityCard, lib.RecordsList, lib.DataTable, lib.Timeline, lib.JobProgress, lib.Chart, lib.FormApproval, lib.Wizard, lib.FormCanvas, lib.CustomCanvas, lib.ReportCanvas, lib.CodeCanvas, lib.Comparison, lib.AskUserQuestion, lib.Picker, lib.Checklist, lib.FileUpload, lib.TableCanvas, lib.ArticleCanvas].map((C) => [C.name, C.def]));
     for (const c of json.components) {
       expect(c.reports, c.name).toEqual(defs[c.name]!.reports);
       for (const r of c.reports) {
@@ -127,10 +127,10 @@ describe("components.json", () => {
     expect(k.reports[0]).toMatchObject({ from: "onReady", means: "displayed" });
   });
 
-  it("the Which one? table has the 21 patterns; the ones in this version are marked available", () => {
-    expect(json.whichOne).toHaveLength(21);
+  it("the Which one? table has the 22 patterns; the ones in this version are marked available", () => {
+    expect(json.whichOne).toHaveLength(22);
     const names = json.whichOne.map((r: any) => r.name);
-    expect(new Set(names).size).toBe(21);
+    expect(new Set(names).size).toBe(22);
     for (const r of json.whichOne) expect(r.available).toBe(dirs.map(pascal).includes(r.name));
     for (const n of dirs.map(pascal)) expect(names).toContain(n);
   });
@@ -188,7 +188,7 @@ describe("every output", () => {
     expect(read("docs/aui-confirm.md")).toMatch(/\| `answer` \| `\{ confirmed: boolean; message\?: string [^`]*\}` \| .*saved/);
     const decls = JSON.parse(read("custom-elements.json")).modules.flatMap((m: any) => m.declarations);
     const withAnswer = decls.filter((d: any) => d.attributes.some((a: any) => a.name === "answer"));
-    expect(withAnswer.map((d: any) => d.tagName).sort()).toEqual(["aui-checklist", "aui-comparison", "aui-confirm", "aui-file-upload", "aui-form-approval", "aui-picker", "aui-wizard"]);
+    expect(withAnswer.map((d: any) => d.tagName).sort()).toEqual(["aui-ask-user-question", "aui-checklist", "aui-comparison", "aui-confirm", "aui-file-upload", "aui-form-approval", "aui-picker", "aui-wizard"]);
     expect(withAnswer.find((d: any) => d.tagName === "aui-confirm").attributes.find((a: any) => a.name === "answer").description).toContain("As an attribute: JSON.");
   });
 
@@ -272,7 +272,7 @@ describe("every output", () => {
 describe("flow events in the AI files", () => {
   const defs = async () => {
     const lib = await import("../../src/index.ts");
-    return Object.fromEntries([lib.KpiTiles, lib.Confirm, lib.OnboardingCanvas, lib.EntityCard, lib.RecordsList, lib.DataTable, lib.Timeline, lib.JobProgress, lib.Chart, lib.FormApproval, lib.Wizard, lib.FormCanvas, lib.CustomCanvas, lib.ReportCanvas, lib.CodeCanvas, lib.Comparison, lib.Picker, lib.Checklist, lib.FileUpload, lib.TableCanvas, lib.ArticleCanvas].map((C) => [C.name, C.def]));
+    return Object.fromEntries([lib.KpiTiles, lib.Confirm, lib.OnboardingCanvas, lib.EntityCard, lib.RecordsList, lib.DataTable, lib.Timeline, lib.JobProgress, lib.Chart, lib.FormApproval, lib.Wizard, lib.FormCanvas, lib.CustomCanvas, lib.ReportCanvas, lib.CodeCanvas, lib.Comparison, lib.AskUserQuestion, lib.Picker, lib.Checklist, lib.FileUpload, lib.TableCanvas, lib.ArticleCanvas].map((C) => [C.name, C.def]));
   };
 
   it("components.json: each component lists its flow events (event, doc, perStep, perAttempt, ends), from the definition", async () => {

@@ -28,8 +28,8 @@ describe("the pages", () => {
     expect(pages().sort()).toEqual(["frame.html", "agents/index.html", "index.html", "start/index.html", "webmcp/index.html", ...dirs.map((d) => `components/${d}/index.html`)].sort());
   });
 
-  it("the WebMCP sign is on the five cards that are tools, on the overview and on their pages, and nowhere else", () => {
-    const tools = ["Checklist", "Confirm", "FormApproval", "Picker", "Wizard"];
+  it("the WebMCP sign is on the six cards that are tools, on the overview and on their pages, and nowhere else", () => {
+    const tools = ["AskUserQuestion", "Checklist", "Confirm", "FormApproval", "Picker", "Wizard"];
     expect(json.components.filter((c: any) => c.webmcp).map((c: any) => c.name).sort()).toEqual(tools);
     const tiles = read("index.html").split('<div class="tile">').slice(1);
     expect(tiles.filter((t) => t.includes('class="webmcp"')).map((t) => /components\/[\w-]+\/">(\w+)</.exec(t)![1]).sort()).toEqual(tools);

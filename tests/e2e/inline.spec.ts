@@ -22,6 +22,7 @@ const CASES = [
   { c: "compare", name: "Comparison", root: ".aui-compare", main: '.aui-compare__cancel', event: "onCancel" },
   { c: "checklist", name: "Checklist", root: ".aui-checklist", main: '.aui-checklist__cancel', event: "onCancel" },
   { c: "file-upload", name: "FileUpload", root: ".aui-file-upload", main: '.aui-file-upload__cancel', event: "onCancel" },
+  { c: "ask", name: "AskUserQuestion", root: ".aui-ask", main: ".aui-ask__close", event: "onCancel" },
   { c: "picker", name: "Picker", root: ".aui-picker", main: '.aui-picker__cancel', event: "onCancel" },
   { c: "table-canvas", name: "TableCanvas", root: ".aui-table-canvas", main: 'thead .aui-table-canvas__check', event: "onDataChange" },
   { c: "table-canvas-card", name: "TableCanvas.Card", root: ".aui-table-canvas", main: ".aui-canvas-card__btn", event: "onOpen" },

@@ -17,6 +17,7 @@ This README describes version 0.3.0. Components in it:
 | Component | Tag | Kind | Use it when |
 |---|---|---|---|
 | **ArticleCanvas** | `<aui-article-canvas>` | canvas, desktop only | The user and the agent write one article together over several turns: a help article, a blog post, release notes. The user writes and formats; the agent drafts, shortens or rewrites parts. |
+| **AskUserQuestion** | `<aui-ask-user-question>` | input card | The agent can't go on without 1–4 short answers, and for each it can offer 2–4 likely ones: a period, a format, a scope. The user can also write their own answer or skip. |
 | **Chart** | `<aui-chart>` | read-only card | The answer is a shape, not one number: a trend over time (line), amounts per period or channel (bars), or how a whole splits up (donut). One to three series, plus a previous period to compare against. |
 | **Checklist** | `<aui-checklist>` | input card | The agent found a list of items and the user decides which ones to go on with, 2 to 200: invoice lines to add, contacts to invite, orders to close. The agent ticks its suggestion; each row can have a number, a text or a choice of its own. |
 | **CodeCanvas** | `<aui-code-canvas>` | canvas, desktop only | A query, a formula, a script or a config the user and the agent write together. The agent keeps it valid, and the user runs a preview before your app saves it. |
@@ -52,10 +53,10 @@ below load them from `/agentic-ui/0.3.0/`, with these integrity hashes (change t
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `/agentic-ui/0.3.0/agentic-ui.css` | `sha384-bxXKoKcYZ0U/fCcW8Uj+3NSJfd7TqqnYbsL0svpnvyD1QhRXvGG7nImFftWJb+Ym` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.3.0/agentic-ui.js` | `sha384-YAZjeBsbm3a2FDv6EkarvwEF2I2TNq2CIDFWjInYtDzqasKOweB23QlOOA9cWraB` |
-| ES module | `/agentic-ui/0.3.0/agentic-ui.mjs` | `sha384-EPXqGG1/xLM3tBuMkB4p0g4XMdMB5OckbfFeFUF0UiiocHqvJ7jV40zfp6gMrqGt` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.3.0/agentic-ui-inline.mjs` | `sha384-EkErtduqdWi7hI36tLJmdoHVNg+4+o1dSttFMpusuuFRgyv+Fjno/TMUq+YMBYc1` |
+| Styles | `/agentic-ui/0.3.0/agentic-ui.css` | `sha384-z2uptDyIlMt5nTV9CykZycww/HVmQPH3SdukM2SqqGjdip0jHFDCrU2GH1d+pmrn` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.3.0/agentic-ui.js` | `sha384-HUkm9hxNMIyfNIvUz3yeqNHeYhcOCLCdbJAPTfOw1eWmGC5MmsgNk4TZ+5h5Uzj8` |
+| ES module | `/agentic-ui/0.3.0/agentic-ui.mjs` | `sha384-F2DG+kCB31ZOv6jOBLm7YBRvDTYb5Ebb+4bZ1Tbd3HbqZH8ffZZ7psB864JiXAnK` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.3.0/agentic-ui-inline.mjs` | `sha384-qRgLvBc0ryLRB/0KX4ogBLCEcxo8b7tsopcVji1es5ykN+sny1HmSqoRksWtRTNQ` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -67,8 +68,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-bxXKoKcYZ0U/fCcW8Uj+3NSJfd7TqqnYbsL0svpnvyD1QhRXvGG7nImFftWJb+Ym" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.3.0/agentic-ui.js" integrity="sha384-YAZjeBsbm3a2FDv6EkarvwEF2I2TNq2CIDFWjInYtDzqasKOweB23QlOOA9cWraB" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-z2uptDyIlMt5nTV9CykZycww/HVmQPH3SdukM2SqqGjdip0jHFDCrU2GH1d+pmrn" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.3.0/agentic-ui.js" integrity="sha384-HUkm9hxNMIyfNIvUz3yeqNHeYhcOCLCdbJAPTfOw1eWmGC5MmsgNk4TZ+5h5Uzj8" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -161,11 +162,11 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 **3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-bxXKoKcYZ0U/fCcW8Uj+3NSJfd7TqqnYbsL0svpnvyD1QhRXvGG7nImFftWJb+Ym" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-z2uptDyIlMt5nTV9CykZycww/HVmQPH3SdukM2SqqGjdip0jHFDCrU2GH1d+pmrn" crossorigin="anonymous">
 <script type="importmap">
   {
     "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.3.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.3.0/agentic-ui.mjs": "sha384-EPXqGG1/xLM3tBuMkB4p0g4XMdMB5OckbfFeFUF0UiiocHqvJ7jV40zfp6gMrqGt" }
+    "integrity": { "/agentic-ui/0.3.0/agentic-ui.mjs": "sha384-F2DG+kCB31ZOv6jOBLm7YBRvDTYb5Ebb+4bZ1Tbd3HbqZH8ffZZ7psB864JiXAnK" }
   }
 </script>
 
@@ -284,7 +285,7 @@ export const ApproveCard = (props: ConfirmProps) => <Confirm {...props} onSubmit
 
 ## WebMCP
 
-The cards that ask the user for something (FormApproval, Wizard, Picker, Checklist, Confirm) are
+The cards that ask the user for something (FormApproval, Wizard, AskUserQuestion, Picker, Checklist, Confirm) are
 [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools, with nothing to set up: in a browser that has it, the user's
 own agent can fill the card in, then the user checks it and presses the button. With `webmcp: { submit: true }` the agent sends
 it too; Confirm always waits for the user. Files and fields marked `sensitive` are never offered. `webmcp: false` turns it off:

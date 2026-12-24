@@ -3,7 +3,7 @@
 // the button, or, where the developer allows it, the agent does.
 // The browser's half is played here; tests/e2e/webmcp.spec.ts runs the same with the real one.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Chart, Checklist, Confirm, FileUpload, FormApproval, KpiTiles, Picker, Wizard } from "../../src/index.ts";
+import { AskUserQuestion, Chart, Checklist, Confirm, FileUpload, FormApproval, KpiTiles, Picker, Wizard } from "../../src/index.ts";
 import { fixtures as chart } from "../../src/components/chart/fixtures.ts";
 import { fixtures as checklist } from "../../src/components/checklist/fixtures.ts";
 import { fixtures as confirm } from "../../src/components/confirm/fixtures.ts";
@@ -71,7 +71,7 @@ describe("which components are tools", () => {
   });
 
   it("the definition says so, for the docs and the site", () => {
-    expect([Checklist, Confirm, FormApproval, Picker, Wizard].every((c) => c.def.webmcp === true)).toBe(true);
+    expect([AskUserQuestion, Checklist, Confirm, FormApproval, Picker, Wizard].every((c) => c.def.webmcp === true)).toBe(true);
     expect([KpiTiles, Chart, FileUpload].some((c) => c.def.webmcp)).toBe(false);
   });
 });
@@ -290,7 +290,7 @@ describe("what the agent reads", () => {
 
   it("bad data never throws", () => {
     for (const data of [null, {}, { title: 5, fields: "x" }, { options: {} }, { items: [null] }, { steps: [null] }])
-      for (const C of [FormApproval, Wizard, Picker, Checklist, Confirm] as Any[]) expect(() => C.mount(host(), { data, ...still })).not.toThrow();
+      for (const C of [FormApproval, Wizard, AskUserQuestion, Picker, Checklist, Confirm] as Any[]) expect(() => C.mount(host(), { data, ...still })).not.toThrow();
   });
 });
 
@@ -417,6 +417,20 @@ describe("the agent fills it in, the user sends it", () => {
     click(el.querySelector(".aui-picker__submit"));
     await answer;
     expect(onSubmit).toHaveBeenCalledWith({ selected: ["o11"], labels: ["Option 11"] });
+  });
+
+  it("AskUserQuestion: a choice and words of its own, and the user goes through them and sends", async () => {
+    const el = host(), onSubmit = vi.fn();
+    AskUserQuestion.mount(el, { data: { questions: [
+      { question: "Which period?", header: "Period", options: [{ label: "Week" }, { label: "Month" }] },
+      { question: "Which format?", header: "Format", options: [{ label: "Chart" }] },
+    ] }, onSubmit, ...still });
+    void call(tool(), { question_1: "Month", question_2_other: "A map" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect([...el.querySelectorAll<HTMLInputElement>(".aui-ask__input")].map((i) => i.checked)).toEqual([false, true]);
+    click(el.querySelector(".aui-ask__next"));
+    click(el.querySelector(".aui-ask__next"));
+    expect(onSubmit.mock.calls).toEqual([[{ answers: [{ header: "Period", selected: ["Month"] }, { header: "Format", selected: [], otherText: "A map" }] }]]);
   });
 
   it("Picker: the user's own answer", async () => {
