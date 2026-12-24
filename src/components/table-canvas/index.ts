@@ -2,6 +2,7 @@
 // an optional box about it for the chat. The table is a grid with one tab stop; the arrow keys move inside it. What the user changes is
 // the table's own until it is handed over (600 ms after the last change): no redraw, update, change of size, failed submit
 // or removal loses it.
+import { Pager } from "../../primitives/Pager.ts";
 import { control } from "../../core/control.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { asking, errorBox, receiptLink, settle, type Asking } from "../../core/settle.ts";
@@ -31,7 +32,9 @@ const TYPES = ["text", "email", "tel", "url", "number", "select"];
 const WIDTH: Record<string, number> = { text: 170, email: 230, tel: 160, url: 190, number: 110, select: 150 };
 const TYPE_ICON: Record<string, IconName> = { text: "doc", email: "mail", tel: "phone", url: "link", number: "bars", select: "list" };
 const INPUT_MODE: Record<string, string> = { email: "email", tel: "tel", number: "decimal", url: "url" };
-const MAX_COLUMNS = 12, MAX_ROWS = 200;
+const MAX_COLUMNS = 12;
+/** Rows on a page. The table holds, checks and sends every row; it draws one page of them. */
+const PAGE = 50;
 /** The first column: the row's checkbox, number and status. */
 const HEAD_WIDTH = 92;
 /** The edits are handed over this long after the last one. */
@@ -82,6 +85,10 @@ interface View extends Asking<Ctx, TableCanvasResult> {
   list: string[];
   /** What `list` was made from. */
   shape: string;
+  /** The page of `list` that is drawn, from 0. */
+  page: number;
+  /** Each row's place in the data, from 0. */
+  index: Map<string, number>;
   at: Place;
   editing: Editing | null;
   /** How many rows the first try sent: a second one sends only the failed ones. */
@@ -104,7 +111,7 @@ interface View extends Asking<Ctx, TableCanvasResult> {
 }
 const views = new WeakMap<HTMLElement, View>();
 const fresh = () => ({
-  started: false, cells: new Map<string, Cell>(), known: [] as string[], filter: "all" as Filter, sort: null, list: [] as string[], shape: "", at: { row: null, col: 1 } as Place,
+  started: false, cells: new Map<string, Cell>(), known: [] as string[], filter: "all" as Filter, sort: null, list: [] as string[], shape: "", page: 0, index: new Map<string, number>(), at: { row: null, col: 1 } as Place,
   editing: null, count: 0, blocked: false, said: "", dirty: false, receipt: null,
 });
 
@@ -124,7 +131,7 @@ function clean(raw: unknown) {
     width: typeof f.raw.width === "number" && Number.isFinite(f.raw.width) ? Math.round(Math.min(600, Math.max(60, f.raw.width))) : Math.max(WIDTH[f.type]!, nameWidth(f.label, f.required)),
   }));
   const ids = new Set<string>();
-  const rows: Row[] = (Array.isArray(d.rows) ? d.rows : []).slice(0, MAX_ROWS).flatMap((r: unknown, i) => {
+  const rows: Row[] = (Array.isArray(d.rows) ? d.rows : []).flatMap((r: unknown, i) => {
     if (!r || typeof r !== "object") return [];
     let id = text((r as TableCanvasRow).id) || `r${i + 1}`;
     while (ids.has(id)) id += "_";
@@ -139,7 +146,6 @@ function clean(raw: unknown) {
     intro: str(d.intro),
     eyebrow: str(d.eyebrow),
     columns, rows, noun,
-    cutRows: Array.isArray(d.rows) ? Math.max(0, d.rows.length - MAX_ROWS) : 0,
     cutColumns: Array.isArray(d.columns) ? Math.max(0, d.columns.length - MAX_COLUMNS) : 0,
     selected: list(d.selected),
     skipped: list(d.skipped),
@@ -168,7 +174,7 @@ const cellOf = (v: View, row: string, col: string) => v.cells.get(key(row, col))
 const valueOf = (v: View, row: string, col: string): string => cellOf(v, row, col)?.value ?? "";
 const isOn = (v: View, row: string, flag: typeof SELECTED | typeof SKIPPED) => !!valueOf(v, row, flag);
 const rowsOn = (v: View, flag: typeof SELECTED | typeof SKIPPED) => v.d.rows.filter((r) => isOn(v, r.id, flag)).map((r) => r.id);
-const numberOf = (v: View, row: string) => v.ctx.format.number(v.d.rows.findIndex((r) => r.id === row) + 1);
+const numberOf = (v: View, row: string) => v.ctx.format.number((v.index.get(row) ?? -1) + 1);
 
 /** A row the last try didn't save. It stays the user's: they can put it right before the next one. */
 const failed = (v: View, row: string) => (v.phase === "done" ? undefined : v.partial?.failed.find((f) => f.id === row));
@@ -223,6 +229,7 @@ function follow(v: View, d: Clean): void {
     adopt(v, id, SKIPPED, d.skipped.has(id) ? "1" : "", false);
   }
   v.known = d.rows.map((r) => r.id);
+  v.index = new Map(v.known.map((id, i) => [id, i]));
   v.d = d;
   if (d.rows.length) v.started = true;
   if (!changed && !added && !removed) return;
@@ -264,7 +271,7 @@ function handOver(v: View, reason: "cells" | "selected" | "skipped" | "submitted
   }
   const own = new Map(d.rows.map((r) => [r.raw, r.id]));
   const raw = object(ctx.data) as unknown as TableCanvasData;
-  // A row the table doesn't show (over the most it takes) goes back as it came.
+  // A row the table doesn't hold (not an object) goes back as it came.
   const rows = (Array.isArray(raw.rows) ? raw.rows : []).map((r) => {
     const id = own.get(r);
     if (id === undefined) return r;
@@ -364,9 +371,16 @@ function relist(v: View, focused: boolean): void {
   }
   v.list = ids;
   const { row, col } = v.at;
-  if (row == null ? !focused : !ids.includes(row)) v.at.row = ids[0] ?? null;
+  // Another filter or order starts at its first page; new rows from the app leave the user on theirs.
+  if (!keep.size) v.page = 0;
+  v.page = Math.max(0, Math.min(v.page, pagesOf(v) - 1));
+  if (row == null ? !focused : !shown(v).includes(row)) v.at.row = shown(v)[0] ?? null;
   v.at.col = Math.min(col, columns.length);
 }
+
+const pagesOf = (v: View) => Math.ceil(v.list.length / PAGE);
+/** The rows that are drawn: one page of the list. */
+const shown = (v: View) => v.list.slice(v.page * PAGE, (v.page + 1) * PAGE);
 
 /** The filter or the order changed: nothing lights up again because it moved. */
 function rearrange(v: View, change: () => void): void {
@@ -379,12 +393,18 @@ function rearrange(v: View, change: () => void): void {
 
 const table = (v: View) => v.ctx.root.querySelector("table");
 const cellAt = (v: View, { row, col }: Place): HTMLElement | null =>
-  (table(v)?.rows[row == null ? 0 : v.list.indexOf(row) + 1]?.cells[col] ?? null) as HTMLElement | null;
+  (table(v)?.rows[row == null ? 0 : shown(v).indexOf(row) + 1]?.cells[col] ?? null) as HTMLElement | null;
 
 /** Moves the grid's one tab stop, and the focus with it. Only the two cells and the bar change: no redraw. */
 function goTo(v: View, row: string | null, col: number, scroll = true): void {
   v.at = { row, col: Math.max(0, Math.min(v.d.columns.length, col)) };
   const { root } = v.ctx;
+  // A row of another page: that page is drawn first.
+  const page = row == null ? v.page : Math.floor(v.list.indexOf(row) / PAGE);
+  if (page >= 0 && page !== v.page) {
+    v.page = page;
+    paint(v);
+  }
   table(v)?.querySelectorAll('[tabindex="0"]').forEach((x) => x.setAttribute("tabindex", "-1"));
   const el = cellAt(v, v.at);
   el?.setAttribute("tabindex", "0");
@@ -395,7 +415,11 @@ function goTo(v: View, row: string | null, col: number, scroll = true): void {
 }
 
 function move(v: View, rows: number, cols: number): void {
-  const i = v.at.row == null ? -1 : v.list.indexOf(v.at.row);
+  // From the header the arrows go into the page that shows.
+  const header = v.at.row == null;
+  if (header && rows <= 0) return goTo(v, null, v.at.col + cols);
+  const i = header ? v.page * PAGE - 1 : v.list.indexOf(v.at.row!);
+  // Up from a page's first row is the row before it; only the table's first row leads to the header.
   const next = Math.max(-1, Math.min(v.list.length - 1, i + rows));
   goTo(v, next < 0 ? null : v.list[next]!, v.at.col + cols);
 }
@@ -697,12 +721,12 @@ const tab = (v: View, row: string | null, col: number) => (v.at.row === row && v
 
 function head(v: View): HTMLElement {
   const { part, label } = v.ctx;
-  const shown = v.list.filter((id) => isOn(v, id, SELECTED)).length;
-  const all = shown > 0 && shown === v.list.length;
+  const on = v.list.filter((id) => isOn(v, id, SELECTED)).length;
+  const all = on > 0 && on === v.list.length;
   return h("tr", { role: "row", "aria-rowindex": 1 },
     h("th", { role: "columnheader", scope: "col", class: "aui-table-canvas__c0", tabindex: tab(v, null, 0), "aria-label": label("selectColumn") },
       h("span", { class: "aui-table-canvas__c0in" }, h("input", {
-        ...control("input", "select-all"), class: part("check"), type: "checkbox", tabindex: "-1", checked: all, "data-some": shown > 0 && !all, disabled: v.phase !== "idle", "aria-label": label("selectAll"), onchange: () => selectShown(v),
+        ...control("input", "select-all"), class: part("check"), type: "checkbox", tabindex: "-1", checked: all, "data-some": on > 0 && !all, disabled: v.phase !== "idle", "aria-label": label("selectAll"), onchange: () => selectShown(v),
       }))),
     v.d.columns.map((c, i) => {
       const dir = v.sort?.col === c.id ? v.sort.dir : 0;
@@ -785,7 +809,7 @@ function grid(v: View): HTMLElement {
   },
   h("colgroup", {}, h("col", { width: HEAD_WIDTH }), columns.map((c) => h("col", { key: c.id, width: c.width }))),
   h("thead", {}, head(v)),
-  h("tbody", {}, v.list.length ? v.list.map((id, i) => row(v, id, i))
+  h("tbody", {}, v.list.length ? shown(v).map((id, i) => row(v, id, v.page * PAGE + i))
     : h("tr", { role: "row" }, h("td", { role: "gridcell", class: part("none"), colspan: columns.length + 1 }, h("span", {}, v.filter !== "all" && Icon("check", 16), none)))));
 }
 
@@ -812,14 +836,27 @@ function footer(v: View, n: Count): HTMLElement {
 }
 
 const top = (v: View, d: Clean) => h("header", { class: v.ctx.part("top") }, badge(v.ctx, d.eyebrow), h("h2", { class: v.ctx.part("title"), id: `${v.id}-title` }, d.title), d.intro && h("p", { class: v.ctx.part("intro") }, d.intro), cut(v, d));
-/** Rows and columns past the maximum: they aren't sent, so the user has to know. */
+/** Columns past the maximum: they aren't sent, so the user has to know. */
 const cut = (v: View, d: Clean): Child => {
   const { label, format } = v.ctx;
-  return (d.cutRows > 0 || d.cutColumns > 0) && h("p", { class: "aui-more__rest" }, [
-    d.cutRows > 0 && label("notShownRows", { shown: format.number(MAX_ROWS), noun: noun(v, 2), count: format.number(d.cutRows) }),
-    d.cutColumns > 0 && label(d.cutColumns === 1 ? "notShownColumn" : "notShownColumns", { count: format.number(d.cutColumns) }),
-  ].filter(Boolean).join(" "));
+  return d.cutColumns > 0 && h("p", { class: "aui-more__rest" }, label(d.cutColumns === 1 ? "notShownColumn" : "notShownColumns", { count: format.number(d.cutColumns) }));
 };
+
+/** "51–100 of 5,000" and the two arrows, under the rows. One page has none. */
+function pager(v: View): Child {
+  const { part, label } = v.ctx;
+  return v.list.length > PAGE && h("div", { key: "pager", class: part("pages") }, Pager({
+    className: part("pager"), label: label("pages", { noun: noun(v, 2) }), page: v.page + 1, size: PAGE, total: v.list.length, locale: v.ctx.locale,
+    labels: { range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next") },
+    onPage: (to) => {
+      v.page = to - 1;
+      v.at.row = shown(v)[0] ?? null;
+      v.said = "";
+      paint(v);
+      v.ctx.root.querySelector<HTMLElement>("[data-scroll]")?.scrollTo?.({ top: 0 });
+    },
+  }));
+}
 
 function drawTable(v: View): void {
   const { root, part, label } = v.ctx;
@@ -834,6 +871,7 @@ function drawTable(v: View): void {
     h("div", { class: part("cellbar"), "data-cellbar": "" }, cellbar(v)),
     // Firefox makes a scrolling area a Tab stop of its own. The cells are the stop, and the arrows scroll.
     h("div", { class: part("scroll"), "data-scroll": "", tabindex: "-1" }, grid(v)),
+    pager(v),
     footer(v, n),
     h("p", { class: `aui-sr ${part("live")}`, "aria-live": "polite", "data-live": "" }, v.said)));
   // A click changes a checkbox on its own, before it is drawn.
@@ -941,16 +979,17 @@ function describe(ctx: Ctx, asCard?: boolean): Partial<ScreenState> {
   const mine = d.rows.flatMap(({ id }) => d.columns.flatMap((c) => { const x = cellOf(v, id, c.id); return x && x.value !== x.given ? [{ c, id, x }] : []; }));
   const edited = Object.fromEntries(mine.filter(({ c }) => !c.sensitive).slice(0, 50).map(({ c, id, x }) => [`${id}.${c.id}`, { from: x.given, to: x.value }]));
   const selected = rowsOn(v, SELECTED), n = count(v);
-  const opens = asCard && canOpen(ctx.props as TableCanvasCardProps), toFix = d.rows.filter((r) => needsFix(v, r.id)).map((r) => r.id);
-  const shown = !asCard ? { filter: v.filter, rows: v.list, toFix } : opens ? { open: false, toFix } : undefined;
-  if (v.phase !== "idle" || v.error) return { shown, selected, edited };
+  const opens = asCard && canOpen(ctx.props as TableCanvasCardProps), toFix = d.rows.filter((r) => needsFix(v, r.id)).map((r) => r.id).slice(0, 200);
+  // The rows on the page that shows, and at most 200 of the rows to fix: a long table doesn't fill the agent's state.
+  const inSight = !asCard ? { filter: v.filter, rows: shown(v), page: v.page + 1, pages: Math.max(1, pagesOf(v)), toFix } : opens ? { open: false, toFix } : undefined;
+  if (v.phase !== "idle" || v.error) return { shown: inSight, selected, edited };
   return {
     text: [
       `${asCard ? `The card of ${what} shows ` : `The user is checking ${what}: `}${rows(n.total)}, ${n.ready} ready, ${n.fix} to fix, ${n.skip} excluded.`,
       mine.length && `They changed ${many(mine.length, "cell", "cells")}.`, selected.length && `They selected ${many(selected.length, "row", "rows")}.`,
       opens && "The user hasn't opened the table.",
     ].filter(Boolean).join(" "),
-    shown, selected, edited,
+    shown: inSight, selected, edited,
   };
 }
 
@@ -965,8 +1004,8 @@ const TRACKS: Record<string, TrackDoc> = {
 
 // Module-level values here are plain literals (no spread, no property read): anything else keeps this component in
 // every bundle, even one that imports only applyTheme.
-const WHEN_TO_USE = "Rows the user reviews and fixes in bulk before your app saves them: imported contacts, invoice lines, a price list (10–40 rows, 3–7 columns). The agent fixes the cells the user asks about.";
-const WHEN_NOT_TO_USE = "Rows to read, sort and page, not fix (DataTable). One record (FormCanvas). More rows than fit in about 3 KB of state (page them in your app).";
+const WHEN_TO_USE = "Rows the user reviews and fixes in bulk before your app saves them: imported contacts, invoice lines, a price list (any number of rows, 50 on a page; 3–7 columns). The agent fixes the cells the user asks about.";
+const WHEN_NOT_TO_USE = "Rows to read, sort and page, not fix (DataTable). One record (FormCanvas).";
 const DATA_CHANGE: EventDoc = {
   detail: "{ data: TableCanvasData; reason: \"cells\" | \"selected\" | \"skipped\" | \"submitted\" }",
   doc: "The data changed inside the table, 600 ms after the user's last change. Controlled: pass data back. Uncontrolled: the table already kept it. reason \"cells\": the user changed cells (the selection and the excluded rows may have changed too); \"selected\" or \"skipped\": only those did; \"submitted\": onSubmit went through, data.submitted is set.",

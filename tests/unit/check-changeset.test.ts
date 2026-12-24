@@ -49,6 +49,15 @@ describe("changeset check", () => {
     expect(checkChangeset({ files: [f("D", ".changeset/brave-cats-run.md"), f("M", "package.json"), f("A", "CHANGELOG.md")], labels: [] })).toEqual([]);
   });
 
+  it("a code PR that carries its own version (src/ changed, changeset consumed, version and CHANGELOG written) passes", () => {
+    expect(checkChangeset({ files: [f("M", "src/core/theme.ts"), f("M", "package.json"), f("M", "CHANGELOG.md")], labels: [] })).toEqual([]);
+  });
+
+  it("the version without the changelog, or the changelog without the version, is not a release note", () => {
+    expect(checkChangeset({ files: [f("M", "src/core/theme.ts"), f("M", "package.json")], labels: [] }).length).toBe(1);
+    expect(checkChangeset({ files: [f("M", "src/core/theme.ts"), f("M", "CHANGELOG.md")], labels: [] }).length).toBe(1);
+  });
+
   it("reads git diff --name-status, renames included", () => {
     expect(parseNameStatus("M\tsrc/a.ts\nA\t.changeset/x.md\nR100\tsrc/old.ts\tsrc/new.ts\n\n")).toEqual([f("M", "src/a.ts"), f("A", ".changeset/x.md"), f("R", "src/new.ts")]);
   });

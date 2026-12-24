@@ -75,7 +75,8 @@ Pick `patch` (a fix), `minor` (a new feature) or `major` (a breaking change, the
 write the line for a user: "KpiTiles: long labels wrap instead of overflowing on mobile." Commit the file with your
 change.
 
-CI fails a PR that changes `src/` without a changeset. A change that is docs, tests or comments only can skip it: a
+CI fails a PR that changes `src/` without a changeset (or the version and changelog already written from it, see
+Releasing). A change that is docs, tests or comments only can skip it: a
 maintainer adds the `no-changeset` label. Never edit the version in `package.json` or `CHANGELOG.md` by hand.
 
 ## Tests first
@@ -105,13 +106,15 @@ Maintainers only. Releases come from changesets, through one pull request. The n
 the version the next release publishes: that version moved by the pending changesets (`scripts/version.mjs`), so the
 first release, `0.1.0`, is what `README.md`, `llms.txt` and the script-tag paths and hashes already describe.
 
-1. As changesets land on `main`, the release workflow (`.github/workflows/release.yml`) only reports them: GitHub
-   Actions may not open pull requests in this repo. A maintainer opens the version PR: on a branch from `main`, run
-   `npm run version-packages` (with `GITHUB_TOKEN` set, for the changelog's PR links), commit, and open a PR titled
-   `chore(repo): version <version>`. It moves the version, writes the changelog and rebuilds the README for that
-   version (the script-tag paths and integrity hashes follow it).
-2. Merging that PR is the release: the workflow builds `dist/`, publishes it to npm on the `latest` tag, tags the
-   commit and writes the GitHub release.
+1. The version moves in the pull request that carries the change, so there is one PR and one test run per release.
+   When the PR is ready, a maintainer runs `npm run version-packages` on its branch (with `GITHUB_TOKEN` set, for the
+   changelog's PR links) and commits the result: it moves the version, writes the changelog from the PR's changesets,
+   removes them and rebuilds the README for that version (the script-tag paths and integrity hashes follow it).
+   Several PRs can also land with their changesets and share one release: then the last of them, or a PR titled
+   `chore(repo): version <version>`, carries the version. The release workflow (`.github/workflows/release.yml`) only
+   reports changesets that wait on `main`: GitHub Actions may not open pull requests in this repo.
+2. Merging the PR that carries the version is the release: the workflow builds `dist/`, publishes it to npm on the
+   `latest` tag, tags the commit and writes the GitHub release.
 3. Later, once our own CDN exists, the same run uploads `dist/cdn/` for that exact version.
 
 **Snapshots.** The `release: snapshot` label on a PR publishes a test build of it to npm on the `snapshot` tag

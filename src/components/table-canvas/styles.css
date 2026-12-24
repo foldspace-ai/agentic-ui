@@ -145,6 +145,9 @@ select.aui-table-canvas__editor { cursor: pointer; }
 .aui-table-canvas__none > span { display: inline-flex; align-items: center; gap: 8px; }
 .aui-table-canvas__none .aui-icon { color: var(--k-success); }
 
+/* The pages of a long table: under the rows, above the totals. */
+.aui-table-canvas__pages { flex: none; padding: 4px 20px; border-block-start: 1px solid var(--k-divider); background: var(--k-paper); }
+.aui-table-canvas__pages .aui-pager { justify-content: flex-end; gap: 12px; }
 .aui-table-canvas__footer { flex: none; padding: 12px 20px; border-block-start: 1px solid var(--k-divider); background: var(--k-paper); box-shadow: 0 -10px 24px -20px color-mix(in srgb, var(--k-text) 30%, transparent); }
 .aui-table-canvas__error { margin: 0 0 12px; }
 .aui-table-canvas__footRow { display: flex; align-items: center; gap: 12px; }
@@ -172,7 +175,7 @@ select.aui-table-canvas__editor { cursor: pointer; }
 .aui-table-canvas__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 @container (max-width: 560px) {
-  .aui-table-canvas__top, .aui-table-canvas__toolbar, .aui-table-canvas__footer { padding-inline: 14px; }
+  .aui-table-canvas__top, .aui-table-canvas__toolbar, .aui-table-canvas__pages, .aui-table-canvas__footer { padding-inline: 14px; }
   .aui-table-canvas__keys, .aui-table-canvas__shared { display: none !important; }
   .aui-table-canvas__selection { margin-inline-start: 0; }
 }
