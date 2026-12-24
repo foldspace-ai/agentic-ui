@@ -736,6 +736,13 @@ describe("TableCanvas: any number of rows, 50 on a page", () => {
     expect(onSubmit.mock.calls[0]![0].rows[4999]).toEqual({ id: "r5000", name: "Invoice 5000", amount: String((4999 * 7919) % 5000) });
   });
 
+  it("the first column gets wider with the row numbers: 92 px up to 999, and 7 px more for each character after that", () => {
+    const first = (n: number) => { const c = big({}, many(n)); return [c.q("col").getAttribute("width"), c.q("table").getAttribute("data-wide")]; };
+    expect(first(999)).toEqual(["92", null]);
+    expect(first(5000)).toEqual(["106", "2"]); // "5,000"
+    expect(first(12000)).toEqual(["113", "3"]); // "12,000"
+  });
+
   it("up to 50 rows there is no pager", () => {
     expect(big({}, many(50)).q(".aui-pager")).toBeNull();
     expect(big({}, many(51)).q(".aui-pager")).not.toBeNull();

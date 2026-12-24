@@ -75,6 +75,13 @@ aui-table-canvas { height: 100%; }
 .aui-table-canvas__grid .aui-table-canvas__c0 { position: sticky; inset-inline-start: 0; z-index: 2; padding: 0; padding-inline-start: 12px; }
 .aui-table-canvas__grid .aui-table-canvas__c1 { position: sticky; inset-inline-start: 92px; z-index: 2; box-shadow: 6px 0 10px -8px color-mix(in srgb, var(--k-text) 30%, transparent); }
 .aui-table-canvas__grid .aui-table-canvas__c1:dir(rtl) { box-shadow: -6px 0 10px -8px color-mix(in srgb, var(--k-text) 30%, transparent); }
+/* Row numbers of four characters and more: the first column is 7px wider for each, and the next one stays beside it. */
+.aui-table-canvas__grid[data-wide="1"] .aui-table-canvas__c1 { inset-inline-start: 99px; }
+.aui-table-canvas__grid[data-wide="2"] .aui-table-canvas__c1 { inset-inline-start: 106px; }
+.aui-table-canvas__grid[data-wide="3"] .aui-table-canvas__c1 { inset-inline-start: 113px; }
+.aui-table-canvas__grid[data-wide="4"] .aui-table-canvas__c1 { inset-inline-start: 120px; }
+.aui-table-canvas__grid[data-wide="5"] .aui-table-canvas__c1 { inset-inline-start: 127px; }
+.aui-table-canvas__grid[data-wide="6"] .aui-table-canvas__c1 { inset-inline-start: 134px; }
 .aui-table-canvas__grid thead :is(.aui-table-canvas__c0, .aui-table-canvas__c1) { z-index: 4; }
 .aui-table-canvas__sort { appearance: none; display: flex; align-items: center; gap: 6px; width: calc(100% + 2px); min-height: max(32px, calc(var(--row) - 4px), var(--k-target)); margin-inline: -1px; padding: 0; border: 1px solid transparent; background: none; font: inherit; color: inherit; cursor: pointer; text-align: start; }
 .aui-table-canvas__type { display: grid; opacity: .8; }

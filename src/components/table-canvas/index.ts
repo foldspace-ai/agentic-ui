@@ -37,6 +37,10 @@ const MAX_COLUMNS = 12;
 const PAGE = 50;
 /** The first column: the row's checkbox, number and status. */
 const HEAD_WIDTH = 92;
+/** Each character of a row number past three ("5,000" has two) makes the first column this much wider. The styles know the same steps. */
+const DIGIT = 7, MAX_WIDE = 6;
+const wide = (v: View) => Math.min(MAX_WIDE, Math.max(0, v.ctx.format.number(v.d.rows.length).length - 3));
+const headWidth = (v: View) => HEAD_WIDTH + wide(v) * DIGIT;
 /** The edits are handed over this long after the last one. */
 const SHARE_MS = 600;
 
@@ -804,10 +808,10 @@ function grid(v: View): HTMLElement {
   // Widths as attributes, not styles: the server's first frame has them, and a strict CSP allows them.
   return h("table", {
     class: part("grid"), role: "grid", "aria-labelledby": `${v.id}-title`, "aria-multiselectable": "true", "aria-rowcount": v.list.length + 1, "aria-colcount": columns.length + 1,
-    "aria-busy": v.phase === "busy" ? "true" : null, width: HEAD_WIDTH + columns.reduce((t, c) => t + c.width, 0),
+    "aria-busy": v.phase === "busy" ? "true" : null, width: headWidth(v) + columns.reduce((t, c) => t + c.width, 0), "data-wide": wide(v) || null,
     onkeydown: (ev: KeyboardEvent) => onKey(v, ev), onclick: (ev: Event) => onClick(v, ev), ondblclick: (ev: Event) => onDoubleClick(v, ev),
   },
-  h("colgroup", {}, h("col", { width: HEAD_WIDTH }), columns.map((c) => h("col", { key: c.id, width: c.width }))),
+  h("colgroup", {}, h("col", { width: headWidth(v) }), columns.map((c) => h("col", { key: c.id, width: c.width }))),
   h("thead", {}, head(v)),
   h("tbody", {}, v.list.length ? shown(v).map((id, i) => row(v, id, v.page * PAGE + i))
     : h("tr", { role: "row" }, h("td", { role: "gridcell", class: part("none"), colspan: columns.length + 1 }, h("span", {}, v.filter !== "all" && Icon("check", 16), none)))));
@@ -880,7 +884,7 @@ function drawTable(v: View): void {
     x.indeterminate = x.hasAttribute("data-some");
   });
   // A cell that is scrolled to doesn't end up under the column that stays in sight.
-  root.querySelector<HTMLElement>("[data-scroll]")?.style.setProperty("scroll-padding-inline-start", `${HEAD_WIDTH + d.columns[0]!.width}px`);
+  root.querySelector<HTMLElement>("[data-scroll]")?.style.setProperty("scroll-padding-inline-start", `${headWidth(v) + d.columns[0]!.width}px`);
 }
 
 const sentWords = (v: View, n: number): string => (v.partial ? v.ctx.label("partialTitle", { done: v.partial.done, total: v.partial.total }) : v.ctx.label("submitted", counted(v, n)));

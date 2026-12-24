@@ -163,6 +163,12 @@ test("5,000 rows of 7 columns: 50 are drawn, a cell takes what is typed at once,
   await expect(cell(page, "r4999", 2)).toBeFocused();
   await expect(page.locator(".aui-pager__range")).toHaveText("4,951–5,000 of 5,000");
   expect(await whole(page)).toBe(true);
+  // "5,000" and the row's status have the same room as "50" has: neither touches the column's edge.
+  const room = await page.evaluate(() => {
+    const cell = document.querySelector('tr[data-row="r4999"] td')!.getBoundingClientRect(), icon = document.querySelector('tr[data-row="r4999"] .aui-table-canvas__status')!.getBoundingClientRect();
+    return Math.round(Math.min(cell.right - icon.right, icon.left - cell.left));
+  });
+  expect(room).toBeGreaterThanOrEqual(6);
   await page.getByRole("button", { name: "Previous page" }).click();
   await expect(page.locator(".aui-pager__range")).toHaveText("4,901–4,950 of 5,000");
   await expect(page.locator("tr[data-row]").first()).toHaveAttribute("data-row", "r4900");
