@@ -2,7 +2,7 @@
 // relative to the page (`up` leads to the site's root), so the site works at / and under any folder.
 import { esc, firstSentence, markdown, section } from "./markdown.mjs";
 
-const MARK = `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="3" width="24" height="17" rx="5" fill="#3248f2"/><path d="M7 19v5l6-5z" fill="#3248f2"/><rect x="6" y="8" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="12.6" width="8" height="2.4" rx="1.2" fill="#fff" opacity=".75"/></svg>`;
+const MARK = `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="3" width="24" height="17" rx="5" fill="#1842ef"/><path d="M7 19v5l6-5z" fill="#1842ef"/><rect x="6" y="8" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="12.6" width="8" height="2.4" rx="1.2" fill="#fff" opacity=".75"/></svg>`;
 const ICON = `data:image/svg+xml,${encodeURIComponent(MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}`;
 
 /** Runs before the first paint: the mode the visitor chose, else their system's. */
@@ -42,7 +42,7 @@ function shell(site, { here, title, description, up, body, wide, docs }) {
 <a class="logo" href="${up}">${MARK}Agentic-UI</a><span class="tag">v${esc(site.version)}${site.released ? "" : " · coming soon"}</span>
 <input class="search" id="site-search" type="search" placeholder="Search components" aria-label="Search components" autocomplete="off">
 <button class="plain theme" type="button" aria-label="Theme" popovertarget="site-theme"><i></i><span>Theme</span></button>
-<div id="site-theme" role="group" aria-label="Theme" popover>${THEMES.map(([color, name]) => `<button type="button" data-theme="${color}" aria-pressed="${!color}"><i style="background:${color || "#3248f2"}"></i>${name}</button>`).join("")}</div>
+<div id="site-theme" role="group" aria-label="Theme" popover>${THEMES.map(([color, name]) => `<button type="button" data-theme="${color}" aria-pressed="${!color}"><i style="background:${color || "#1842ef"}"></i>${name}</button>`).join("")}</div>
 <button class="plain" id="site-mode" type="button">Dark</button>
 <a class="plain" href="${esc(site.repo)}">GitHub</a>
 </header>

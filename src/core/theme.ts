@@ -29,11 +29,11 @@ const COLOR_KEYS = /* @__PURE__ */ Object.keys(COLOR_VARS) as ColorKey[];
 
 /** Defaults. LIGHT is mirrored as fallbacks in src/core/base.css (a unit test keeps them equal). */
 export const LIGHT: Record<ColorKey, string> = {
-  primary: "#3248f2", onPrimary: "#ffffff", text: "#121926", textSecondary: "#5b6676", background: "#f8fafc", paper: "#ffffff",
+  primary: "#1842ef", onPrimary: "#ffffff", text: "#121926", textSecondary: "#5b6676", background: "#f8fafc", paper: "#ffffff",
   border: "#e3e8ef", divider: "#e3e8ef", success: "#2e7d32", warning: "#b45309", error: "#d32f2f",
 };
 export const DARK: Record<ColorKey, string> = {
-  primary: "#8b9bff", onPrimary: "#0b1020", text: "#e6e9ef", textSecondary: "#a3adbb", background: "#0b0e13", paper: "#151a21",
+  primary: "#6480f4", onPrimary: "#0b1020", text: "#e6e9ef", textSecondary: "#a3adbb", background: "#0b0e13", paper: "#151a21",
   border: "#2e3540", divider: "#262c35", success: "#5cc77a", warning: "#f5a54a", error: "#f6787a",
 };
 const NEUTRAL = new Set<ColorKey>(["text", "textSecondary", "background", "paper", "border", "divider"]);

@@ -33,7 +33,7 @@ iframe { border: 0; display: block; width: 100%; height: 220px; background: tran
 .plain { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; font-size: 14px; white-space: nowrap; color: var(--text); }
 .top i { flex: none; display: block; width: 14px; height: 14px; border-radius: 50%; }
 .theme { display: inline-flex; align-items: center; gap: 8px; }
-.theme i { background: var(--theme, #3248f2); }
+.theme i { background: var(--theme, #1842ef); }
 #site-theme { position: fixed; inset: auto; width: 150px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); box-shadow: 0 10px 30px rgba(18, 25, 38, .18); }
 #site-theme button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: none; font-size: 14px; text-align: start; }
 #site-theme button:hover { background: var(--side); }
@@ -68,8 +68,8 @@ p { margin: 0 0 12px; max-width: 72ch; }
 .seg button[aria-pressed="true"] { background: var(--soft); color: var(--accent); font-weight: 600; }
 .seg button:focus-visible { outline-offset: -2px; }
 .stage { background: #f8fafc; padding: 26px; color-scheme: light; container-type: inline-size;
-  --paper: #fff; --ink: #121926; --quiet: #5b6472; --rule: #ddd; --on: var(--brand, #3248f2); --bubble: color-mix(in srgb, var(--on) 8%, #fff); }
-.stage[data-mode="dark"] { background: #0d0d0d; color-scheme: dark; --paper: #151515; --ink: #f2f2f2; --quiet: #a8a8a8; --rule: #2a2a2a; --on: color-mix(in srgb, var(--brand, #3248f2) 50%, #fff); --bubble: color-mix(in srgb, var(--brand, #3248f2) 26%, #1c1c1c); }
+  --paper: #fff; --ink: #121926; --quiet: #5b6472; --rule: #ddd; --on: var(--brand, #1842ef); --bubble: color-mix(in srgb, var(--on) 8%, #fff); }
+.stage[data-mode="dark"] { background: #0d0d0d; color-scheme: dark; --paper: #151515; --ink: #f2f2f2; --quiet: #a8a8a8; --rule: #2a2a2a; --on: color-mix(in srgb, var(--brand, #1842ef) 50%, #fff); --bubble: color-mix(in srgb, var(--brand, #1842ef) 26%, #1c1c1c); }
 .duo { display: flex; gap: 12px; justify-content: center; }
 .ic { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 

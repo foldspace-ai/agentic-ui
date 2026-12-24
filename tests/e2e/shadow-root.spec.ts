@@ -16,7 +16,7 @@ test("renders inside a shadow root, themed by the scope around it", async ({ pag
   }));
   expect(look.bg).not.toBe("rgb(255, 255, 255)"); // dark paper
   expect(look.bg).not.toBe("rgba(0, 0, 0, 0)"); // styled at all
-  expect(look.link).not.toBe("rgb(50, 72, 242)"); // the scope's (derived) purple, not the default blue
+  expect(look.link).not.toBe("rgb(24, 66, 239)"); // the scope's (derived) purple, not the default blue
   expect(look.radius).toBe("8px");
   expect(errors).toEqual([]);
 });

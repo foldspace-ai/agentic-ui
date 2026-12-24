@@ -5,7 +5,7 @@
 :where([data-aui-mode="light"]) { color-scheme: light; }
 :where([data-aui-mode="dark"]) {
   color-scheme: dark;
-  --aui-primary: var(--aui-d-primary, #8b9bff);
+  --aui-primary: var(--aui-d-primary, #6480f4);
   --aui-on-primary: var(--aui-d-on-primary, #0b1020);
   --aui-text: var(--aui-d-text, #e6e9ef);
   --aui-text-2: var(--aui-d-text-2, #a3adbb);
@@ -19,7 +19,7 @@
 }
 :where([data-aui-mode="auto"]) {
   color-scheme: light dark;
-  --aui-primary: var(--aui-l-primary, #3248f2);
+  --aui-primary: var(--aui-l-primary, #1842ef);
   --aui-on-primary: var(--aui-l-on-primary, #ffffff);
   --aui-text: var(--aui-l-text, #121926);
   --aui-text-2: var(--aui-l-text-2, #5b6676);
@@ -33,7 +33,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :where([data-aui-mode="auto"]) {
-    --aui-primary: var(--aui-d-primary, #8b9bff);
+    --aui-primary: var(--aui-d-primary, #6480f4);
     --aui-on-primary: var(--aui-d-on-primary, #0b1020);
     --aui-text: var(--aui-d-text, #e6e9ef);
     --aui-text-2: var(--aui-d-text-2, #a3adbb);
@@ -48,7 +48,7 @@
 }
 
 .aui {
-  --k-primary: var(--aui-primary, #3248f2);
+  --k-primary: var(--aui-primary, #1842ef);
   --k-on-primary: var(--aui-on-primary, #ffffff);
   --k-text: var(--aui-text, #121926);
   --k-text-2: var(--aui-text-2, #5b6676);

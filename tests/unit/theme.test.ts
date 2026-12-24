@@ -265,4 +265,8 @@ describe("the text on a light brand color", () => {
     applyTheme(inner, { primary: "#0f766e" });
     expect(inner.style.getPropertyValue("--aui-on-primary")).toBe("#ffffff");
   });
+  it("the default primary is the brand blue, and the dark default is the one worked out from it", () => {
+    expect(LIGHT.primary).toBe("#1842ef");
+    expect(themeVars({ mode: "dark", primary: LIGHT.primary }).vars["--aui-primary"]).toBe(DARK.primary);
+  });
 });

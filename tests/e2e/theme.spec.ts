@@ -45,7 +45,7 @@ test("a theme on one container: purple, 12px corners and its font inside, unchan
   expect(inside.link).toBe("rgb(124, 58, 237)");
   expect(inside.radius).toBe("12px");
   expect(inside.font).toMatch(/^Georgia/);
-  expect(outside.link).toBe("rgb(50, 72, 242)");
+  expect(outside.link).toBe("rgb(24, 66, 239)");
   expect(outside.radius).toBe("6px");
   expect(outside.font).not.toMatch(/Georgia/);
 });
