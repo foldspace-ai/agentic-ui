@@ -58,7 +58,11 @@ for (const react of ["19", "18"]) {
             // Right from the first drawing. (On a server page the server's frame is still beside it then.)
             if (form !== "React on a server page" && await page.evaluate(() => (window as any).switches())) wrong.push(`${where}: drawn twice`);
             if (now?.size !== (width < fullFrom(component) ? "compact" : "full")) wrong.push(`${where}: ${now?.size}`);
-            else if (JSON.stringify(now) !== JSON.stringify(js)) wrong.push(`${where}: ${now.parts.filter((p, i) => p !== js.parts[i])[0] ?? `${now.width}px`}, in JS ${js.parts.filter((p, i) => p !== now.parts[i])[0] ?? `${js.width}px`}`);
+            else if (JSON.stringify(now) !== JSON.stringify(js)) {
+              // The first parts that differ, not only the first one: the card alone doesn't say which part of it grew.
+              const first = (a: Look, b: Look) => a.parts.filter((p, i) => p !== b.parts[i]).slice(0, 6).join("; ") || `${a.width}px`;
+              wrong.push(`${where}: ${first(now, js)}, in JS ${first(js, now)}`);
+            }
           }
         }
       }
