@@ -1,5 +1,13 @@
 # @foldspace_npm/agentic-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- [#13](https://github.com/foldspace-ai/agentic-ui/pull/13) [`fcad904`](https://github.com/foldspace-ai/agentic-ui/commit/fcad904b7be49ff196ddedac70064be8423c6cac) Thanks [@jonataneast](https://github.com/jonataneast)! - `TableCanvas` takes any number of rows. It stopped at 200 and said the rest wouldn't be sent; now it holds, checks and sends them all, and shows 50 on a page with arrows under the rows. The filters, the order, "select all", Review and Submit take the rows of every page, and the arrow keys go on to the next page. `screen()` names the rows of the page that shows, with `page` and `pages`. The `notShownRows` label is gone; `range`, `previous`, `next` and `pages` are new.
+  
+  `FormCanvas` takes any number of sections and fields. It stopped at 8 sections of 16 fields and wrote "and N more" for the rest, which were neither shown nor sent. The `notShown` label is gone.
+
 ## 0.3.0
 
 ### Minor Changes
