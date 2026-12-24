@@ -8,4 +8,4 @@ Fixed: a number that counts up (ReportCanvas, KpiTiles, Chart) could start far b
 
 The default `primary` is now the brand blue `#1842ef` (was `#3248f2`). An app that sets its own `primary` sees no change.
 
-In dark, the default `primary` stays the brand blue `#1842ef` with white text on it; where the primary is text, a line or a focus ring, the default dark uses the lighter `#6480f4` (new CSS variable `--aui-primary-text`). A theme with its own `primary` looks as before.
+In dark, the default `primary` stays the brand blue `#1842ef` with white text on it; where the primary is text, a line or a focus ring, the default dark uses the lighter `#7992f6` (new CSS variable `--aui-primary-text`). A theme with its own `primary` looks as before.

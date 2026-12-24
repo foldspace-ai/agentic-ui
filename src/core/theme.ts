@@ -37,7 +37,7 @@ export const DARK: Record<ColorKey, string> = {
   border: "#2e3540", divider: "#262c35", success: "#5cc77a", warning: "#f5a54a", error: "#f6787a",
 };
 /** The default dark primary as text, a line or a ring: the brand blue is a surface there, too dark to read on the paper. */
-export const DARK_PRIMARY_TEXT = "#6480f4";
+export const DARK_PRIMARY_TEXT = "#7992f6";
 /** The dark text for a primary too light for white. */
 export const INK = "#0b1020";
 const NEUTRAL = new Set<ColorKey>(["text", "textSecondary", "background", "paper", "border", "divider"]);

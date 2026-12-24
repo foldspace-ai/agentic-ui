@@ -271,10 +271,10 @@ describe("the text on a light brand color", () => {
     expect(themeVars({ mode: "dark" }).vars["--aui-on-primary"]).toBe("#ffffff");
   });
 
-  it("as text, the default primary in dark is the lighter blue worked out from it; an app's own primary is its own text color", () => {
+  it("as text, the default primary in dark is the lighter blue of the same hue; an app's own primary is its own text color", () => {
     const text = (theme: Theme) => themeVars(theme).vars;
     expect(text({ mode: "dark" })["--aui-primary-text"]).toBe(DARK_PRIMARY_TEXT);
-    expect(DARK_PRIMARY_TEXT).toBe(themeVars({ mode: "dark", primary: LIGHT.primary }).vars["--aui-primary"]); // readable on the dark paper
+    expect(DARK_PRIMARY_TEXT).toBe("#7992f6"); // the brand blue's hue, light enough to read on the dark paper and on its tinted boxes
     expect(text({ mode: "light" })["--aui-primary-text"]).toBe(LIGHT.primary);
     const own = text({ mode: "dark", primary: "#7c3aed" });
     expect(own["--aui-primary-text"]).toBe(own["--aui-primary"]);

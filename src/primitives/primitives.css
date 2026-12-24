@@ -207,12 +207,12 @@
 .aui[data-size="compact"] .aui-empty__art { grid-row: 1 / span 3; width: 36px; height: 36px; margin: 0; border-radius: var(--k-r-md); }
 .aui[data-size="compact"] .aui-empty > :not(.aui-empty__art) { grid-column: 2; }
 .aui[data-size="compact"] .aui-empty .aui-btn { margin-block-start: 10px; }
-/* The same on a server page that doesn't know its size yet and goes by its width: nothing moves when it comes alive. */
+/* The same on a server page that does not know its size yet and goes by its width: nothing moves when it comes alive. A canvas keeps the large block. */
 @container (width < 640px) {
-  :where(.aui-ssr:not([data-size])) .aui-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; justify-items: start; text-align: start; padding: 4px 0; }
-  :where(.aui-ssr:not([data-size])) .aui-empty__art { grid-row: 1 / span 3; width: 36px; height: 36px; margin: 0; border-radius: var(--k-r-md); }
-  :where(.aui-ssr:not([data-size])) .aui-empty > :not(.aui-empty__art) { grid-column: 2; }
-  :where(.aui-ssr:not([data-size])) .aui-empty .aui-btn { margin-block-start: 10px; }
+  :where(.aui-ssr:not([data-size], .aui-article, .aui-code, .aui-custom, .aui-form-canvas, .aui-onboarding, .aui-report, .aui-table-canvas)) .aui-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; justify-items: start; text-align: start; padding: 4px 0; }
+  :where(.aui-ssr:not([data-size], .aui-article, .aui-code, .aui-custom, .aui-form-canvas, .aui-onboarding, .aui-report, .aui-table-canvas)) .aui-empty__art { grid-row: 1 / span 3; width: 36px; height: 36px; margin: 0; border-radius: var(--k-r-md); }
+  :where(.aui-ssr:not([data-size], .aui-article, .aui-code, .aui-custom, .aui-form-canvas, .aui-onboarding, .aui-report, .aui-table-canvas)) .aui-empty > :not(.aui-empty__art) { grid-column: 2; }
+  :where(.aui-ssr:not([data-size], .aui-article, .aui-code, .aui-custom, .aui-form-canvas, .aui-onboarding, .aui-report, .aui-table-canvas)) .aui-empty .aui-btn { margin-block-start: 10px; }
 }
 
 /* Error */

@@ -6,7 +6,7 @@
 :where([data-aui-mode="dark"]) {
   color-scheme: dark;
   --aui-primary: var(--aui-d-primary, #1842ef);
-  --aui-primary-text: var(--aui-d-primary-text, var(--aui-d-primary, #6480f4));
+  --aui-primary-text: var(--aui-d-primary-text, var(--aui-d-primary, #7992f6));
   --aui-on-primary: var(--aui-d-on-primary, #ffffff);
   --aui-text: var(--aui-d-text, #e6e9ef);
   --aui-text-2: var(--aui-d-text-2, #a3adbb);
@@ -36,7 +36,7 @@
 @media (prefers-color-scheme: dark) {
   :where([data-aui-mode="auto"]) {
     --aui-primary: var(--aui-d-primary, #1842ef);
-  --aui-primary-text: var(--aui-d-primary-text, var(--aui-d-primary, #6480f4));
+  --aui-primary-text: var(--aui-d-primary-text, var(--aui-d-primary, #7992f6));
     --aui-on-primary: var(--aui-d-on-primary, #ffffff);
     --aui-text: var(--aui-d-text, #e6e9ef);
     --aui-text-2: var(--aui-d-text-2, #a3adbb);
@@ -53,7 +53,7 @@
 .aui {
   --k-primary: var(--aui-primary, #1842ef);
   /* The primary as text, a line or a ring: the same color, except on the default dark, where the brand blue is too dark to read. */
-  --k-primary-text: var(--aui-primary-text, var(--k-primary-text));
+  --k-primary-text: var(--aui-primary-text, var(--k-primary));
   --k-on-primary: var(--aui-on-primary, #ffffff);
   --k-text: var(--aui-text, #121926);
   --k-text-2: var(--aui-text-2, #5b6676);

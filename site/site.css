@@ -5,7 +5,7 @@
   color-scheme: light;
 }
 :root[data-mode="dark"] {
-  --bg: #151515; --side: #0d0d0d; --line: #2a2a2a; --text: #e0e0e0; --dim: #a8a8a8; --accent: #6480f4; --soft: #1c1c1c;
+  --bg: #151515; --side: #0d0d0d; --line: #2a2a2a; --text: #e0e0e0; --dim: #a8a8a8; --accent: #7992f6; --soft: #1c1c1c;
   --code: #0d0d0d; --stage: #1c1c1c;
   color-scheme: dark;
 }
