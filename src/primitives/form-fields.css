@@ -4,7 +4,6 @@
 .aui-formcard .aui-card__sub { font-size: .96em; }
 /* Its last line and the bar's are one. */
 .aui-formrows { margin: 0 calc(-1 * var(--k-pad)) -1px; border-block: 1px solid var(--k-divider); }
-.aui-formrows .aui-more__list { margin: 0; padding: 0; }
 .aui-formrows ul { list-style: none; margin: 0; padding: 0; }
 .aui-formrow {
   appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(34px, var(--k-target)); margin: 0; padding: 5px var(--k-pad);

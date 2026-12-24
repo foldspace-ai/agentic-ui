@@ -97,7 +97,7 @@ const PAGES = [
   { path: "minimal", root: ".aui-kpi[data-state=ready]", live: ".aui-kpi__tile", count: 3 },
   { path: "long-numbers", root: ".aui-kpi[data-state=ready]", live: LIVE_TILE, count: 4 },
   { path: "confirm", root: ".aui-confirm[data-state=ready]", live: ".aui-confirm__row", count: 3 },
-  // 8 changes: in a chat the first 5 and "Show all 8".
+  // 8 changes: in a chat the first 5, and arrows to the rest.
   { path: "confirm-long", root: ".aui-confirm[data-state=ready]", live: ".aui-confirm[data-state=ready] .aui-confirm__row", count: 8, compact: 5 },
   { path: "confirm-long-rtl", root: ".aui-confirm[data-state=ready]", live: ".aui-confirm[data-state=ready] .aui-confirm__row", count: 3 },
   // 200% zoom: the card is half as wide as the window, a chat's.

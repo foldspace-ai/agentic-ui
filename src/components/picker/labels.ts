@@ -1,4 +1,3 @@
-import { NOT_SHOWN, SHOW_ALL, SHOW_LESS } from "../../primitives/ShowMore.ts";
 
 /** Every word Picker shows or reads out (English defaults). "{name}" placeholders; a function works too. */
 export const pickerLabels = {
@@ -24,12 +23,8 @@ export const pickerLabels = {
   found: "{count} of {total} options",
   /** No option matches the search. */
   noMatch: "Nothing matches “{query}”.",
-  /** The button under the first options. {total} */
-  showAll: SHOW_ALL,
-  /** The same button while all options show. */
-  showLess: SHOW_LESS,
   /** Options past the maximum. {count} */
-  notShown: NOT_SHOWN,
+  notShown: "and {count} more",
   /** With data.other: the button (data.other.label wins), and over the field it opens (data.other.question wins). */
   other: "None of these",
   otherQuestion: "What would you like instead?",

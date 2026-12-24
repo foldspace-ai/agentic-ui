@@ -54,11 +54,11 @@ export {
 } from "./primitives/index.ts";
 // The larger parts: each has its own words, states and styles.
 export {
-  BeforeAfter, CanvasCard, Combobox, DateRange, DownloadButton, FileDrop, Pager, Receipt, SearchField, ShowMore, Tabs, toCsv,
+  BeforeAfter, CanvasCard, Combobox, DateRange, DownloadButton, FileDrop, Pager, Receipt, SearchField, Tabs, toCsv,
 } from "./primitives/index.ts";
 export type {
   BeforeAfterProps, CanvasCardProps, Change, ComboboxOption, ComboboxProps, CsvColumn, DateRangeProps, DateRangeValue, DownloadButtonProps,
-  FileDropProps, FileRow, FilesFrom, PagerProps, ReceiptLink, ReceiptProps, ReceiptStatus, SearchFieldProps, ShowMoreProps, TabItem, TabsProps,
+  FileDropProps, FileRow, FilesFrom, PagerProps, ReceiptLink, ReceiptProps, ReceiptStatus, SearchFieldProps, TabItem, TabsProps,
 } from "./primitives/index.ts";
 export type {
   ButtonProps, CardProps, CheckboxProps, ChipProps, EmptyStateProps, ErrorStateLabels, ErrorStateProps, FieldProps,

@@ -16,7 +16,7 @@ const common = { bundle: true, target: "es2022", legalComments: "none", logLevel
 // stay in the source: this CSS also ships as text in ./inline and the CDN scripts, where every byte counts.
 const rules = (f) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\n/gm, "").trim();
 const componentCss = readdirSync("src/components").sort().map((d) => join("src/components", d, "styles.css")).filter(existsSync);
-// The larger parts (ShowMore, SearchField, …) have a stylesheet of their own next to them.
+// The larger parts (SearchField, FileDrop, …) have a stylesheet of their own next to them.
 const partCss = readdirSync("src/primitives").sort().filter((f) => f.endsWith(".css") && f !== "primitives.css").map((f) => join("src/primitives", f));
 const css = ["src/core/base.css", "src/primitives/primitives.css", ...partCss, ...componentCss].map(rules).join("\n");
 // Then, outside the layer, the guard against the host page's global element rules (src/core/guard.css explains it).

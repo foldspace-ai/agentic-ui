@@ -1,4 +1,3 @@
-import { NOT_SHOWN, SHOW_ALL, SHOW_LESS } from "../../primitives/ShowMore.ts";
 
 /** Every word DataTable shows or reads out (English defaults). "{name}" placeholders; a function works too. */
 export const tableLabels = {
@@ -20,12 +19,8 @@ export const tableLabels = {
   noRows: "No rows",
   /** An empty cell, for a screen reader (it shows a dash). */
   none: "None",
-  /** The button under the first rows. {total} */
-  showAll: SHOW_ALL,
-  /** The same button while all rows show. */
-  showLess: SHOW_LESS,
   /** Rows past the maximum. {count} */
-  notShown: NOT_SHOWN,
+  notShown: "and {count} more",
   /** Columns past the maximum. {count} */
   moreColumns: ({ count }: { count: number }) => (count === 1 ? "and 1 more column" : `and ${count} more columns`),
   /** With data.csv: the button (data.csv.label wins), what is read out once the file is there, and what shows when it failed. {name} */

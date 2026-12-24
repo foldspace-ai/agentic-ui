@@ -18,10 +18,6 @@ export const confirmLabels = {
   seeAll: "See every page to confirm",
   /** The same line once they were. {total} */
   sawAll: "You saw all {total}",
-  /** Under a long list of changes. {total} */
-  showAll: "Show all {total}",
-  /** The same button while the whole list shows. */
-  showLess: "Show less",
   /** Changes past the maximum. {count} */
   notShown: "and {count} more",
   /** The tag on a removed row (data.removedLabel wins). */

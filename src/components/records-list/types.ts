@@ -57,10 +57,10 @@ export interface RecordsListData {
    * there are.
    */
   total?: number;
-  /** What the rows are, in the plural, for "Show all 12 deals". Default: "records". */
+  /** What the rows are, in the plural, for "Open all 12 deals". Default: "records". */
   noun?: string;
   /**
-   * Where "Show all" goes. Without it, it is a button when the app passes onShowAll, and not there otherwise.
+   * Where "Open all" goes. Without it, it is a button when the app passes onShowAll, and not there otherwise.
    * @format safe-url
    */
   allHref?: string;
@@ -80,6 +80,6 @@ export interface RecordsListProps extends BaseProps<RecordsListData> {
   classNames?: Partial<Record<RecordsListPart, string>>;
   /** A row was clicked, with its record. Cancelable: return false (or preventDefault() on aui-record-click) to open it yourself. */
   onRecordClick?(detail: { record: ListRecord }): void | false;
-  /** "Show all" was clicked. Cancelable: return false (or preventDefault() on aui-show-all) to stay on the page. */
+  /** "Open all" was clicked. Cancelable: return false (or preventDefault() on aui-show-all) to stay on the page. */
   onShowAll?(detail: { href?: string }): void | false;
 }

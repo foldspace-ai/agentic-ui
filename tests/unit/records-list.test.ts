@@ -66,9 +66,9 @@ describe("RecordsList", () => {
     expect(ev.defaultPrevented).toBe(true);
   });
 
-  it("Show all: only when there are more and somewhere to go; its click is cancelable", () => {
+  it("Open all: only when there are more and somewhere to go; its click is cancelable", () => {
     const all = (props: object) => mount({ data: data(), ...props }).el.querySelector(".aui-records__showAll");
-    expect(all({})!.textContent).toBe("Show all 12 deals");
+    expect(all({})!.textContent).toBe("Open all 12 deals");
     expect(all({})!.getAttribute("href")).toBe("/deals?closing=this-month");
     expect(all({ data: { ...data(), total: 5 } })).toBeNull();
     expect(all({ data: plain() })).toBeNull();
@@ -93,7 +93,7 @@ describe("RecordsList", () => {
   });
 
   const many = (n: number, more: object = {}): RecordsListData => ({ title: "T", records: Array.from({ length: n }, (_, i) => ({ id: `${i}`, title: `R${i}` })), ...more });
-  it("40 records: a chat shows 5 on a page with arrows and no \"Show all\" in place; a page shows them all", () => {
+  it("40 records: a chat shows 5 on a page with arrows and no \"Open all\" in place; a page shows them all", () => {
     const { el, handle } = mount({ data: many(40), size: "compact" });
     const next = () => el.querySelector<HTMLElement>(".aui-pager__next")!;
     const titles = () => text(el, ".aui-records__recordTitle");
@@ -115,7 +115,7 @@ describe("RecordsList", () => {
     });
     expect(text(mount({ data: many(5, { total: 12 }) }).el, ".aui-pages__rest")).toEqual(["and 7 more"]);
     const { el } = mount({ data: many(20, { total: 120, allHref: "/all" }), size: "compact" });
-    expect([text(el, ".aui-pages__rest"), text(el, ".aui-pager [role=status]"), text(el, ".aui-records__showAll"), text(el, ".aui-records__footnote")]).toEqual([[], ["1–5 of 20"], ["Show all 120 records"], ["20 of 120"]]);
+    expect([text(el, ".aui-pages__rest"), text(el, ".aui-pager [role=status]"), text(el, ".aui-records__showAll"), text(el, ".aui-records__footnote")]).toEqual([[], ["1–5 of 20"], ["Open all 120 records"], ["20 of 120"]]);
   });
 
   it("tells the agent which records show, by id", () => {

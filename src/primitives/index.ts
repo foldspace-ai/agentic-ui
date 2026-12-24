@@ -21,7 +21,6 @@ export { ProgressBar, type ProgressBarProps } from "./ProgressBar.ts";
 export { Receipt, type ReceiptLink, type ReceiptProps, type ReceiptStatus } from "./Receipt.ts";
 export { SearchField, SEARCH_FIELD_LABELS, type SearchFieldProps } from "./SearchField.ts";
 export { Select, type SelectProps } from "./Select.ts";
-export { ShowMore, SHOW_MORE_LABELS, type ShowMoreProps } from "./ShowMore.ts";
 export { Skeleton, bone, skeletonActions, skeletonFields, skeletonLines, skeletonRows, skeletonTiles } from "./Skeleton.ts";
 export { Sparkline } from "./Sparkline.ts";
 export { Spinner } from "./Spinner.ts";

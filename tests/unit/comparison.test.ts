@@ -342,7 +342,7 @@ describe("Comparison, words, languages and bad data", () => {
     const el = host();
     Comparison.mount(el, {
       data: { ...plans(), chooseLabel: undefined, cancelLabel: undefined }, theme: { motion: "none" }, locale: "de-DE", dir: "rtl",
-      labels: { choose: "Take", cancel: "Neither", best: "top", showAll: (p) => `${p?.total} rows`, none: "absent", onlyDifferences: "Differences" },
+      labels: { choose: "Take", cancel: "Neither", best: "top", none: "absent", onlyDifferences: "Differences" },
     });
     expect(el.querySelector("[dir=rtl]")).not.toBeNull();
     expect(cells(el, "Storage")[2]).toBe("1.000 GB, top");

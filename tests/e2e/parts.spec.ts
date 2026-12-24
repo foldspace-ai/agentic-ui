@@ -108,17 +108,3 @@ test("SearchField: the button to clear is there only with text in the field, and
   expect(await calls(page)).toEqual(["a", "ab", "", "c", ""]);
 });
 
-test("ShowMore: opened by keyboard it scrolls in itself, what is under it stays in view, and closes again", async ({ page }) => {
-  await openPart(page, PARTS.ShowMore!.closed!);
-  const button = page.getByRole("button", { name: "Show all 24" });
-  const before = (await page.locator("#after").boundingBox())!.y;
-  await button.focus();
-  await page.keyboard.press("Enter");
-  const list = page.getByRole("group", { name: "Materials" });
-  await expect(page.locator("#app li")).toHaveCount(24);
-  expect(await list.evaluate((el) => ({ height: el.clientHeight, scrolls: el.scrollHeight > el.clientHeight }))).toEqual({ height: 320, scrolls: true });
-  await expect(page.getByRole("button", { name: "Show less" })).toBeFocused();
-  expect((await page.locator("#after").boundingBox())!.y - before).toBeLessThanOrEqual(320);
-  await page.keyboard.press("Space");
-  await expect(page.locator("#app li")).toHaveCount(5);
-});

@@ -9,3 +9,5 @@ Fixed: a number that counts up (ReportCanvas, KpiTiles, Chart) could start far b
 The default `primary` is now the brand blue `#1842ef` (was `#3248f2`). An app that sets its own `primary` sees no change.
 
 In dark, the default `primary` stays the brand blue `#1842ef` with white text on it; where the primary is text, a line or a focus ring, the default dark uses the lighter `#7992f6` (new CSS variable `--aui-primary-text`). A theme with its own `primary` looks as before.
+
+Removed, with nothing kept for compatibility: the `ShowMore` part and its `ShowMoreProps`, and the `showAll` and `showLess` labels of the cards that turn pages now. `RecordsList` keeps `showAll` for its link to the app, and its default text is "Open all {total} {noun}".

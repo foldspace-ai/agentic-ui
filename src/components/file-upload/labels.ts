@@ -31,9 +31,6 @@ export const fileUploadLabels = {
   remove: "Remove {name}",
   cancelFile: "Cancel {name}",
   retryFile: "Try {name} again",
-  /** Under the first files, when there are more. {total} */
-  showAll: "Show all {total}",
-  showLess: "Show less",
   /** Beside the buttons: uploaded so far {count} {total}; all of them {count}; and how many can't be used {count}. */
   readyOf: "{count} of {total} ready",
   readyCount: "{count} ready",

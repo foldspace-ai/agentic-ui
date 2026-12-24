@@ -45,7 +45,6 @@ export default [
   app({ name: "DateRange alone", path: "dist/index.js", import: "{ DateRange }", limit: "3.5 kB" }),
   app({ name: "Tabs alone", path: "dist/index.js", import: "{ Tabs }", limit: "3.3 kB" }),
   app({ name: "Pager alone", path: "dist/index.js", import: "{ Pager }", limit: "4.8 kB" }),
-  app({ name: "ShowMore alone", path: "dist/index.js", import: "{ ShowMore }", limit: "2.4 kB" }),
   app({ name: "BeforeAfter alone", path: "dist/index.js", import: "{ BeforeAfter }", limit: "4.2 kB" }),
   app({ name: "FileDrop alone", path: "dist/index.js", import: "{ FileDrop }", limit: "5.5 kB" }),
   app({ name: "DownloadButton alone", path: "dist/index.js", import: "{ DownloadButton }", limit: "4.4 kB" }),

@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { innerScroll, axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
-test("keyboard: Tab goes row by row to Show all, with a ring; Enter and Space open a row the app opens itself", async ({ page, browserName }) => {
+test("keyboard: Tab goes row by row to Open all, with a ring; Enter and Space open a row the app opens itself", async ({ page, browserName }) => {
   const data = { title: "Deals", total: 9, records: [{ id: "a", title: "First" }, { id: "b", title: "Second" }] };
   await open(page, "RecordsList", { data }, { on: ["onRecordClick", "onShowAll"] });
   const rows = page.locator(".aui-records__row");
