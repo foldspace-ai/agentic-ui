@@ -9,7 +9,7 @@ import { validate } from "../../src/index.ts";
 // @ts-expect-error: a plain .mjs script
 import { buildSite } from "../../scripts/build-site.mjs";
 // @ts-expect-error: a plain .mjs module
-import { firstSentence, markdown, section } from "../../site/markdown.mjs";
+import { blocks, firstSentence, markdown, section } from "../../site/markdown.mjs";
 
 const json = JSON.parse(readFileSync("dist/components.json", "utf8"));
 const dirs = readdirSync("src/components").filter((d) => existsSync(join("src/components", d, "index.ts")));
@@ -78,6 +78,11 @@ describe("the pages", () => {
     }
     expect(html).toContain('<h2 id="actions">One action or several</h2>');
     expect(html).not.toMatch(/\*\*|\n- /);
+  });
+
+  it("a guide's lists and code: code keeps its empty lines and is never read as HTML", () => {
+    expect(blocks("One.\n\n- a\n- **b**\n\n```js\nif (a < b) {\n\n  go();\n}\n```\n\n1. c", "Steps")).toBe(
+      '<p>One.</p>\n<ul><li>a</li><li><b>b</b></li></ul>\n<div class="code"><pre tabindex="0" role="region" aria-label="Steps">if (a &lt; b) {\n\n  go();\n}</pre></div>\n<ol><li>c</li></ol>');
   });
 
   it("every page links to every component and says which page it is", () => {

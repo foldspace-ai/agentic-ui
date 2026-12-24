@@ -145,7 +145,7 @@ export function choose(site) {
 <p class="lead">What the user says, the component to use, and why. Read it all before you choose: people say "who owes us money", not "table".</p>
 ${blocks(intro.trim().split(/\n{2,}/).slice(1).join("\n\n"))}
 <h2 id="actions">One action or several</h2>
-${blocks(part("One action or several"))}
+${blocks(part("One action or several"), "One action or several")}
 ${GROUPS.map(([name, has]) => [name, site.components.filter(has)]).filter(([, list]) => list.length).map(([name, list]) => `<h2>${esc(name)}</h2>
 <div class="scroll cases" role="region" aria-label="${esc(name)}" tabindex="0"><table><thead><tr><th scope="col">The user says</th><th scope="col">Use</th><th scope="col">Why</th><th scope="col">Not</th></tr></thead><tbody>
 ${list.flatMap((c) => c.bestPractices.examples.map((e) => `<tr><td>“${esc(e.ask)}”</td><td><a href="${up(`${c.id}/#${e.id}`)}">${c.name}</a></td><td>${esc(e.why)}</td><td><b>${esc(e.not.name)}</b>: ${esc(e.not.why)}</td></tr>`)).join("\n")}
