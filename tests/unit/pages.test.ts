@@ -94,6 +94,8 @@ describe("Pages", () => {
       draw({ page: 1 });
       keepPageHeight(box, hold);
       expect(list().style.minHeight).toBe("");
+      // And nothing was measured: asking for a height there makes Safari lay the rows out for a width that is about to change, and keep it.
+      expect(tall).not.toHaveBeenCalled();
       tall.mockReturnValue(423); // settled
       box.dispatchEvent(new Event("input", { bubbles: true }));
       draw({ page: 3 });
@@ -108,9 +110,10 @@ describe("Pages", () => {
       const { box, list, draw } = show({ hold, page: 1 });
       tall.mockReturnValue(205);
       keepPageHeight(box, hold);
+      box.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true })); // the user is in it
+      keepPageHeight(box, hold);
       expect(hold.height).toBe(205);
       tall.mockReturnValue(289); // the same page, in a narrower card
-      box.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
       draw({ page: 3 });
       expect(list().style.minHeight).toBe("289px");
     } finally { tall.mockRestore(); }

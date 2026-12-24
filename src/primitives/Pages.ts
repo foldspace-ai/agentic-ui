@@ -114,7 +114,9 @@ export function keepPageHeight(root: ParentNode, hold: { height?: number }, late
   const read = () => {
     const list = root.querySelector<HTMLElement>(".aui-pages__list");
     if (list) live.set(hold, list);
-    if (!list?.hasAttribute("data-full")) return;
+    // Not before the user is in the card: nothing is kept until then, and reading a height forces a layout while the card
+    // may still be finding its width (Safari then keeps the rows wrapped for the old width).
+    if (!list?.hasAttribute("data-full") || !used.has(hold)) return;
     const tall = list.offsetHeight;
     if (tall > (hold.height ?? 0)) hold.height = tall;
   };
