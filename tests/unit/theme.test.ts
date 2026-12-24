@@ -1,6 +1,6 @@
 // The theme engine.
 import { describe, expect, it } from "vitest";
-import { applyTheme, COLOR_VARS, DARK, LIGHT, themeVars, type Theme } from "../../src/core/theme.ts";
+import { applyTheme, COLOR_VARS, DARK, DARK_PRIMARY_TEXT, INK, LIGHT, themeVars, type Theme } from "../../src/core/theme.ts";
 import { captureWarnings, contrast } from "./helpers.ts";
 
 const v = (el: HTMLElement, name: string) => el.style.getPropertyValue(name).trim();
@@ -160,7 +160,7 @@ describe("theme.dark: the exact dark colors", () => {
     const on = (theme: Theme) => themeVars({ mode: "dark", ...theme }).vars["--aui-on-primary"]!;
     expect(on({ primary: "#ffffff", onPrimary: "#000000", dark: { primary: "#222222", onPrimary: "#eeeeee" } })).toBe("#eeeeee");
     expect(on({ primary: "#ffeb3b", onPrimary: "#000000", dark: { primary: "#1a237e" } })).toBe("#ffffff");
-    expect(on({ primary: "#1a237e", onPrimary: "#ffffff", dark: { primary: "#ffeb3b" } })).toBe(DARK.onPrimary);
+    expect(on({ primary: "#1a237e", onPrimary: "#ffffff", dark: { primary: "#ffeb3b" } })).toBe(INK);
     expect(on({ dark: { primary: "#1a237e" } })).toBe("#ffffff");
     expect(on({ onPrimary: "#ffffff" }), "on the default dark primary").toBe(DARK.onPrimary);
     expect(on({})).toBe(DARK.onPrimary);
@@ -173,7 +173,7 @@ describe("theme.dark: the exact dark colors", () => {
     applyTheme(outer, { mode: "dark", dark: { paper: "#000000", primary: "#ff0000" } });
     applyTheme(inner, { dark: { primary: "#00ff00" } });
     expect(v(inner, "--aui-primary")).toBe("#00ff00");
-    expect(v(inner, "--aui-on-primary")).toBe(DARK.onPrimary);
+    expect(v(inner, "--aui-on-primary")).toBe(INK);
     expect(v(inner, "--aui-paper"), "comes from the outer scope").toBe("");
     const auto = document.createElement("div"), child = document.createElement("div");
     auto.append(child);
@@ -244,7 +244,7 @@ describe("an app's own CSS variables as colors", () => {
   it("another dark primary doesn't get the light onPrimary: only a primary used in both modes keeps it", () => {
     const on = (theme: Theme) => themeVars({ mode: "dark", ...theme }).vars["--aui-on-primary"]!;
     expect(on({ ...pair, dark: { primary: "var(--night)" } })).toMatch(/^color\(from var\(--night\) /);
-    expect(on({ ...pair, dark: { primary: "#ffeb3b" } })).toBe(DARK.onPrimary);
+    expect(on({ ...pair, dark: { primary: "#ffeb3b" } })).toBe(INK);
     expect(on({ ...pair, dark: { primary: "var(--night)", onPrimary: "var(--on-night)" } })).toBe("var(--on-night)");
   });
 });
@@ -265,8 +265,23 @@ describe("the text on a light brand color", () => {
     applyTheme(inner, { primary: "#0f766e" });
     expect(inner.style.getPropertyValue("--aui-on-primary")).toBe("#ffffff");
   });
-  it("the default primary is the brand blue, and the dark default is the one worked out from it", () => {
+  it("the default primary is the brand blue in both modes, with white text on it", () => {
     expect(LIGHT.primary).toBe("#1842ef");
-    expect(themeVars({ mode: "dark", primary: LIGHT.primary }).vars["--aui-primary"]).toBe(DARK.primary);
+    expect(DARK.primary).toBe("#1842ef");
+    expect(themeVars({ mode: "dark" }).vars["--aui-on-primary"]).toBe("#ffffff");
+  });
+
+  it("as text, the default primary in dark is the lighter blue worked out from it; an app's own primary is its own text color", () => {
+    const text = (theme: Theme) => themeVars(theme).vars;
+    expect(text({ mode: "dark" })["--aui-primary-text"]).toBe(DARK_PRIMARY_TEXT);
+    expect(DARK_PRIMARY_TEXT).toBe(themeVars({ mode: "dark", primary: LIGHT.primary }).vars["--aui-primary"]); // readable on the dark paper
+    expect(text({ mode: "light" })["--aui-primary-text"]).toBe(LIGHT.primary);
+    const own = text({ mode: "dark", primary: "#7c3aed" });
+    expect(own["--aui-primary-text"]).toBe(own["--aui-primary"]);
+    expect(text({ mode: "dark", dark: { primary: "#00ff00" } })["--aui-primary-text"]).toBe("#00ff00");
+    const auto = text({ mode: "auto" });
+    expect(auto["--aui-l-primary-text"]).toBe(LIGHT.primary);
+    expect(auto["--aui-d-primary-text"]).toBe(DARK_PRIMARY_TEXT);
+    expect(text({ radius: 8 })["--aui-primary-text"]).toBeUndefined(); // a theme with no color says nothing about it
   });
 });

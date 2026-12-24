@@ -40,7 +40,7 @@ aui-kpi-tiles { display: block; width: 100%; width: -webkit-fill-available; widt
 .aui-kpi__delta[data-tone="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); background: color-mix(in srgb, var(--k-error) 12%, var(--k-paper)); }
 .aui-kpi__delta[data-tone="flat"] { color: var(--k-text-2); background: var(--k-hover); }
 .aui-kpi__vs { font-size: .86em; color: var(--k-text-2); }
-.aui-kpi__sparkline { display: block; width: calc(100% + 2 * var(--k-pad)); height: 28px; margin: auto calc(-1 * var(--k-pad)) 0; color: var(--k-primary); overflow: hidden; }
+.aui-kpi__sparkline { display: block; width: calc(100% + 2 * var(--k-pad)); height: 28px; margin: auto calc(-1 * var(--k-pad)) 0; color: var(--k-primary-text); overflow: hidden; }
 /* The trend is at the bottom of its tile: on one height in a row, however many lines the changes take. */
 .aui-kpi__row:has(+ .aui-kpi__sparkline) { margin-block-end: 2px; }
 .aui-kpi__tile[data-tone="bad"] .aui-kpi__sparkline { color: var(--k-error); }

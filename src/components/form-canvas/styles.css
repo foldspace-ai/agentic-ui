@@ -4,11 +4,11 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 .aui-form-canvas__page { flex: 1 0 auto; min-height: 100%; display: flex; flex-direction: column; background: var(--k-paper); }
 .aui-form-canvas__wrap { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 32px; }
 .aui-form-canvas__top { margin-block-end: 20px; }
-.aui-form-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-form-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary-text); }
 .aui-form-canvas__top > .aui-form-canvas__title { margin: 12px 0 6px; font-size: 1.5em; font-weight: 650; letter-spacing: -0.022em; line-height: 1.2; overflow-wrap: anywhere; }
 .aui-form-canvas__intro { margin: 0; color: var(--k-text-2); max-width: 60ch; overflow-wrap: anywhere; }
 .aui-form-canvas__note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 16px 0 0; padding: 10px 12px; border-radius: var(--k-r-md); background: var(--k-tint); font-size: .93em; }
-.aui-form-canvas__note > .aui-icon { color: var(--k-primary); }
+.aui-form-canvas__note > .aui-icon { color: var(--k-primary-text); }
 .aui-form-canvas__note > span:not(.aui-btn) { flex: 1; min-width: 180px; }
 .aui-form-canvas__review { min-height: max(28px, var(--k-target) * 3 - 88px); font-weight: 600; }
 
@@ -32,7 +32,7 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 
 .aui-form-canvas__ring { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
 .aui-form-canvas__track { stroke: var(--k-divider); }
-.aui-form-canvas__arc { stroke: var(--k-primary); transition: stroke-dasharray .4s var(--k-ease); }
+.aui-form-canvas__arc { stroke: var(--k-primary-text); transition: stroke-dasharray .4s var(--k-ease); }
 .aui-form-canvas__ring[data-state="done"] { background: var(--k-success); color: var(--k-paper); }
 .aui-form-canvas__ring[data-state="bad"] { color: var(--k-error); }
 .aui-form-canvas__ring[data-state="optional"] { border: 1.5px dashed var(--k-border); }
@@ -77,7 +77,7 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 .aui-form-canvas__attention { display: inline-flex; align-items: center; gap: 4px; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); font-weight: 500; }
 .aui-form-canvas__shared { display: inline-flex; align-items: center; gap: 6px; }
 .aui-form-canvas__shared::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k-success); }
-.aui-form-canvas__progress svg { display: block; stroke: var(--k-primary); }
+.aui-form-canvas__progress svg { display: block; stroke: var(--k-primary-text); }
 .aui-form-canvas__progress[data-full] svg { stroke: var(--k-success); }
 .aui-form-canvas__progress:dir(rtl) svg { scale: -1 1; }
 

@@ -25,7 +25,7 @@ export default [
   app({ name: "RecordsList from \".\" (production)", path: "dist/index.js", import: "{ RecordsList }", limit: "16.1 kB" }),
   app({ name: "DataTable from \".\" (production)", path: "dist/index.js", import: "{ DataTable }", limit: "17.7 kB" }),
   app({ name: "Timeline from \".\" (production)", path: "dist/index.js", import: "{ Timeline }", limit: "17.2 kB" }),
-  app({ name: "JobProgress from \".\" (production)", path: "dist/index.js", import: "{ JobProgress }", limit: "19.5 kB" }),
+  app({ name: "JobProgress from \".\" (production)", path: "dist/index.js", import: "{ JobProgress }", limit: "19.7 kB" }),
   app({ name: "Chart from \".\" (production)", path: "dist/index.js", import: "{ Chart }", limit: "21.2 kB" }),
   app({ name: "FormApproval from \".\" (production)", path: "dist/index.js", import: "{ FormApproval }", limit: "29.6 kB" }),
   app({ name: "Wizard from \".\" (production)", path: "dist/index.js", import: "{ Wizard }", limit: "31.6 kB" }),

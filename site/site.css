@@ -1,11 +1,11 @@
 /* The site's own look. The components bring theirs: they live in frames. */
 :root {
-  --bg: #fff; --side: #f8fafc; --line: #ddd; --text: #1e1e1e; --dim: #5b6472; --accent: #1842ef; --on-accent: #fff; --soft: #e3ebf6;
+  --bg: #fff; --side: #f8fafc; --line: #ddd; --text: #1e1e1e; --dim: #5b6472; --accent: #1842ef; --fill: #1842ef; --on-fill: #fff; --soft: #e3ebf6;
   --code: #0f1420; --on-code: #dbe2ee; --stage: #eceff1; --top: 60px;
   color-scheme: light;
 }
 :root[data-mode="dark"] {
-  --bg: #151515; --side: #0d0d0d; --line: #2a2a2a; --text: #e0e0e0; --dim: #a8a8a8; --accent: #8fb3ff; --on-accent: #0d0d0d; --soft: #383838;
+  --bg: #151515; --side: #0d0d0d; --line: #2a2a2a; --text: #e0e0e0; --dim: #a8a8a8; --accent: #6480f4; --soft: #1c1c1c;
   --code: #0d0d0d; --stage: #1c1c1c;
   color-scheme: dark;
 }
@@ -21,7 +21,7 @@ code, pre { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
 iframe { border: 0; display: block; width: 100%; height: 220px; background: transparent; }
 
 /* The top bar and the pages at the side */
-.skip { position: absolute; top: 10px; left: 10px; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.skip { position: absolute; top: 10px; left: 10px; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--fill); color: var(--on-fill); }
 .skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; height: var(--top); padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); white-space: nowrap; }
@@ -148,7 +148,7 @@ main .stage.full { position: fixed; inset: 0; z-index: 20; padding: 0; }
 .stage[data-at="component"] .talk { padding: 0; overflow: visible; }
 .stage[data-at="component"] .slot { margin: 0; }
 .width { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); }
-.width input { width: 120px; accent-color: var(--accent); }
+.width input { width: 120px; accent-color: var(--fill); }
 .width output { min-width: 50px; font-variant-numeric: tabular-nums; }
 /* As high as its line before the line is there: the page doesn't move when it comes. */
 .knows { max-width: none; margin: 0; padding: 9px 18px; min-height: 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
@@ -184,7 +184,7 @@ td:first-child { white-space: nowrap; }
 .hero h1 { font-size: clamp(32px, 4vw, 46px); }
 .install { display: inline-flex; background: var(--code); color: var(--on-code); border-radius: 10px; padding: 11px 16px; margin: 10px 0 16px; max-width: 100%; overflow: auto; }
 .install code { white-space: nowrap; }
-.go { display: inline-block; background: var(--accent); color: var(--on-accent); padding: 9px 18px; border-radius: 9px; font-weight: 600; margin-right: 8px; }
+.go { display: inline-block; background: var(--fill); color: var(--on-fill); padding: 9px 18px; border-radius: 9px; font-weight: 600; margin-right: 8px; }
 .room { display: flex; flex-direction: column; height: 480px; overflow: auto; }
 .room .live { flex: none; margin: auto 0; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }

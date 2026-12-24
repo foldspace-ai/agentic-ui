@@ -46,7 +46,7 @@ aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; w
 .aui-job__mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--k-paper); font-size: 12px; font-weight: 800; line-height: 1; }
 .aui-job__mark .aui-icon { stroke-width: 3; }
 .aui-job__step[data-status="pending"] .aui-job__mark { border: 1.5px solid color-mix(in srgb, var(--k-text) 24%, var(--k-paper)); }
-.aui-job__mark[data-status="running"], .aui-job__step[data-status="running"] .aui-job__mark { border: 2px solid color-mix(in srgb, var(--k-primary) 22%, var(--k-paper)); border-block-start-color: var(--k-primary); animation: aui-spin .9s linear infinite; }
+.aui-job__mark[data-status="running"], .aui-job__step[data-status="running"] .aui-job__mark { border: 2px solid color-mix(in srgb, var(--k-primary-text) 22%, var(--k-paper)); border-block-start-color: var(--k-primary-text); animation: aui-spin .9s linear infinite; }
 .aui-job__step[data-status="running"] .aui-job__mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k-primary); }
 .aui-job__step[data-status="done"] .aui-job__mark { background: var(--k-success); }
 .aui-job__mark[data-status="warn"], .aui-job__step[data-status="warn"] .aui-job__mark { background: var(--k-warning); }
@@ -61,7 +61,7 @@ aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; w
   align-self: start; margin-block-start: 1px; padding: 0 7px; border-radius: var(--k-r); white-space: nowrap; font-size: .75em; font-weight: 600; line-height: 18px; --tone: var(--k-text-2);
   color: color-mix(in srgb, var(--tone) 70%, var(--k-text)); background: color-mix(in srgb, var(--tone) 11%, var(--k-paper));
 }
-.aui-job__step[data-status="running"] .aui-job__stepTag { --tone: var(--k-primary); }
+.aui-job__step[data-status="running"] .aui-job__stepTag { --tone: var(--k-primary-text); }
 .aui-job__toggle .aui-job__stepTag, .aui-job__step[data-status="warn"] .aui-job__stepTag { --tone: var(--k-warning); }
 .aui-job__step[data-status="failed"] .aui-job__stepTag { --tone: var(--k-error); }
 .aui-job__fold { margin-block-start: 14px; }
@@ -87,7 +87,7 @@ aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; w
 .aui-job__chip { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--k-r-md); color: var(--tone); background: color-mix(in srgb, var(--tone) 15%, var(--k-paper)); }
 .aui-job__resultTitle { margin: 0; font-weight: 600; line-height: 1.35; }
 .aui-job__resultText { margin: 2px 0 0; font-size: .9em; color: var(--k-text-2); overflow-wrap: anywhere; }
-.aui-job__result .aui-job__link { display: inline-flex; align-items: center; gap: 4px; min-height: calc(var(--k-target) * 3 - 88px); margin-block-start: 6px; font-size: .9em; font-weight: 500; color: var(--k-primary); text-decoration: none; border-radius: var(--k-r); }
+.aui-job__result .aui-job__link { display: inline-flex; align-items: center; gap: 4px; min-height: calc(var(--k-target) * 3 - 88px); margin-block-start: 6px; font-size: .9em; font-weight: 500; color: var(--k-primary-text); text-decoration: none; border-radius: var(--k-r); }
 .aui-job__result .aui-job__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .aui-job__link .aui-icon:dir(rtl) { scale: -1 1; }
 .aui-job__error { flex: 1 1 100%; margin: 0; font-size: .86em; color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); border-radius: var(--k-r); }
@@ -151,7 +151,7 @@ aui-job-progress { display: block; width: 100%; width: -webkit-fill-available; w
   .aui-job__toggle:focus-visible { outline-offset: -2px; }
   .aui-job__now { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .aui-job__toggle .aui-job__stepTag { flex: none; align-self: center; margin: 0; }
-  .aui-job__show { flex: none; font-weight: 500; color: var(--k-primary); }
+  .aui-job__show { flex: none; font-weight: 500; color: var(--k-primary-text); }
   .aui-job__toggle .aui-job__mark { flex: none; width: 16px; height: 16px; font-size: 10px; }
   .aui-job__fold .aui-job__steps { margin: 0; padding: 10px var(--k-pad) 12px; border-block-start: 1px solid var(--k-divider); }
   .aui-job__stepDetail { font-size: .92em; }

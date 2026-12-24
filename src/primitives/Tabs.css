@@ -14,7 +14,7 @@
   border: 0; border-block-end: 2px solid transparent; background: none; color: var(--k-text-2); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .15s, border-color .15s;
 }
 .aui-tabs__tab:hover { color: var(--k-text); }
-.aui-tabs__tab[aria-selected="true"] { color: var(--k-text); border-block-end-color: var(--k-primary); }
+.aui-tabs__tab[aria-selected="true"] { color: var(--k-text); border-block-end-color: var(--k-primary-text); }
 .aui-tabs__tab[aria-disabled="true"] { opacity: .55; cursor: default; }
 .aui-tabs__tab:focus-visible { outline-offset: -2px; border-radius: var(--k-r); }
 .aui-tabs__count { padding: 0 6px; border-radius: 999px; background: var(--k-hover); font-size: .88em; color: var(--k-text-2); }

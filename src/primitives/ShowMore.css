@@ -5,7 +5,7 @@
 .aui-more__rest { margin: 0; padding: 7px 0; border-block-start: 1px solid var(--k-divider); text-align: center; color: var(--k-text-2); font-size: .96em; }
 .aui-more__btn {
   appearance: none; display: block; width: 100%; min-height: max(34px, var(--k-target)); margin: 0; padding: 0 12px;
-  border: 0; border-block-start: 1px solid var(--k-divider); background: none; color: var(--k-primary);
+  border: 0; border-block-start: 1px solid var(--k-divider); background: none; color: var(--k-primary-text);
   font: inherit; font-weight: 500; cursor: pointer; transition: background .15s;
 }
 .aui-more__btn:hover { background: var(--k-hover); }

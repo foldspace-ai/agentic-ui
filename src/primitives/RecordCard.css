@@ -6,7 +6,7 @@
 .aui-rec__heading { flex: 1 1 180px; overflow-wrap: anywhere; }
 .aui-rec__heading > .aui-card__sub { margin-block-start: 1px; line-height: 1.4; }
 .aui-rec__tag {
-  flex: 0 1 auto; max-width: 100%; padding: 2px 8px; border-radius: calc(var(--k-r) * 100); background: var(--k-tint); color: var(--k-primary);
+  flex: 0 1 auto; max-width: 100%; padding: 2px 8px; border-radius: calc(var(--k-r) * 100); background: var(--k-tint); color: var(--k-primary-text);
   font-size: .88em; font-weight: 600; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .aui-rec__edge { margin-inline: calc(-1 * var(--k-pad)); border-block-start: 1px solid var(--k-divider); }

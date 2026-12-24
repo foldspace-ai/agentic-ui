@@ -18,7 +18,7 @@ button.aui-formrow[disabled] { opacity: .55; cursor: default; }
 .aui-formrow__name { flex: 0 0 96px; color: var(--k-text-2); }
 .aui-formrow__value { flex: 1; min-width: 0; font-weight: 500; white-space: pre-line; }
 .aui-formrow > .aui-icon { color: var(--k-text-2); opacity: .7; }
-.aui-formrow:hover > .aui-icon { opacity: 1; color: var(--k-primary); }
+.aui-formrow:hover > .aui-icon { opacity: 1; color: var(--k-primary-text); }
 .aui .aui-formbar { flex-wrap: wrap; margin-block-start: 0; padding-block: 10px; background: none; }
 .aui-state > .aui-formbar { margin-block-start: 14px; }
 .aui-formcard .aui-failed { margin-block: 12px; padding: 8px 10px; }

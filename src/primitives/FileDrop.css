@@ -3,15 +3,15 @@
 /* ↑ The side of a row's buttons: 28px, or the whole 44px where targets are 44px. */
 .aui-drop__area {
   appearance: none; display: grid; justify-items: center; gap: 3px; width: 100%; min-height: var(--k-target); margin: 0; padding: 18px 12px;
-  border: 1.5px dashed color-mix(in srgb, var(--k-primary) 45%, var(--k-border)); border-radius: var(--k-r-md);
+  border: 1.5px dashed color-mix(in srgb, var(--k-primary-text) 45%, var(--k-border)); border-radius: var(--k-r-md);
   background: color-mix(in srgb, var(--k-tint) 45%, var(--k-paper)); color: var(--k-text); font: inherit; text-align: center; cursor: pointer;
   transition: background .15s, border-color .15s;
 }
 .aui-drop__area:hover { background: var(--k-tint); }
-.aui-drop[data-over] .aui-drop__area { background: var(--k-tint-2); border-color: var(--k-primary); border-style: solid; }
+.aui-drop[data-over] .aui-drop__area { background: var(--k-tint-2); border-color: var(--k-primary-text); border-style: solid; }
 .aui-drop__area:disabled { opacity: .55; cursor: default; }
-.aui-drop__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-block-end: 4px; border-radius: 50%; background: var(--k-tint); color: var(--k-primary); }
-.aui-drop__text b { font-weight: 600; color: color-mix(in srgb, var(--k-primary) 85%, var(--k-text)); }
+.aui-drop__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-block-end: 4px; border-radius: 50%; background: var(--k-tint); color: var(--k-primary-text); }
+.aui-drop__text b { font-weight: 600; color: color-mix(in srgb, var(--k-primary-text) 85%, var(--k-text)); }
 .aui-drop__hint { font-size: .93em; color: var(--k-text-2); overflow-wrap: anywhere; }
 .aui-drop__error { margin-block-start: 2px; }
 /* With files under it: one line, and a long hint takes a second one. */

@@ -38,9 +38,9 @@ aui-wizard { display: block; width: 100%; width: -webkit-fill-available; width: 
   border: 1px solid var(--k-border); border-radius: var(--k-r-md); background: var(--k-paper); transition: border-color .15s, background .15s, box-shadow .15s;
 }
 .aui-wizard__cards > .aui-wizard__option:hover { border-color: color-mix(in srgb, var(--k-text) 28%, var(--k-border)); }
-.aui-wizard__option:has(input:focus-visible) { outline: 2px solid var(--k-primary); outline-offset: 2px; }
+.aui-wizard__option:has(input:focus-visible) { outline: 2px solid var(--k-primary-text); outline-offset: 2px; }
 .aui-field--invalid .aui-wizard__cards > .aui-wizard__option { border-color: color-mix(in srgb, var(--k-error) 55%, var(--k-border)); }
-.aui-wizard__cards > .aui-wizard__option[data-on] { border-color: var(--k-primary); background: color-mix(in srgb, var(--k-primary) 5%, var(--k-paper)); box-shadow: inset 0 0 0 1px var(--k-primary); }
+.aui-wizard__cards > .aui-wizard__option[data-on] { border-color: var(--k-primary); background: color-mix(in srgb, var(--k-primary) 5%, var(--k-paper)); box-shadow: inset 0 0 0 1px var(--k-primary-text); }
 .aui-wizard__mark {
   flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-block-start: 1px;
   border: 1.5px solid color-mix(in srgb, var(--k-text) 32%, var(--k-border)); border-radius: min(var(--k-r), 5px);

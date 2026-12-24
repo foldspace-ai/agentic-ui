@@ -27,7 +27,7 @@ aui-timeline { display: block; width: 100%; width: -webkit-fill-available; width
   position: absolute; inset-inline-end: -6px; bottom: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
   color: var(--k-paper); background: var(--tone); box-shadow: 0 0 0 2px var(--k-paper);
 }
-.aui-timeline__node { --tone: var(--k-primary); }
+.aui-timeline__node { --tone: var(--k-primary-text); }
 .aui-timeline__node[data-tone="success"] { --tone: var(--k-success); }
 .aui-timeline__node[data-tone="warning"] { --tone: var(--k-warning); }
 .aui-timeline__node[data-tone="neutral"] { --tone: var(--k-text-2); }
@@ -57,7 +57,7 @@ aui-timeline { display: block; width: 100%; width: -webkit-fill-available; width
 .aui-timeline__go { flex: none; transition: translate .2s var(--k-ease); }
 .aui-timeline__email--open:hover .aui-timeline__go { translate: 2px 0; }
 .aui-timeline__email--open:hover .aui-timeline__go:dir(rtl) { translate: -2px 0; }
-.aui-timeline__email--open:hover .aui-timeline__go .aui-icon { color: var(--k-primary); }
+.aui-timeline__email--open:hover .aui-timeline__go .aui-icon { color: var(--k-primary-text); }
 /* 28px high, or 44px where targets are; then it takes back some of the space under it. */
 .aui-timeline__open { min-height: calc(var(--k-target) * 2 - 44px); margin: 0; margin-block-end: calc(20px - var(--k-target) * .75); margin-inline-start: -4px; font-size: .92em; }
 .aui-timeline__none { margin: 0; padding: 10px 0 24px; text-align: center; color: var(--k-text-2); }

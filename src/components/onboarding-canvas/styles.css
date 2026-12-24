@@ -6,7 +6,7 @@ aui-onboarding-canvas, aui-onboarding-canvas-card { display: block; width: 100%;
 .aui-ssr > .aui-onboarding[data-ssr="full"] { flex: 1 0 auto; }
 .aui-onboarding__page { flex: 1; min-height: 100%; background: var(--k-paper); padding: 28px 32px 40px; }
 .aui-onboarding__inner { max-width: 620px; margin: 0 auto; }
-.aui-onboarding__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-onboarding__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary-text); }
 .aui-onboarding__page .aui-onboarding__title { margin: 12px 0 6px; font-size: 1.6em; font-weight: 650; letter-spacing: -0.022em; line-height: 1.2; }
 .aui-onboarding__intro { margin: 0 0 22px; color: var(--k-text-2); max-width: 54ch; }
 .aui-onboarding__progressLabel { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 24px; font-size: .86em; color: var(--k-text-2); }
@@ -26,8 +26,8 @@ aui-onboarding-canvas, aui-onboarding-canvas-card { display: block; width: 100%;
 }
 [data-state="done"] > .aui-onboarding__dot { background: var(--k-primary); border-color: var(--k-primary); color: var(--k-on-primary); }
 .aui-onboarding__step[data-current] > .aui-onboarding__dot {
-  border: 2px solid var(--k-primary); color: var(--k-primary); background: var(--k-tint);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-primary) 14%, transparent);
+  border: 2px solid var(--k-primary-text); color: var(--k-primary-text); background: var(--k-tint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-primary-text) 14%, transparent);
 }
 .aui-onboarding__main { min-width: 0; border-radius: var(--k-r-lg); border: 1px solid transparent; transition: background .2s, border-color .2s, box-shadow .2s; }
 .aui-onboarding__step[data-open] .aui-onboarding__main { background: var(--k-sunken); }

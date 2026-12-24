@@ -6,4 +6,6 @@ Chat cards no longer scroll inside the chat: a long list shows five rows on a pa
 
 Fixed: a number that counts up (ReportCanvas, KpiTiles, Chart) could start far below zero on a busy page and take seconds to settle. It now starts at zero and ends on time.
 
-The default `primary` is now the brand blue `#1842ef` (was `#3248f2`), and `#6480f4` in dark (was `#8b9bff`). An app that sets its own `primary` sees no change.
+The default `primary` is now the brand blue `#1842ef` (was `#3248f2`). An app that sets its own `primary` sees no change.
+
+In dark, the default `primary` stays the brand blue `#1842ef` with white text on it; where the primary is text, a line or a focus ring, the default dark uses the lighter `#6480f4` (new CSS variable `--aui-primary-text`). A theme with its own `primary` looks as before.

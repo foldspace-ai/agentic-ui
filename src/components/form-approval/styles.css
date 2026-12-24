@@ -1,9 +1,9 @@
 /* FormApproval. Logical properties only, so RTL mirrors. The fields, the lines and the button bar: primitives/form-fields.css. */
 aui-form-approval { display: block; width: 100%; width: -webkit-fill-available; width: -moz-available; width: stretch; }
 .aui-form__header { align-items: center; }
-.aui-form__badge { background: var(--k-tint); color: var(--k-primary); }
+.aui-form__badge { background: var(--k-tint); color: var(--k-primary-text); }
 .aui-form__note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 14px; }
-.aui-form__note .aui-icon { color: var(--k-primary); margin-block-start: 2px; }
+.aui-form__note .aui-icon { color: var(--k-primary-text); margin-block-start: 2px; }
 .aui-form[data-size="full"] .aui-form__actions { margin-block-start: 14px; }
 .aui-form__hint { flex: 1; font-size: .96em; color: var(--k-text-2); }
 /* Narrow: no room for the hint beside the buttons. */

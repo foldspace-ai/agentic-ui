@@ -7,7 +7,7 @@ aui-code-canvas, .aui-code:has(> .aui-code__page), .aui-ssr:has(> .aui-code > .a
 .aui-code__top { flex: none; display: flex; align-items: flex-end; gap: 12px; }
 .aui-code__top > div:first-child { flex: 1; min-width: 0; }
 .aui-code__badges { display: flex; align-items: center; gap: 6px; }
-.aui-code__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary); }
+.aui-code__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary-text); }
 .aui-code__language {
   padding: 1px 7px; border-radius: var(--k-r); border: 1px solid var(--k-border); font: 600 .72em/1.6 var(--k-mono); letter-spacing: .04em; color: var(--k-text-2); text-transform: uppercase;
 }
@@ -25,7 +25,7 @@ aui-code-canvas, .aui-code:has(> .aui-code__page), .aui-ssr:has(> .aui-code > .a
   background: var(--k-sunken); transition: border-color .15s, box-shadow .15s;
 }
 .aui-code__editor[data-bad] { border-color: color-mix(in srgb, var(--k-error) 50%, var(--k-border)); }
-.aui-code__editor:has(.aui-code__field:focus) { border-color: var(--k-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary) 20%, transparent); }
+.aui-code__editor:has(.aui-code__field:focus) { border-color: var(--k-primary-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-primary-text) 20%, transparent); }
 .aui-code__scroll { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-left: 56px; }
 .aui-code__code {
   display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: max-content; min-height: 100%; text-align: left;
@@ -68,25 +68,25 @@ aui-code-canvas, .aui-code:has(> .aui-code__page), .aui-ssr:has(> .aui-code > .a
 }
 
 /* The colors: one hue (the theme's primary) and text weights, so any theme reads */
-.aui-code__kw { color: var(--k-primary); font-weight: 600; }
-.aui-code__fn { color: color-mix(in srgb, var(--k-primary) 62%, var(--k-text)); }
+.aui-code__kw { color: var(--k-primary-text); font-weight: 600; }
+.aui-code__fn { color: color-mix(in srgb, var(--k-primary-text) 62%, var(--k-text)); }
 .aui-code__str { color: color-mix(in srgb, var(--k-success) 80%, var(--k-text)); }
 .aui-code__num, .aui-code__lit { color: color-mix(in srgb, var(--k-warning) 80%, var(--k-text)); }
-.aui-code__key { color: color-mix(in srgb, var(--k-primary) 70%, var(--k-text)); }
+.aui-code__key { color: color-mix(in srgb, var(--k-primary-text) 70%, var(--k-text)); }
 .aui-code__com { color: var(--k-text-2); font-style: italic; }
 .aui-code__op, .aui-code__punc { color: var(--k-text-2); }
 
 /* What the agent changed */
 .aui-code__note {
   flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 7px 10px; padding-inline-start: 12px; font-size: .86em; color: var(--k-text);
-  background: var(--k-tint); border-block-end: 1px solid color-mix(in srgb, var(--k-primary) 22%, var(--k-paper)); animation: aui-in .25s var(--k-ease) both;
+  background: var(--k-tint); border-block-end: 1px solid color-mix(in srgb, var(--k-primary-text) 22%, var(--k-paper)); animation: aui-in .25s var(--k-ease) both;
 }
-.aui-code__note > .aui-icon { color: var(--k-primary); }
+.aui-code__note > .aui-icon { color: var(--k-primary-text); }
 .aui-code__note > span { flex: 1; min-width: 160px; }
 .aui-code__note b { font-weight: 600; }
 .aui-code__link {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: max(26px, calc(var(--k-target) * 2.25 - 55px)); min-width: max(26px, calc(var(--k-target) * 2.25 - 55px));
-  padding: 0 8px; border: 1px solid transparent; border-radius: var(--k-r); background: transparent; color: var(--k-primary); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+  padding: 0 8px; border: 1px solid transparent; border-radius: var(--k-r); background: transparent; color: var(--k-primary-text); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .aui-code__link:hover { background: var(--k-tint-2); }
 .aui-code__diff { padding: 10px 0; width: max-content; min-width: 100%; text-align: left; font-family: var(--k-mono); font-size: .9em; line-height: 1.6; }
@@ -95,7 +95,7 @@ aui-code-canvas, .aui-code:has(> .aui-code__page), .aui-ssr:has(> .aui-code > .a
 .aui-code__diff [aria-hidden] { color: var(--k-text-2); text-align: right; padding-right: 8px; user-select: none; }
 .aui-code__diff [aria-hidden]:nth-child(3) { text-align: center; padding: 0; font-weight: 700; }
 .aui-code__diff [data-op="+"] { background: color-mix(in srgb, var(--k-primary) 11%, var(--k-sunken)); }
-.aui-code__diff [data-op="+"] [aria-hidden]:nth-child(3) { color: var(--k-primary); }
+.aui-code__diff [data-op="+"] [aria-hidden]:nth-child(3) { color: var(--k-primary-text); }
 .aui-code__diff [data-op="-"] { background: color-mix(in srgb, var(--k-error) 9%, var(--k-sunken)); color: var(--k-text-2); }
 .aui-code__diff [data-op="-"] [aria-hidden]:nth-child(3) { color: var(--k-error); }
 
