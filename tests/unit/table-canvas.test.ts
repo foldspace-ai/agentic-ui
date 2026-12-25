@@ -531,7 +531,7 @@ describe("TableCanvas: data, states, words", () => {
     expect(c.value("r3", 1)).toBe("5");
     const many = { title: "T", columns: [{ id: "x", label: "X" }], rows: Array.from({ length: 230 }, (_, i) => ({ id: `r${i}`, x: `${i}` })) };
     await captureWarnings(() => { c = mount({ data: many }); });
-    expect(c.ids().length).toBe(200);
+    expect(c.ids().length).toBe(50); // a page; all 230 are held
     c.edit("r0", 1, "new");
     await vi.advanceTimersByTimeAsync(600);
     expect([c.changes[0]!.data.rows.length, c.changes[0]!.data.rows[0]!.x]).toEqual([230, "new"]);
@@ -701,14 +701,147 @@ describe("TableCanvas: what the agent is told, and the maximums", () => {
     expect(mount({}, TableCanvas.Card).handle.screen().text).toBe('The card of "Review imported contacts" shows 24 contacts, 15 ready, 9 to fix, 0 excluded.');
   });
 
-  it("past 200 rows or 12 columns it says how many more, and that they aren't sent", async () => {
+  it("past 12 columns it says how many more aren't shown; rows have no limit", async () => {
     const onSubmit = vi.fn();
     const big: TableCanvasData = { title: "T", columns: Array.from({ length: 14 }, (_, i) => ({ id: `k${i}`, label: `K${i}` })), rows: Array.from({ length: 212 }, (_, i) => ({ id: `r${i}`, k0: "x" })) };
     const c = mount({ data: undefined, defaultData: big, onSubmit });
-    expect(c.q(".aui-more__rest").textContent).toBe("Only the first 200 rows are here: 12 more aren't shown and won't be sent. 2 more columns aren't shown.");
+    expect(c.q(".aui-more__rest").textContent).toBe("2 more columns aren't shown.");
     c.submit();
     await settle();
-    expect(onSubmit.mock.calls[0]![0].rows).toHaveLength(200);
+    expect(onSubmit.mock.calls[0]![0].rows).toHaveLength(212);
+  });
+});
+
+describe("TableCanvas: any number of rows, 50 on a page", () => {
+  const many = (n = 5000, more: Record<number, Record<string, string>> = {}): TableCanvasData => ({
+    title: "Invoices", noun: ["invoice", "invoices"],
+    columns: [{ id: "name", label: "Name", required: true }, { id: "amount", label: "Amount", type: "number" }],
+    rows: Array.from({ length: n }, (_, i) => ({ id: `r${i + 1}`, name: `Invoice ${i + 1}`, amount: String((i * 7919) % n), ...more[i + 1] })),
+  });
+  const big = (props: Partial<TableCanvasProps> = {}, d = many()) => mount({ data: undefined, defaultData: d, ...props });
+  const range = (c: ReturnType<typeof mount>) => c.q(".aui-pager__range").textContent;
+  const turn = (c: ReturnType<typeof mount>, to: "next" | "prev") => click(c.q(`[data-fs-control$="page-${to}"]`));
+
+  it("5,000 rows: all are held and sent, 50 are drawn, and nothing says rows were left out", async () => {
+    const onSubmit = vi.fn();
+    const c = big({ onSubmit });
+    expect(c.ids().length).toBe(50);
+    expect(range(c)).toBe("1–50 of 5,000");
+    expect(c.q(".aui-more__rest")).toBeNull();
+    expect(c.q("table").getAttribute("aria-rowcount")).toBe("5001");
+    expect(c.all(".aui-table-canvas__filterCount")[0]!.textContent).toBe("5,000");
+    c.submit();
+    await settle();
+    expect(onSubmit.mock.calls[0]![0].rows).toHaveLength(5000);
+    expect(onSubmit.mock.calls[0]![0].rows[4999]).toEqual({ id: "r5000", name: "Invoice 5000", amount: String((4999 * 7919) % 5000) });
+  });
+
+  it("the first column gets wider with the row numbers: 92 px up to 999, and 7 px more for each character after that", () => {
+    const first = (n: number) => { const c = big({}, many(n)); return [c.q("col").getAttribute("width"), c.q("table").getAttribute("data-wide")]; };
+    expect(first(999)).toEqual(["92", null]);
+    expect(first(5000)).toEqual(["106", "2"]); // "5,000"
+    expect(first(12000)).toEqual(["113", "3"]); // "12,000"
+  });
+
+  it("up to 50 rows there is no pager", () => {
+    expect(big({}, many(50)).q(".aui-pager")).toBeNull();
+    expect(big({}, many(51)).q(".aui-pager")).not.toBeNull();
+  });
+
+  it("the next page shows rows 51 to 100 with their own numbers, and the last page what is left", () => {
+    const c = big({}, many(120));
+    turn(c, "next");
+    expect(range(c)).toBe("51–100 of 120");
+    expect([c.ids()[0], c.ids()[49], c.ids().length]).toEqual(["r51", "r100", 50]);
+    expect(c.row("r51").querySelector(".aui-table-canvas__num")!.textContent).toBe("51");
+    expect(c.row("r51").getAttribute("aria-rowindex")).toBe("52");
+    expect(c.at()).toBe("r51:1");
+    turn(c, "next");
+    expect([range(c), c.ids().length]).toEqual(["101–120 of 120", 20]);
+    turn(c, "prev");
+    expect(range(c)).toBe("51–100 of 120");
+  });
+
+  it("the arrow keys go on to the next page and back, with the focus on the cell", () => {
+    const c = big({}, many(120));
+    click(c.cell("r50", 1));
+    c.key("ArrowDown");
+    expect([c.at(), range(c), c.active()]).toEqual(["r51:1", "51–100 of 120", c.cell("r51", 1)]);
+    c.key("ArrowUp");
+    expect([c.at(), range(c), c.active()]).toEqual(["r50:1", "1–50 of 120", c.cell("r50", 1)]);
+    c.key("End", { ctrlKey: true });
+    expect([c.at(), range(c)]).toEqual(["r120:1", "101–120 of 120"]);
+  });
+
+  it("an edit on a later page is kept, handed over and sent", async () => {
+    const onSubmit = vi.fn();
+    const c = big({ onSubmit }, many(120));
+    turn(c, "next");
+    c.edit("r60", 1, "Changed");
+    turn(c, "prev");
+    await vi.advanceTimersByTimeAsync(600);
+    expect(c.changes[0]!.data.rows[59]!.name).toBe("Changed");
+    c.submit();
+    await settle();
+    expect(onSubmit.mock.calls[0]![0].rows[59].name).toBe("Changed");
+  });
+
+  it("the filter and the counts cover every page: a wrong row far down shows under Needs a fix", () => {
+    const c = big({}, many(5000, { 4321: { name: "" }, 77: { amount: "lots" } }));
+    expect(c.all(".aui-table-canvas__filterCount")[1]!.textContent).toBe("2");
+    c.filter(1);
+    expect(c.ids()).toEqual(["r77", "r4321"]);
+    expect(c.q(".aui-pager")).toBeNull();
+    expect(c.row("r4321").querySelector(".aui-table-canvas__num")!.textContent).toBe("4,321");
+  });
+
+  it("Submit with a wrong row on another page shows that row", () => {
+    const onSubmit = vi.fn();
+    const c = big({ onSubmit }, many(5000, { 4321: { name: "" } }));
+    c.submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect([c.ids(), c.at()]).toEqual([["r4321"], "r4321:1"]);
+  });
+
+  it("the order covers every row, and starts at the first page", () => {
+    const c = big({}, many(120));
+    turn(c, "next");
+    click(c.all(".aui-table-canvas__sort")[1]);
+    expect(range(c)).toBe("1–50 of 120");
+    const amounts = c.ids().map((id) => Number(c.value(id!, 2)));
+    expect(amounts).toEqual([...amounts].sort((a, b) => a - b));
+    expect(amounts[0]).toBe(Math.min(...many(120).rows.map((r) => Number(r.amount))));
+  });
+
+  it("Select all takes the rows of every page, and Exclude leaves them all out", () => {
+    const c = big({}, many(120));
+    click(c.q('[data-fs-control$="select-all"]'));
+    expect(c.q(".aui-table-canvas__selection strong").textContent).toBe("120 selected");
+    click(c.q(".aui-table-canvas__exclude"));
+    expect(c.q(".aui-table-canvas__submit").hasAttribute("disabled")).toBe(true);
+  });
+
+  it("the agent changed a cell on another page: Review goes to it", () => {
+    const c = big({ data: many(120), defaultData: undefined });
+    c.agent({ r99: { name: "Fixed by the agent" } });
+    expect(c.all(".aui-table-canvas__filterCount")[2]!.textContent).toBe("1");
+    click(c.q(".aui-table-canvas__review"));
+    expect([c.at(), range(c), c.value("r99", 1)]).toEqual(["r99:1", "51–100 of 120", "Fixed by the agent"]);
+  });
+
+  it("rows removed by the app: a page that is gone gives way to the last one", () => {
+    const c = big({ data: many(120), defaultData: undefined });
+    turn(c, "next");
+    turn(c, "next");
+    c.agent({}, { rows: many(60).rows });
+    expect([range(c), c.ids().length]).toEqual(["51–60 of 60", 10]);
+  });
+
+  it("the agent is told the rows on the page, not all 5,000", () => {
+    const c = big();
+    const shown = c.handle.screen().shown as { rows: string[]; page: number; pages: number };
+    expect([shown.rows.length, shown.page, shown.pages]).toEqual([50, 1, 100]);
+    expect(c.handle.screen().text).toContain("5000 invoices");
   });
 });
 

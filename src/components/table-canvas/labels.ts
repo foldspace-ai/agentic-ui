@@ -143,8 +143,12 @@ export const tableCanvasLabels = {
   noneEdited: "No cells edited by the agent",
   /** A table without rows. */
   noRows: "No {noun}",
-  /** Rows past the maximum: they stay in the data. */
-  notShownRows: "Only the first {shown} {noun} are here: {count} more aren't shown and won't be sent.",
+  /** More than a page of rows: which ones show. {from} {to} {total} */
+  range: "{from}–{to} of {total}",
+  previous: "Previous page",
+  next: "Next page",
+  /** The pager's name, for a screen reader. {noun} */
+  pages: "Pages of {noun}",
   /** Columns past the maximum. */
   notShownColumn: "1 more column isn't shown.",
   notShownColumns: "{count} more columns aren't shown.",
@@ -196,7 +200,7 @@ export const tableCanvasLabels = {
 
 export const tableCanvasParts = [
   "page", "top", "eyebrow", "title", "intro", "toolbar", "filters", "filter", "filterCount", "review", "selection", "exclude", "include", "clear",
-  "cellbar", "revert", "scroll", "grid", "sort", "check", "status", "cell", "value", "editor", "tip", "none",
+  "cellbar", "revert", "scroll", "grid", "pages", "pager", "sort", "check", "status", "cell", "value", "editor", "tip", "none",
   "footer", "error", "summary", "shared", "meter", "submit", "live",
   "finished", "finishedTitle", "finishedText", "actions", "link", "finish",
 ] as const;

@@ -63,9 +63,8 @@ export interface TableCanvasData {
    */
   columns: TableCanvasColumn[];
   /**
-   * The rows, in order. The user and the agent both change the cells. More than 200: page them in your app (the rest
-   * isn't shown or sent, and stays in the data).
-   * @maxItems 200
+   * The rows, in order, as many as there are. The user and the agent both change the cells. The table shows 50 on a
+   * page; the filters, the order, the checks, "select all" and the submit take the rows of every page.
    */
   rows: TableCanvasRow[];
   /** Ids of the rows the user selected: "these rows" in the chat. Owner: user. */

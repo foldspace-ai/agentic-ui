@@ -57,8 +57,7 @@ export interface FormCanvasSection {
   /** The section's icon. Default: doc. */
   icon?: IconName;
   /**
-   * The section's fields, in order.
-   * @maxItems 16
+   * The section's fields, in order, as many as there are.
    */
   fields: FormCanvasField[];
 }
@@ -85,9 +84,8 @@ export interface FormCanvasData {
   /** The badge above the title. Default "Form". */
   eyebrow?: string;
   /**
-   * The sections, in order.
+   * The sections, in order, as many as there are.
    * @minItems 1
-   * @maxItems 8
    */
   sections: FormCanvasSection[];
   /**

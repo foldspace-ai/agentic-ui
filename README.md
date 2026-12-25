@@ -12,7 +12,7 @@ fill it, and draws its own loading, empty and error states. One contract, four w
 call, an import map, or React. Cards work on desktop and mobile; canvases are for desktop. Light and dark, right-to-left,
 and no inline styles (it runs under a strict Content-Security-Policy).
 
-This README describes version 0.3.0. Components in it:
+This README describes version 0.4.0. Components in it:
 
 | Component | Tag | Kind | Use it when |
 |---|---|---|---|
@@ -28,14 +28,14 @@ This README describes version 0.3.0. Components in it:
 | **EntityCard** | `<aui-entity-card>` | read-only card | The user asks about one record (an account, a contact, an order, a project): what it is, its status and 4–12 key fields, with a way to open it in your app. |
 | **FileUpload** | `<aui-file-upload>` | input card | The agent needs one or more files from the user to go on: photos, a PDF, a spreadsheet to import. Each file goes to your server with real progress, and the agent gets references, names and sizes. |
 | **FormApproval** | `<aui-form-approval>` | input card | The agent is about to create or change a record and has drafted most values. The user checks, edits and approves; only then is anything written. |
-| **FormCanvas** | `<aui-form-canvas>` | canvas, desktop only | A long form (3–4 sections, 10–16 fields) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas. |
+| **FormCanvas** | `<aui-form-canvas>` | canvas, desktop only | A long form (a few sections, from ten fields to hundreds) the user fills in over a few turns, with the agent filling what it can find. The user sends it from the canvas. |
 | **JobProgress** | `<aui-job-progress>` | read-only card | The agent started a job that takes more than a few seconds and runs on its own: an import, an export, a sync, a bulk update. The user watches it move, stops it, and acts on what failed. |
 | **KpiTiles** | `<aui-kpi-tiles>` | read-only card | The user asks how something is doing and the answer is 2–6 headline numbers (totals, rates, counts), each with a change vs a period. |
 | **OnboardingCanvas** | `<aui-onboarding-canvas>` | canvas, desktop only | A new user needs to finish 3–7 setup steps in your app, in order. The guide stays open beside the chat while the user works and the agent explains the current step. |
 | **Picker** | `<aui-picker>` | input card | The next step depends on a choice between 2–100 concrete options the agent already has (a plan, a time slot, an owner), and each option needs more than a word: a description, a price, a badge. |
 | **RecordsList** | `<aui-records-list>` | read-only card | A list of records of one type (open tickets, deals closing soon, recent orders): 3–50 rows, the ones that matter first, each with a title, one line of detail and a value or status. Rows open the record in your app. |
 | **ReportCanvas** | `<aui-report-canvas>` | canvas, desktop only | The user asks how something did over a period and the answer needs room: a few headline numbers, a trend, a breakdown and what stands out. The agent explains it beside the chat. |
-| **TableCanvas** | `<aui-table-canvas>` | canvas, desktop only | Rows the user reviews and fixes in bulk before your app saves them: imported contacts, invoice lines, a price list (10–40 rows, 3–7 columns). The agent fixes the cells the user asks about. |
+| **TableCanvas** | `<aui-table-canvas>` | canvas, desktop only | Rows the user reviews and fixes in bulk before your app saves them: imported contacts, invoice lines, a price list (any number of rows, 50 on a page; 3–7 columns). The agent fixes the cells the user asks about. |
 | **Timeline** | `<aui-timeline>` | read-only card | The user asks what happened to one record (a deal, a ticket, an order): who did what and when, in order. Comments, emails, status moves and field changes, grouped by day. |
 | **Wizard** | `<aui-wizard>` | input card | A setup needs 5–12 answers in 2–8 small groups, and later answers make more sense once earlier ones are in: connect an integration, create a webhook. The user reviews everything before anything is created. |
 
@@ -48,15 +48,15 @@ npm install @foldspace_npm/agentic-ui
 ```
 
 Without a bundler, serve the files of the package's `cdn/` folder from your own server. No other domain is involved, so your Content-Security-Policy stays as it is. Copy
-`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.3.0/`, or wherever your app keeps static files. The snippets
-below load them from `/agentic-ui/0.3.0/`, with these integrity hashes (change the path if yours is another):
+`node_modules/@foldspace_npm/agentic-ui/cdn/` to `public/agentic-ui/0.4.0/`, or wherever your app keeps static files. The snippets
+below load them from `/agentic-ui/0.4.0/`, with these integrity hashes (change the path if yours is another):
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `/agentic-ui/0.3.0/agentic-ui.css` | `sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.3.0/agentic-ui.js` | `sha384-Zdtin5E7T9ikTVbptGRCtiTQZwuJpx6xo5RsWgvJFTAxh0+WfRmkKTqQNqk7RNoM` |
-| ES module | `/agentic-ui/0.3.0/agentic-ui.mjs` | `sha384-g5+vgIMro38cg9Qlvpr8jHEHfFEqtspxk4ltj2lzT61Q/w2+upX7xIAJkUv9sjSf` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.3.0/agentic-ui-inline.mjs` | `sha384-3uZp/8dQxcWBCvMpYv+18NVs69REWoc3nsAbcfNjN+3zdgq14krb0DRAyIC8K3Qd` |
+| Styles | `/agentic-ui/0.4.0/agentic-ui.css` | `sha384-6ZzwaEDQL4lDbz6lND+fOd0KoTy33+XOvrFJvzAKoZq4Y8mLoNor4zeq3RiLKVu2` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.4.0/agentic-ui.js` | `sha384-Jv4PD0BOcjUsyJC8sSWN0mXukd3QJvSj8bCGVp7RMIcrg+Jk336eHJ4K+AcO3zvK` |
+| ES module | `/agentic-ui/0.4.0/agentic-ui.mjs` | `sha384-LUhgSMqre5pSvTd5FNLDMuC0eTgN3JzhRJhB6XSLSHamIzLCCBQayNMClRpEt1ve` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.4.0/agentic-ui-inline.mjs` | `sha384-FQAbDxKsiGpzxGCcryOvK832wzqcqOQ4jvjek88LefccZaGAxcDoLMjvN5HC1rzT` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -68,8 +68,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.3.0/agentic-ui.js" integrity="sha384-Zdtin5E7T9ikTVbptGRCtiTQZwuJpx6xo5RsWgvJFTAxh0+WfRmkKTqQNqk7RNoM" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.4.0/agentic-ui.css" integrity="sha384-6ZzwaEDQL4lDbz6lND+fOd0KoTy33+XOvrFJvzAKoZq4Y8mLoNor4zeq3RiLKVu2" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.4.0/agentic-ui.js" integrity="sha384-Jv4PD0BOcjUsyJC8sSWN0mXukd3QJvSj8bCGVp7RMIcrg+Jk336eHJ4K+AcO3zvK" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -162,11 +162,11 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 **3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.3.0/agentic-ui.css" integrity="sha384-BoQpGO1c6klkCZAQG75HpFTDxliuOZePv882Gw8pKbvr9gCnB+QkrmaFa/mjllPc" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.4.0/agentic-ui.css" integrity="sha384-6ZzwaEDQL4lDbz6lND+fOd0KoTy33+XOvrFJvzAKoZq4Y8mLoNor4zeq3RiLKVu2" crossorigin="anonymous">
 <script type="importmap">
   {
-    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.3.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.3.0/agentic-ui.mjs": "sha384-g5+vgIMro38cg9Qlvpr8jHEHfFEqtspxk4ltj2lzT61Q/w2+upX7xIAJkUv9sjSf" }
+    "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.4.0/agentic-ui.mjs" },
+    "integrity": { "/agentic-ui/0.4.0/agentic-ui.mjs": "sha384-LUhgSMqre5pSvTd5FNLDMuC0eTgN3JzhRJhB6XSLSHamIzLCCBQayNMClRpEt1ve" }
   }
 </script>
 
@@ -322,7 +322,7 @@ A read-only card (KpiTiles) has no answer: let the agent go on. Each component's
 what to pass on.
 
 Where a stylesheet can't load (a sandboxed iframe, a single-file app), import from `@foldspace_npm/agentic-ui/inline`, or, without a
-bundler, from the one file `/agentic-ui/0.3.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
+bundler, from the one file `/agentic-ui/0.4.0/agentic-ui-inline.mjs`. They are the same components, and they bring their styles with them (pass
 `mount` your `nonce` if your Content-Security-Policy needs one).
 
 **Building a Foldspace agent?** These components have built-in support in the Foldspace SDK; you don't need this section.

@@ -1,5 +1,5 @@
 // The changeset check (CI: .github/workflows/pr.yml). A PR that changes src/ adds (or edits) a changeset in .changeset/,
-// unless a maintainer labels it `no-changeset` (docs, tests or comments only: nothing a user of the package sees).
+// or carries the version and the changelog written from it, unless a maintainer labels it `no-changeset` (docs, tests or comments only: nothing a user of the package sees).
 //   node scripts/check-changeset.mjs --base origin/main   (PR_LABELS: the labels as a JSON array)
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,10 @@ export function parseNameStatus(text) {
 export function checkChangeset({ files, labels = [] }) {
   const touchesSrc = files.some((f) => f.path.startsWith("src/"));
   const hasChangeset = files.some((f) => f.status !== "D" && CHANGESET.test(f.path));
-  if (!touchesSrc || hasChangeset || labels.includes(LABEL)) return [];
+  // The PR carries its own version: `npm run version-packages` already turned its changeset into the version and the changelog.
+  const changed = (path) => files.some((f) => f.status !== "D" && f.path === path);
+  const hasVersion = changed("package.json") && changed("CHANGELOG.md");
+  if (!touchesSrc || hasChangeset || hasVersion || labels.includes(LABEL)) return [];
   return [`This PR changes src/ but adds no changeset. Run "npx changeset", pick patch or minor (! breaking: major), write one line a user understands, and commit the file. Only docs, tests or comments? A maintainer can add the "${LABEL}" label instead.`];
 }
 

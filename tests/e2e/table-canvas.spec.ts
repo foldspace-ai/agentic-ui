@@ -137,6 +137,44 @@ test("200 rows of 12 columns: a cell opens and takes what is typed without a wai
   await expect(cell(page, "r4", 2)).toBeFocused();
 });
 
+test("5,000 rows of 7 columns: 50 are drawn, a cell takes what is typed at once, and the arrows turn the page with the cell in sight", async ({ page }) => {
+  const big = "{ title: 'T', columns: Array.from({ length: 7 }, (_, i) => ({ id: 'k' + i, label: 'K' + i })), rows: Array.from({ length: 5000 }, (_, r) => ({ id: 'r' + r, ...Object.fromEntries(Array.from({ length: 7 }, (_, i) => ['k' + i, r + '-' + i])) })) }";
+  await open(page, { name: "TableCanvas", data: big, height: 700 });
+  await expect(page.locator("tr[data-row]")).toHaveCount(50);
+  await expect(page.locator(".aui-pager__range")).toHaveText("1–50 of 5,000");
+  await cell(page, "r3", 2).click();
+  await page.keyboard.press("Enter");
+  // Each key draws the table again: with every row checked on each one, 5,000 rows must still feel instant.
+  const slowest = await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>("[data-editor]")!;
+    let most = 0;
+    for (const ch of "abc") {
+      input.value += ch;
+      const from = performance.now();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      most = Math.max(most, performance.now() - from);
+    }
+    return most;
+  });
+  expect(slowest).toBeLessThan(400);
+  await page.keyboard.press("Enter");
+  await expect(cell(page, "r3", 2)).toHaveText("3-1abc");
+  await page.keyboard.press("ControlOrMeta+End");
+  await expect(cell(page, "r4999", 2)).toBeFocused();
+  await expect(page.locator(".aui-pager__range")).toHaveText("4,951–5,000 of 5,000");
+  expect(await whole(page)).toBe(true);
+  // "5,000" and the row's status have the same room as "50" has: neither touches the column's edge.
+  const room = await page.evaluate(() => {
+    const cell = document.querySelector('tr[data-row="r4999"] td')!.getBoundingClientRect(), icon = document.querySelector('tr[data-row="r4999"] .aui-table-canvas__status')!.getBoundingClientRect();
+    return Math.round(Math.min(cell.right - icon.right, icon.left - cell.left));
+  });
+  expect(room).toBeGreaterThanOrEqual(6);
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.locator(".aui-pager__range")).toHaveText("4,901–4,950 of 5,000");
+  await expect(page.locator("tr[data-row]").first()).toHaveAttribute("data-row", "r4900");
+  expect(await issues(page)).toEqual([]);
+});
+
 test("no room for a moment, in the middle of a cell: it asks for a computer, and nothing typed is lost", async ({ page }) => {
   await open(page, TABLE);
   await cell(page, "c5", 1).click();

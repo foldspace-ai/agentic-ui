@@ -26,9 +26,8 @@
           "items": {
             "$ref": "#/definitions/FormCanvasSection"
           },
-          "description": "The sections, in order.",
-          "minItems": 1,
-          "maxItems": 8
+          "description": "The sections, in order, as many as there are.",
+          "minItems": 1
         },
         "values": {
           "type": "object",
@@ -112,8 +111,7 @@
           "items": {
             "$ref": "#/definitions/FormCanvasField"
           },
-          "description": "The section's fields, in order.",
-          "maxItems": 16
+          "description": "The section's fields, in order, as many as there are."
         }
       },
       "required": [

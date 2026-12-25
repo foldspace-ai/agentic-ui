@@ -48,7 +48,7 @@ describe("AGENTS.md (the contributor one, at the repo root)", () => {
 describe("community files", () => {
   it("CONTRIBUTING.md covers setup, branches, titles, changesets, tests first, PRs, drafts and releasing", () => {
     const c = read("CONTRIBUTING.md");
-    for (const s of ["## Setup", "## Branches", "## Pull request titles", "## Changesets", "## Tests first", "## Pull requests", "draft", "one concern", "issue first", "## Releasing", "NPM_TOKEN", "CDN", "release: snapshot", "no-changeset", "feat/PLG-<number>-", "`primitives`", "`testing`", "The npm release works today", "Our own CDN comes later", "A maintainer opens the version PR"]) {
+    for (const s of ["## Setup", "## Branches", "## Pull request titles", "## Changesets", "## Tests first", "## Pull requests", "draft", "one concern", "issue first", "## Releasing", "NPM_TOKEN", "CDN", "release: snapshot", "no-changeset", "feat/PLG-<number>-", "`primitives`", "`testing`", "The npm release works today", "Our own CDN comes later", "The version moves in the pull request that carries the change"]) {
       expect(c, s).toContain(s);
     }
   });
