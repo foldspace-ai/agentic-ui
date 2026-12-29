@@ -177,3 +177,33 @@ describe("Timeline: bad data", () => {
     for (const d of Object.values(fixtures)) expect(validate("Timeline", d)).toEqual([]);
   });
 });
+
+describe("Timeline: one kind of event", () => {
+  const many = (): TimelineData => of(
+    ...Array.from({ length: 6 }, (_, i) => event(`c${i}`, `2026-11-${10 + i}`)),
+    event("mail", "2026-11-09", { kind: "email" }), event("call", "2026-11-08", { kind: "call" }),
+  );
+  const filter = (el: Element) => el.querySelector<HTMLSelectElement>(".aui-timeline__filter select");
+  const pick = (el: Element, kind: string) => { const s = filter(el)!; s.value = kind; s.dispatchEvent(new Event("change", { bubbles: true })); };
+
+  it("with more than one kind there is a choice of them, each with its count; the page starts again and the agent hears it", () => {
+    const { el, handle } = mount({ data: many(), size: "compact" });
+    expect(filter(el)!.getAttribute("aria-label")).toBe("Show");
+    expect([...filter(el)!.options].map((o) => o.textContent)).toEqual(["All events (8)", "Comment (6)", "Email (1)", "Call (1)"]);
+    click(el.querySelector(".aui-pager__next")!);
+    pick(el, "email");
+    expect(text(el, ".aui-timeline__what")).toEqual(["Email: Dana Ortiz did mail"]);
+    expect(handle.screen()).toMatchObject({ text: expect.stringContaining("1 of 1 events"), shown: { events: ["mail"], kind: "email" } });
+    pick(el, "");
+    expect(text(el, ".aui-timeline__what")).toHaveLength(3);
+  });
+
+  it("no choice with one kind, or when all the events are on one page of a chat; a kind that is gone shows everything", () => {
+    expect(filter(mount({ data: of(event("a", "2026-11-12"), event("b", "2026-11-11")) }).el)).toBeNull();
+    expect(filter(mount({ data: of(event("a", "2026-11-12"), event("b", "2026-11-11", { kind: "call" })), size: "compact" }).el)).toBeNull();
+    const { el, handle } = mount({ data: many() });
+    pick(el, "call");
+    handle.update({ data: of(event("a", "2026-11-12"), event("b", "2026-11-11", { kind: "email" })) });
+    expect(text(el, ".aui-timeline__what")).toHaveLength(2);
+  });
+});
