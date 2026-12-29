@@ -59,6 +59,7 @@ const ICONS = {
   zap: "M13 2 3 14h9l-1 8 10-12h-9z",
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   upload: "M12 16V4 M7 9l5-5 5 5 M4 20h16",
+  copy: "M9 9h11v11H9z M5 15H4V4h11v1",
   download: "M12 4v12 M7 11l5 5 5-5 M4 20h16",
 } as const;
 

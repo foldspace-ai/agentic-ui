@@ -1,0 +1,6 @@
+/* A small button beside what it copies: as large as a finger needs, without making its line higher. */
+.aui-copy { display: inline-flex; align-items: center; gap: 4px; --copy: max(24px, var(--k-target) * 3 - 88px); }
+.aui-copy__button { width: var(--copy); height: var(--copy); margin-block: calc((20px - var(--copy)) / 2); }
+.aui-copy__button[data-state="copied"] { color: var(--k-success); }
+.aui-copy__button[data-state="failed"], .aui-copy__error { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
+.aui-copy__error { font-size: .86em; font-weight: 400; }

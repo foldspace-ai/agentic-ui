@@ -30,6 +30,8 @@ export interface EntityField {
   tone?: Tone;
   /** The whole row of the two-column grid. */
   wide?: boolean;
+  /** A button beside the value copies it (an id, an email, an address): a number without its format. */
+  copyable?: boolean;
 }
 
 /** A link in the footer. */
