@@ -47,6 +47,8 @@ export interface UploadItem {
   message?: string;
   /** The reference's id, once it is uploaded. */
   ref?: string;
+  /** An image file's own picture: an object URL, given back when the row goes. */
+  image?: string;
 }
 
 export interface Uploads {
@@ -94,7 +96,14 @@ export function fits(accept: string | undefined, { name, type }: { name: string;
   });
 }
 
-interface Entry { item: UploadItem; key: string; file?: File; request?: AbortController; ref?: UploadRef }
+interface Entry { item: UploadItem; key: string; file?: File; request?: AbortController; ref?: UploadRef; image?: string }
+
+/** A picture of an image file, from the browser itself. An SVG is a document, not a photo: it shows its kind. */
+const pictureOf = ({ type }: File): boolean => /^image\/(?!svg)/i.test(type) && typeof URL.createObjectURL === "function";
+const letGo = (e: Entry): void => {
+  if (e.image) URL.revokeObjectURL(e.image);
+  e.image = undefined;
+};
 
 /** options: read at every use, so the component's newest props count. onChange: something in items() is different. first: what is uploaded already. */
 export function createUploads(options: () => UploadOptions, onChange: () => void, first?: readonly UploadedFile[]): Uploads {
@@ -171,7 +180,10 @@ export function createUploads(options: () => UploadOptions, onChange: () => void
   const drop = (gone: (e: Entry) => boolean) => {
     const out = all.filter(gone);
     all = all.filter((e) => !gone(e));
-    for (const e of out) e.request?.abort();
+    for (const e of out) {
+      e.request?.abort();
+      letGo(e);
+    }
   };
   const canRetry = (item: UploadItem) => item.status === "failed" && (item.problem === "failed" || (item.problem === "count" && room()));
   const entry = (key: string, file: File): Entry => ({ key, item: { id: uid("aui-up"), name: file.name, size: file.size, status: "waiting" } });
@@ -196,6 +208,7 @@ export function createUploads(options: () => UploadOptions, onChange: () => void
         if (!same[0]) all.push(e);
         // One too many may get its turn later; the others never can.
         e.file = !problem || problem === "count" ? file : undefined;
+        if (e.file && !e.image && pictureOf(file)) e.image = URL.createObjectURL(file);
         if (problem) set(e, "failed", { problem }); else set(e, "waiting");
       }
       next();
@@ -219,13 +232,16 @@ export function createUploads(options: () => UploadOptions, onChange: () => void
       changed();
     },
     canRetry,
-    items: () => all.map((e) => ({ ...e.item, ...(e.ref && { ref: e.ref.id }) })),
+    items: () => all.map((e) => ({ ...e.item, ...(e.ref && { ref: e.ref.id }), ...(e.image && { image: e.image }) })),
     files: () => all.flatMap((e) => (e.ref ? [{ ...e.ref, name: e.item.name, ...(e.item.size !== undefined && { size: e.item.size }) }] : [])),
     busy: () => all.some(onWay),
     full: () => !room(),
     stop() {
       stopped = true;
-      for (const e of all) e.request?.abort();
+      for (const e of all) {
+        e.request?.abort();
+        letGo(e);
+      }
     },
   };
 }
@@ -274,13 +290,20 @@ export function uploadHint({ accept, maxSize, maxFiles }: UploadRules, word: Upl
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** How far the files that can be used are together, by size: 0 to 1 of `bytes`. */
+export function uploadTotal(items: readonly UploadItem[]): { bytes: number; part: number } {
+  const good = items.filter((x) => x.status !== "failed"), bytes = good.reduce((n, x) => n + (x.size ?? 0), 0);
+  const sent = good.reduce((n, x) => n + (x.size ?? 0) * (x.status === "done" ? 1 : x.progress ?? 0), 0);
+  return { bytes, part: bytes ? sent / bytes : 0 };
+}
+
 /** The rows for FileDrop: each file, and what is wrong with it. */
 export function uploadRows(up: Uploads, { accept, maxSize, maxFiles }: UploadRules, word: UploadWord, locale?: string): FileRow[] {
   return up.items().map((item) => {
-    const { id, name, size, status, progress, problem, message } = item;
+    const { id, name, size, status, progress, problem, message, image } = item;
     const values = () => ({
       accept: acceptText(accept, word, locale), size: formatSize(size ?? 0, locale), max: problem === "count" ? maxFiles : formatSize(maxSize ?? 0, locale),
     });
-    return { id, name, size, status, progress, retry: up.canRetry(item), note: problem && (message ?? word(problem, values())) };
+    return { id, name, size, status, progress, image, retry: up.canRetry(item), note: problem && (message ?? word(problem, values())) };
   });
 }

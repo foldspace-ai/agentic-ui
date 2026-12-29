@@ -343,3 +343,61 @@ describe("FileUpload, for the agent", () => {
     expect(q(el, ".aui-drop__area").textContent).toContain("Drop files here");
   });
 });
+
+describe("FileUpload, pictures and the total", () => {
+  const urls = () => {
+    let n = 0;
+    const made = vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:pic-${++n}`), gone = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    return { made, gone, back: () => { made.mockRestore(); gone.mockRestore(); } };
+  };
+  const pictures = (el: Element) => all<HTMLImageElement>(el, ".aui-drop__kind img").map((i) => i.getAttribute("src"));
+
+  it("an image file shows itself, from the browser and never from a server; a PDF and an SVG show their kind", async () => {
+    const u = urls();
+    const { el, add, sent } = card({ size: "full" }, { accept: undefined });
+    add(file("a.png", 1000, "image/png"), file("b.pdf", 1000, "application/pdf"), file("c.svg", 1000, "image/svg+xml"));
+    expect(pictures(el)).toEqual(["blob:pic-1"]);
+    expect(q<HTMLImageElement>(el, ".aui-drop__kind img").alt).toBe("");
+    sent.get("a.png")!.progress(0.5);
+    await sent.get("a.png")!.ok();
+    expect([pictures(el), u.made.mock.calls.length, u.gone.mock.calls.length]).toEqual([["blob:pic-1"], 1, 0]); // one picture, however often it is drawn
+    u.back();
+  });
+
+  it("its memory is given back when the file is removed, when all are stopped, and when the card goes", async () => {
+    const u = urls();
+    const { el, add, handle, sent } = card({ size: "full" }, { accept: undefined });
+    for (const n of ["a.png", "b.png", "c.png"]) add(file(n, 1000, "image/png"));
+    click(button(el, "Cancel a.png"));
+    expect(u.gone.mock.calls).toEqual([["blob:pic-1"]]);
+    await sent.get("b.png")!.ok();
+    handle.destroy();
+    expect(u.gone.mock.calls.map((c) => c[0]).sort()).toEqual(["blob:pic-1", "blob:pic-2", "blob:pic-3"]);
+    u.back();
+  });
+
+  it("a picture that can't be shown (its kind, or the page's policy) leaves the kind, and isn't tried again", () => {
+    const u = urls();
+    const { el, add, sent } = card({ size: "full" }, { accept: undefined });
+    add(file("a.heic", 1000, "image/heic"));
+    q(el, ".aui-drop__kind img").dispatchEvent(new Event("error"));
+    sent.get("a.heic")!.progress(0.5);
+    expect([pictures(el), q(el, ".aui-drop__kind").textContent]).toEqual([[], "HEIC"]);
+    u.back();
+  });
+
+  it("with several files one line says how far they all are, by size; it goes when they are uploaded", async () => {
+    const { el, add, sent } = card();
+    const total = () => el.querySelector(".aui-file-upload__total"), bar = () => el.querySelector(".aui-file-upload__state [role=progressbar]");
+    add(file("a.pdf", 8_000_000));
+    expect(total()).toBeNull(); // its row says it
+    add(file("b.pdf", 2_000_000));
+    sent.get("a.pdf")!.progress(0.5);
+    expect(total()!.textContent).toBe("4 of 10 MB");
+    expect([bar()!.getAttribute("aria-label"), bar()!.getAttribute("aria-valuenow")]).toEqual(["All files", "40"]);
+    await sent.get("b.pdf")!.ok();
+    expect(total()!.textContent).toBe("6 of 10 MB");
+    await sent.get("a.pdf")!.ok();
+    expect([total(), bar(), status(el)]).toEqual([null, null, "2 ready"]);
+  });
+});

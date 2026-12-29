@@ -1,6 +1,7 @@
 // FileUpload in a browser: files that can't be used, a cancel half way, the network that goes away and one file tried again,
 // with real requests; the keyboard, a finger, every width, RTL, axe, and how high it gets in the chat.
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { issues, open as openForm, phone } from "./forms-page.ts";
 import { fileWindow } from "./file-window.ts";
 import { axe, calls, cutOff, open, PHONE, ring, tabKey, tooSmall } from "./records.ts";
 
@@ -189,3 +190,15 @@ for (const mode of ["light", "dark"]) {
     expect(await axe(page)).toEqual([]);
   });
 }
+
+test("in a chat, three images on their way: each shows itself, one line says how far they all are, under 450 px", async ({ page }) => {
+  await openForm(page, { name: "FileUpload", data: "{ title: 'Photos of the site', accept: 'image/*' }", width: 412, props: "{ size: 'compact', theme: { motion: 'none' }, onUpload: (f, how) => new Promise(() => how.progress(0.5)) }" });
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.locator("input[type=file]").setInputFiles(["a", "b", "c"].map((n) => ({ name: `${n}.png`, mimeType: "image/png", buffer: png })));
+  await expect(page.locator(".aui-drop__kind img")).toHaveCount(3);
+  await expect.poll(() => page.locator(".aui-drop__kind img").evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth === 1))).toBe(true);
+  await expect(page.getByRole("progressbar", { name: "All files" })).toHaveAttribute("aria-valuenow", "50");
+  expect((await page.locator("#app").boundingBox())!.height).toBeLessThanOrEqual(450);
+  expect(await issues(page)).toEqual([]);
+  expect((await phone(page)).sideways).toBe(0);
+});

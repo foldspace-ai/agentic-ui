@@ -1,5 +1,5 @@
 import { control } from "../core/control.ts";
-import { h } from "../core/dom.ts";
+import { h, type Child } from "../core/dom.ts";
 import { focusOn } from "../core/focus.ts";
 import { uid } from "../core/ids.ts";
 import { Icon } from "./Icon.ts";
@@ -32,6 +32,8 @@ export interface FileRow {
   status?: "waiting" | "uploading" | "done" | "failed";
   /** 0 to 1, while it is uploading. */
   progress?: number;
+  /** A small picture in place of the file's kind: an object URL of the file (revoke it when the row goes), or an address of your app. */
+  image?: string;
   /** In place of the size: what is wrong with a failed one, in the user's words. */
   note?: string;
   /** false: trying it again wouldn't help (its type, its size), so there is no button for it. */
@@ -110,6 +112,19 @@ function keepFocus(box: HTMLElement, run: () => void, next: (now: Element) => El
   const now = box.isConnected ? box : host.children[at];
   if (now?.matches(".aui-drop")) focusOn(next(now) as HTMLElement | null);
 }
+/** Pictures the browser couldn't show: not tried again at each redraw. */
+const broken = new Set<string>();
+/** The file's picture over its kind, which stays when there is none, or it doesn't load. */
+function picture(src: string): Child {
+  if (broken.has(src)) return null;
+  const own = src.startsWith("blob:");
+  const img = h<HTMLImageElement>("img", {
+    alt: "", loading: "lazy", decoding: "async", src: own ? null : src,
+    onerror: (e: Event) => { broken.add(src); (e.currentTarget as Element).remove(); },
+  });
+  if (own) img.src = src; // h() lets no blob: address through from data; this one is the page's own
+  return img;
+}
 const AREA = ".aui-drop__area", ROW = ".aui-drop__file", REMOVE = ".aui-drop__btn--remove";
 const rowOf = (box: Element, id: string) => [...box.querySelectorAll<HTMLElement>(ROW)].find((x) => x.dataset.file === id);
 
@@ -175,7 +190,7 @@ export function FileDrop(props: FileDropProps): HTMLElement {
       "aria-label": word(name, { name: f.name }), title: word(name, { name: f.name }), onclick: (e: Event) => run(root(e), f.id),
     }, Icon(icon, 14));
     return h("li", { key: f.id, tabindex: "-1", class: "aui-drop__file", "data-file": f.id, "data-status": f.status ?? "waiting" },
-      h("span", { class: "aui-drop__kind", "aria-hidden": "true" }, kind(f.name) || Icon("doc", 16)),
+      h("span", { class: "aui-drop__kind", "aria-hidden": "true" }, kind(f.name) || Icon("doc", 16), typeof f.image === "string" && f.image !== "" && picture(f.image)),
       h("div", { class: "aui-drop__what" },
         h("span", { class: "aui-drop__name", title: f.name }, f.name),
         h("small", { class: "aui-drop__note" }, f.note ?? (busy ? (known ? word("uploading", known) : word("percent", { percent })) : known?.size)),

@@ -35,6 +35,9 @@ export const fileUploadLabels = {
   readyOf: "{count} of {total} ready",
   readyCount: "{count} ready",
   unusable: "{count} can't be used",
+  /** Beside it while several files are on their way: how much of them all is uploaded {done}, {size} ("12 of 30 MB"), and the name of its bar. */
+  total: "{done} of {size}",
+  totalName: "All files",
   /** Beside it while several are on their way: stops them all. */
   stopAll: "Stop all",
   /** The button (data.submitLabel wins) {count}: 0 before there is a file; and while onSubmit runs (data.busyLabel wins). */
@@ -54,4 +57,4 @@ export const fileUploadLabels = {
   nothing: "No file was added.",
 };
 
-export const fileUploadParts = ["header", "title", "subtitle", "note", "steps", "template", "drop", "files", "error", "state", "actions", "status", "stop", "cancel", "submit", "done", "cancelled"] as const;
+export const fileUploadParts = ["header", "title", "subtitle", "note", "steps", "template", "drop", "files", "error", "state", "actions", "status", "total", "progress", "stop", "cancel", "submit", "done", "cancelled"] as const;
