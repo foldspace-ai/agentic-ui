@@ -300,6 +300,9 @@
 .aui-plot__cross { stroke: var(--k-text-2); stroke-opacity: .45; shape-rendering: crispEdges; }
 .aui-plot__bar { transition: opacity .15s; }
 .aui-plot__bar--dim { opacity: .42; }
+/* One series is pointed at: the others fade. */
+.aui-plot__series { transition: opacity .15s; }
+.aui-plot__series--dim { opacity: .25; }
 .aui-plot__mark { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 3; transition: opacity .15s; }
 .aui-plot__markbg { stroke: var(--k-paper); stroke-width: 5; stroke-linecap: round; opacity: .9; }
 .aui-plot__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
@@ -348,6 +351,7 @@
 .aui-plot__tip strong { font-weight: 600; margin-block-end: 1px; }
 .aui-plot__row { display: flex; align-items: center; gap: 6px; color: var(--k-text-2); }
 .aui-plot__row b { margin-inline-start: auto; padding-inline-start: 14px; color: var(--k-text); font-weight: 600; }
+.aui-plot__row--on .aui-plot__name { color: var(--k-text); font-weight: 600; }
 .aui-plot__row--total { margin-block-start: 2px; padding-block-start: 5px; border-block-start: 1px solid var(--k-divider); }
 .aui-plot__row .aui-plot__delta { font-size: 1em; }
 /* A report's legend: names only. */

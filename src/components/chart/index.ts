@@ -155,7 +155,6 @@ export const Chart = /* @__PURE__ */ defineComponent<ChartData, never, ChartProp
       shown.set(value, head.value);
       if (first && typeof head.value === "number") countUp(value, head.value, (v) => ctx.format.number(v, d.format), head.text);
     }
-    ring?.live();
-    return lines?.live();
+    return (ring ?? lines!).live();
   },
 }, schema);

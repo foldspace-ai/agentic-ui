@@ -37,6 +37,23 @@ test("what only screen readers get takes no room: the page ends where the report
   }
 });
 
+test("the chart's readout: the bar under the pointer, its series full and the others faded; by keyboard too", async ({ page }) => {
+  await open(page, "data: window.fixtures.bars.data");
+  await page.locator(".aui-plot").scrollIntoViewIfNeeded();
+  const bar = await page.locator(".aui-plot__bar").first().evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; });
+  await page.mouse.move(...bar);
+  await expect(page.locator(".aui-plot__tip")).toBeVisible();
+  const groups = await page.locator(".aui-plot__series").count();
+  await expect(page.locator(".aui-plot__series--dim")).toHaveCount(groups > 1 ? groups - 1 : 0);
+  await page.mouse.move(1, 1);
+  await expect(page.locator(".aui-plot__tip")).toHaveCount(0);
+  await page.locator(".aui-plot").focus();
+  await page.keyboard.press("Home");
+  await expect(page.locator(".aui-plot__tip")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".aui-plot__tip")).toHaveCount(0);
+});
+
 test("a tab scrolls to its section and puts the focus on its heading; scrolling moves the current tab", async ({ page }) => {
   await open(page);
   expect(await current(page)).toBe("Overview");

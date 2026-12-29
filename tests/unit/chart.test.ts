@@ -234,6 +234,33 @@ describe("Chart: the readout (arrow keys)", () => {
     expect(at()).toBeNull();
   });
 
+  it("up and down go through the series: the others fade, and it is the bold row; past the ends all are full again", () => {
+    for (const make of [line, stacked]) {
+      const { el } = mount(make());
+      const faded = () => all(el, ".aui-plot__series").filter((g) => g.classList.contains("aui-plot__series--dim")).length, on = () => all(el, ".aui-plot__row--on .aui-plot__name").map((x) => x.textContent);
+      const names = make().series.map((s) => s.name);
+      expect(key(el, "ArrowDown")).toBe(true); // no readout yet: the page scrolls
+      key(el, "End");
+      expect([faded(), on()]).toEqual([0, []]);
+      for (const name of names) {
+        key(el, "ArrowDown");
+        expect([faded(), on()], name).toEqual([names.length - 1, [name]]);
+      }
+      key(el, "ArrowLeft");
+      expect(on()).toEqual([names.at(-1)]);
+      expect(key(el, "ArrowDown")).toBe(true);
+      expect(faded()).toBe(0);
+    }
+  });
+
+  it("one series: its label and its value, no name; nothing fades", () => {
+    for (const type of ["line", "bar"] as const) {
+      const { el } = mount({ type, title: "T", labels: ["a", "b"], series: [{ name: "Only", values: [1, 2] }] });
+      key(el, "Home");
+      expect([text(el, ".aui-plot__tip strong"), all(el, ".aui-plot__row").map((x) => x.textContent), el.querySelector(".aui-plot__series--dim")]).toEqual(["a", ["1"], null]);
+    }
+  });
+
   it("a stacked chart's readout has the total", () => {
     const { el } = mount(stacked());
     key(el, "End");
@@ -295,6 +322,26 @@ describe("Chart: the donut", () => {
     expect(text(el, ".aui-chart__center")).toBe("41%Pro");
     click(all(el, ".aui-chart__arc")[2]);
     expect(text(el, ".aui-chart__center")).toBe("17%Starter");
+  });
+
+  it("a slice in focus has a readout with its name, share and value; Escape and leaving put it away", () => {
+    const { el } = mount(donut());
+    const slice = all(el, ".aui-chart__slice")[1]!;
+    expect(el.querySelector(".aui-plot__tip")).toBeNull();
+    slice.focus();
+    expect([text(el, ".aui-plot__tip strong"), text(el, ".aui-plot__row"), el.querySelector(".aui-plot__tip")!.getAttribute("aria-hidden")]).toEqual(["Business", "27%684", "true"]);
+    expect(all(el, ".aui-chart__arc--on")).toHaveLength(1);
+    const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    slice.dispatchEvent(esc);
+    expect([el.querySelector(".aui-plot__tip"), esc.defaultPrevented]).toEqual([null, true]);
+    all(el, ".aui-chart__slice")[2]!.focus();
+    expect(text(el, ".aui-plot__tip strong")).toBe("Starter");
+    (document.activeElement as HTMLElement).blur();
+    expect(el.querySelector(".aui-plot__tip")).toBeNull();
+    all(el, ".aui-chart__arc")[0]!.dispatchEvent(new Event("pointerenter"));
+    expect(text(el, ".aui-plot__tip strong")).toBe("Pro");
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(el.querySelector(".aui-plot__tip")).toBeNull();
   });
 
   it("zero and negative slices aren't drawn; no slice at all says so", () => {
@@ -414,7 +461,7 @@ describe("a value that is missing", () => {
     const { el } = mount(data([4, 5, null, 6, 7, 8], { type: "bar" }));
     expect(el.querySelectorAll(".aui-plot__bar")).toHaveLength(5);
     for (const k of ["Home", "ArrowRight", "ArrowRight"]) key(el, k);
-    expect(text(el, ".aui-plot__tip")).toBe("MarSign-ups\u2013");
+    expect(text(el, ".aui-plot__tip")).toBe("Mar\u2013");
     const two = mount(data([], { type: "bar", stacked: true, series: [{ name: "A", values: [1, 1, null, 1, 1, 1] }, { name: "B", values: [2, 2, 2, 2, 2, 2] }] })).el;
     expect(two.querySelectorAll(".aui-plot__bar")).toHaveLength(11);
   });
