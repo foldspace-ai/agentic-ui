@@ -112,6 +112,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -121,6 +122,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },
@@ -138,6 +140,10 @@
         "description": {
           "type": "string",
           "description": "One line under the heading."
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "The user can skip it: a Skip button beside Next. A skipped step's fields aren't in the submitted values."
         },
         "fields": {
           "type": "array",

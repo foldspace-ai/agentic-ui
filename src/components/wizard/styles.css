@@ -23,6 +23,9 @@ aui-wizard { display: block; width: 100%; width: -webkit-fill-available; width: 
 .aui-wizard__stage[data-dir="back"] > .aui-wizard__step[data-active="true"]:dir(rtl) { --from: 10px; }
 @keyframes aui-wizard-on { from { opacity: 0; translate: var(--from) 0; } }
 .aui-wizard__stepTitle { margin: 0; font-size: 1em; font-weight: 600; letter-spacing: -0.005em; }
+.aui-wizard__stepTitle:has(+ .aui-wizard__optional) { display: inline; }
+.aui-wizard__optional { margin-inline-start: 8px; font-size: .86em; color: var(--k-text-2); }
+.aui-wizard__skipped { margin: 2px 0 0; color: var(--k-text-2); }
 .aui-wizard__stepTitle:focus { outline: none; }
 .aui-wizard__stepDescription { margin: 1px 0 0; font-size: .96em; color: var(--k-text-2); }
 .aui-wizard__fields { display: flex; flex-direction: column; gap: 12px; margin-block-start: 10px; }

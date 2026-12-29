@@ -8,12 +8,20 @@ export const wizardLabels = {
   toReview: "Back to review",
   /** The button to the step before. */
   back: "Back",
+  /** On a step the user can skip: the mark beside its name, the button, and on the review what stands in place of its values. */
+  optional: "Optional",
+  skip: "Skip",
+  skipped: "Skipped",
   /** Read out when a step has one problem. */
   attentionOne: "1 field needs attention.",
   /** Read out when a step has more. */
   attention: "{count} fields need attention.",
   /** The empty choice of a select without a placeholder. */
   choose: "Choose…",
+  /** In a choice with more than 8 options, which the user can search: nothing matches {query}, more than it draws {count}, and read out {count}. */
+  optionNone: "Nothing matches “{query}”.",
+  optionMore: "{count} more. Type to find them.",
+  optionCount: ({ count }: { count: number }) => (count === 1 ? "1 option" : `${count} options`),
   /** A required field is empty. */
   required: "{field} is required",
   /** Nothing is chosen in a required checks field. */
@@ -100,7 +108,7 @@ export const wizardLabels = {
 };
 
 export const wizardParts = [
-  "header", "icon", "title", "subtitle", "close", "progress", "count", "bar", "seg", "stage", "step", "stepTitle", "stepDescription", "fields", "field", "label",
-  "input", "cards", "segments", "option", "toggle", "fieldHint", "fieldError", "live", "review", "group", "groupTitle", "edit", "values", "error", "actions", "back", "next", "submit",
+  "header", "icon", "title", "subtitle", "close", "progress", "count", "bar", "seg", "stage", "step", "stepTitle", "optional", "stepDescription", "fields", "field", "label",
+  "input", "cards", "segments", "option", "toggle", "fieldHint", "fieldError", "live", "review", "group", "groupTitle", "edit", "values", "skipped", "error", "actions", "back", "skip", "next", "submit",
   "cancel", "done", "receipt", "link", "cancelled",
 ] as const;

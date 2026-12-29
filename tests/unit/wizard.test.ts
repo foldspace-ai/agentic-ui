@@ -450,3 +450,67 @@ describe("Wizard: the height of a step", () => {
     expect(el.props.stepHeight).toBe("own");
   });
 });
+
+describe("Wizard: a step the user can skip", () => {
+  const optional = () => {
+    const d = data();
+    d.steps[1]!.optional = true;
+    d.steps[1]!.fields[0]!.required = true;
+    return d;
+  };
+  const skip = (c: ReturnType<typeof mount>) => c.q<HTMLButtonElement>(".aui-wizard__skip");
+
+  it("has a Skip button, only there; what was in it is not sent, and the review says Skipped", async () => {
+    const onSubmit = vi.fn();
+    const c = mount({ data: optional(), onSubmit });
+    expect(skip(c)).toBeNull();
+    c.type("url", URL_);
+    c.next();
+    expect([c.heading(), skip(c)!.textContent, c.q(".aui-wizard__optional").textContent]).toEqual([data().steps[1]!.title, "Skip", "Optional"]);
+    click(skip(c)!);
+    expect(c.heading()).toBe(data().steps[2]!.title);
+    c.next();
+    expect(c.all(".aui-wizard__group")[1]!.querySelector(".aui-wizard__skipped")!.textContent).toBe("Skipped");
+    c.next();
+    await tick();
+    const { values } = onSubmit.mock.calls[0]![0];
+    for (const f of data().steps[1]!.fields) expect(values).not.toHaveProperty(f.id);
+    expect(values).toHaveProperty("url", URL_);
+    expect(c.events.filter(([n, x]) => n === "track" && (x as { event: string }).event === "step_skipped")).toHaveLength(1);
+  });
+
+  it("Next still checks the step; going back and filling it in takes it up again", async () => {
+    const onSubmit = vi.fn();
+    const d = optional();
+    delete d.steps[1]!.fields[0]!.value;
+    const c = mount({ data: d, onSubmit });
+    c.type("url", URL_);
+    c.next();
+    c.next();
+    expect(c.heading()).toBe(d.steps[1]!.title);
+    click(skip(c)!);
+    c.back();
+    c.pick("events", "deal.created");
+    c.next();
+    c.next();
+    c.next();
+    await tick();
+    expect(onSubmit.mock.calls[0]![0].values.events).toEqual(["deal.created"]);
+  });
+});
+
+describe("Wizard: a choice with more than 8 options", () => {
+  const LANDS = ["Austria", "Belgium", "Canada", "Denmark", "Estonia", "Finland", "Germany", "Hungary", "Iceland", "Japan"].map((label) => ({ value: label.slice(0, 2).toLowerCase(), label }));
+  it("is a field to search in, and the review says the option's name", () => {
+    const d: WizardData = { title: "T", steps: [{ id: "a", title: "A", fields: [{ id: "land", label: "Country", type: "select", required: true, options: LANDS }] }] };
+    const c = mount({ data: d });
+    const input = c.control("land");
+    expect(input.getAttribute("role")).toBe("combobox");
+    input.focus();
+    input.value = "Japan";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.blur();
+    c.next();
+    expect(c.q(".aui-wizard__values dd").textContent).toBe("Japan");
+  });
+});
