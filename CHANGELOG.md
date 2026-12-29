@@ -1,5 +1,41 @@
 # @foldspace_npm/agentic-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`b8f6bbb`](https://github.com/foldspace-ai/agentic-ui/commit/b8f6bbb0bb8d26fe46eecb9c79b44df70b125fc5) Thanks [@jonataneast](https://github.com/jonataneast)! - ArticleCanvas: a `/` on an empty line opens a menu with every kind of block, searched by typing. Two new blocks: an image (`url`, `alt`), by its address or sent through your `onUpload`, and a table (`rows`, `header`) whose rows and columns the user adds and removes.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`2510b0e`](https://github.com/foldspace-ai/agentic-ui/commit/2510b0e56487cb66e3194f247bb40af318eed8ad) Thanks [@jonataneast](https://github.com/jonataneast)! - `ArticleCanvas`: with the cursor in the title or the summary, the controls that format text are hidden, not shown greyed out. Selecting words in the text opens a small menu beside them with Bold, Italic and Link; Tab goes into it and Escape closes it. New parts `menu` and `menuTool`, new label `selectionMenu`.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`0246766`](https://github.com/foldspace-ai/agentic-ui/commit/024676664b25a061aff15d675b3e5554eda6fe43) Thanks [@jonataneast](https://github.com/jonataneast)! - `Chart` and the chart in `ReportCanvas`: the bar, the part of a stack or the line under the pointer stays full and the other series fade, and its row in the readout is bold. On the keyboard, up and down go through the series. A donut shows a readout with the name, share and value of the slice under the pointer, a finger or the focus; Escape puts it away.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`ff448ff`](https://github.com/foldspace-ai/agentic-ui/commit/ff448ff1b977b564077f06ed84cdbcaf268e4743) Thanks [@jonataneast](https://github.com/jonataneast)! - `Comparison`: in a chat with more rows than one page, the switch that leaves only the differences shows there too.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`f6d564e`](https://github.com/foldspace-ai/agentic-ui/commit/f6d564e29fcb309abc97000007df99ddf7f73297) Thanks [@jonataneast](https://github.com/jonataneast)! - `CodeCanvas` has a button that copies the code, and `EntityCard` a copy button beside each field with `copyable: true` (it copies the value itself, without its format). New icon `copy`.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`7350248`](https://github.com/foldspace-ai/agentic-ui/commit/7350248c323efc3ccc48d838efccd9af0921c8f2) Thanks [@jonataneast](https://github.com/jonataneast)! - CustomCanvas: a `table` block (`rows`, `header`), whose cells the user can change when it is `editable`.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`6d7c142`](https://github.com/foldspace-ai/agentic-ui/commit/6d7c142db0af3f969b0538cff4dafb9a7726a325) Thanks [@jonataneast](https://github.com/jonataneast)! - `DataTable`: no limit of 200 rows. Every row is there, a page at a time, and in the CSV file. The label `notShown` is gone.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`bb5d220`](https://github.com/foldspace-ai/agentic-ui/commit/bb5d220a8d5728349cb892478472f203f94ff578) Thanks [@jonataneast](https://github.com/jonataneast)! - `DataTable`: a search box above the rows when there are more than one page has. It looks in every column, at the text as it shows, says "3 of 23", and has a button to clear it when nothing matches. The CSV file has the rows the search leaves; without a search it has every row, as before.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`689d51e`](https://github.com/foldspace-ai/agentic-ui/commit/689d51e2daa79bdf5621eb490fd97ab098f2c5a6) Thanks [@jonataneast](https://github.com/jonataneast)! - `FileUpload` and file fields in forms: an image file shows a small picture of itself, made in the browser. With several files on their way, one line in `FileUpload` says how much of them all is uploaded, with a bar. New parts `total` and `progress`, new labels `total` and `totalName`, and `FileRow` has `image`.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`aa75dd6`](https://github.com/foldspace-ai/agentic-ui/commit/aa75dd60e589abc6dc8ab9944b9bd700709e31d8) Thanks [@jonataneast](https://github.com/jonataneast)! - `FormCanvas` with more than 8 fields: a search box finds a field by its label in every section, and the switch "Only what is missing" leaves the fields that are required and empty, or wrong. Enter in the search goes to the first field it found.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`aa75dd6`](https://github.com/foldspace-ai/agentic-ui/commit/aa75dd60e589abc6dc8ab9944b9bd700709e31d8) Thanks [@jonataneast](https://github.com/jonataneast)! - `FormApproval`, `Wizard` and `FormCanvas`: a select with more than 8 options is a field the user types in to search.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`54b6585`](https://github.com/foldspace-ai/agentic-ui/commit/54b6585074d562b5c3fd02a6b8358dd88209d758) Thanks [@jonataneast](https://github.com/jonataneast)! - `ReportCanvas`: every column of the table can be sorted, over all its rows. `table.csv` adds a button for a CSV file. `periods` with `periodId` adds buttons for other periods: a press calls `onPeriodChange({ id })`, and the button is busy until the new data is there. New track events `period_changed` and `downloaded`.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`c15397d`](https://github.com/foldspace-ai/agentic-ui/commit/c15397d6856f43e8e0035faeab981a28cabb2168) Thanks [@jonataneast](https://github.com/jonataneast)! - `TableCanvas`: a search box beside the title looks in every column of every row. Rows keep their numbers, an edited row stays in sight until the search changes, and clearing it goes back to the page with the row the user is in.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`c15397d`](https://github.com/foldspace-ai/agentic-ui/commit/c15397d6856f43e8e0035faeab981a28cabb2168) Thanks [@jonataneast](https://github.com/jonataneast)! - `TableCanvas`: Undo and Redo, with Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y or the two buttons beside the title. Each goes to the cell it changes. Reverting an edit of the agent can be undone too, and a cell the agent changed since is left alone.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`dae7fd7`](https://github.com/foldspace-ai/agentic-ui/commit/dae7fd7b0f6f20fc0d23cc0bc48dad0e9d6c6d33) Thanks [@jonataneast](https://github.com/jonataneast)! - `Timeline`: with more events than one page of a chat and more than one kind, a select shows one kind only.
+
+- [#14](https://github.com/foldspace-ai/agentic-ui/pull/14) [`cc17a14`](https://github.com/foldspace-ai/agentic-ui/commit/cc17a14507167e44352b73801aca99b61ca30410) Thanks [@jonataneast](https://github.com/jonataneast)! - `Wizard`: a step with `optional: true` has a Skip button. Its answers aren't checked and aren't in what `onSubmit` gets, and the review says it was skipped. New track event `step_skipped`.
+
 ## 0.4.0
 
 ### Minor Changes
