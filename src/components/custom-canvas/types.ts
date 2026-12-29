@@ -21,8 +21,8 @@ export interface CustomCanvasItem {
 export interface CustomCanvasBlock {
   /** Unique within the canvas. Keep it when you change the block, so the canvas can mark what changed. */
   id: string;
-  /** heading, text (paragraphs), keyValue (label and value rows), checklist (things the user ticks) or callout (a note with a tone). */
-  type: "heading" | "text" | "keyValue" | "checklist" | "callout";
+  /** heading, text (paragraphs), keyValue (label and value rows), checklist (things the user ticks), callout (a note with a tone) or table. */
+  type: "heading" | "text" | "keyValue" | "checklist" | "callout" | "table";
   /** heading, text and callout: the text. Line breaks are kept. */
   text?: string;
   /**
@@ -30,9 +30,16 @@ export interface CustomCanvasBlock {
    * @maxItems 50
    */
   items?: CustomCanvasItem[];
+  /**
+   * table: its rows, each a list of cells as text, up to 100; more are not shown (and stay in the data).
+   * @maxItems 100
+   */
+  rows?: string[][];
+  /** table: the first row names the columns. Default true. */
+  header?: boolean;
   /** callout: info (default), success, warning or error. */
   tone?: "info" | "success" | "warning" | "error";
-  /** text and keyValue: the user can edit it in place. A checklist can always be ticked. */
+  /** text, keyValue and table (not its header row): the user can edit it in place. A checklist can always be ticked. */
   editable?: boolean;
 }
 

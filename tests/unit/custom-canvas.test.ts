@@ -471,3 +471,42 @@ describe("flow events", () => {
     expect(log.every((d) => d.surface === "canvas" && d.component === "CustomCanvas")).toBe(true);
   });
 });
+
+describe("a table", () => {
+  const plans = { id: "t", type: "table", rows: [["Plan", "Price"], ["Pro", 20], ["Team"]] };
+  const canvas = (...blocks: object[]) => ({ title: "T", blocks } as unknown as CustomCanvasData);
+  const cells = (el: Element) => [...el.querySelectorAll("tr")].map((tr) => [...tr.children].map((x) => x.querySelector("input")?.value ?? x.textContent));
+
+  it("has a header row, its name from the heading above it, and even rows; without rows it isn't there", () => {
+    const { el } = mount({ data: canvas({ id: "h", type: "heading", text: "Plans" }, plans, { id: "none", type: "table", rows: [] }) });
+    expect(cells(el)).toEqual([["Plan", "Price"], ["Pro", "20"], ["Team", ""]]);
+    expect([el.querySelectorAll("th[scope=col]").length, el.querySelectorAll("table").length, q(el, "table").getAttribute("aria-label")]).toEqual([2, 1, "Plans"]);
+    expect(el.querySelector("table input")).toBeNull();
+    const plain = mount({ data: canvas({ ...plans, header: false }) }).el;
+    expect([plain.querySelectorAll("th").length, q(plain, "table").getAttribute("aria-label")]).toEqual([0, "Table"]);
+  });
+
+  it("editable: each cell under the header is a field, shared with the rest of the data as it came, and the agent is told which", () => {
+    const { el, handle, onDataChange } = mount({ defaultData: canvas({ ...plans, editable: true, rows: [...plans.rows, ...Array.from({ length: 100 }, (_, i) => [`r${i}`, ""])] }) });
+    const price = field(el, "t", "1:1");
+    expect([price.getAttribute("aria-label"), el.querySelectorAll("table input").length]).toEqual(["Price, row 2", 198]);
+    price.focus();
+    type(price, "25");
+    vi.advanceTimersByTime(700);
+    const sent = onDataChange.mock.calls.at(-1)![0].data;
+    expect([sent.blocks[0]!.rows!.length, sent.blocks[0]!.rows![1], sent.blocks[0]!.rows![102]]).toEqual([103, ["Pro", "25"], ["r99", ""]]);
+    expect(validate("CustomCanvas", canvas(plans))).not.toEqual([]); // a number is shown, and the schema asks for text
+    expect(handle.screen().edited).toEqual({ "t.2:2": { from: "20", to: "25" } });
+  });
+
+  it("what the agent changes in another cell comes in beside what the user is writing; a table of another size replaces it", () => {
+    const rows = [["Plan", "Price"], ["Pro", "20"], ["Team", "40"]], one = { id: "t", type: "table", editable: true, rows };
+    const { el, handle } = mount({ data: canvas(one) });
+    field(el, "t", "1:1").focus();
+    type(field(el, "t", "1:1"), "25");
+    handle.update({ data: canvas({ ...one, rows: [rows[0], ["Pro", "20"], ["Team", "44"]] }) });
+    expect(cells(el)).toEqual([["Plan", "Price"], ["Pro", "25"], ["Team", "44"]]);
+    handle.update({ data: canvas({ ...one, rows: [["Plan"], ["Free"]] }) });
+    expect(cells(el)).toEqual([["Plan"], ["Free"]]);
+  });
+});

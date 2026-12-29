@@ -8,6 +8,10 @@ export const customLabels = {
   newItem: "New",
   /** A value that is missing. */
   notSet: "Not set",
+  /** A table's accessible name when no heading is above it, a cell's (its column, its row), and a column without a name. */
+  table: "Table",
+  cell: "{0}, row {1}",
+  column: "Column {0}",
   /** An editable text's accessible name when no heading is above it. */
   text: "Text",
   /** In an empty editable text. */
@@ -49,6 +53,6 @@ export const customLabels = {
 
 export const customParts = [
   "page", "main", "doc", "eyebrow", "status", "title", "subtitle", "blocks", "block", "mark", "heading", "text", "field",
-  "values", "row", "input", "hint", "progress", "list", "item", "check", "new", "callout",
+  "values", "row", "input", "hint", "progress", "list", "item", "check", "new", "callout", "table", "cell",
   "footer", "footnote", "error", "share", "button",
 ] as const;
