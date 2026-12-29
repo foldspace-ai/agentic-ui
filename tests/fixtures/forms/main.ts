@@ -97,7 +97,7 @@ Object.assign(window, {
     const root = box.querySelector<HTMLElement>(".aui")!, seen = [...root.children].filter((el) => el.getClientRects().length);
     const at = seen[0]!.getBoundingClientRect(); // not the root: the skeleton may still be sliding in
     const parts = [...root.querySelectorAll(".aui-btn, h2, h3, [role=switch], .aui-input, .aui-badge, .aui-empty__art, .aui-empty__title" + more)].filter((el) => el.getClientRects().length);
-    return { shown: seen.length, height: at.height, parts: parts.map((el) => { const r = el.getBoundingClientRect(); return [(/aui-[a-z]+__\w+/.exec(el.className) ?? /aui-(bone|btn)/.exec(el.className))?.[0] ?? el.tagName, r.x - at.x, r.y - at.y, r.width, r.height]; }) };
+    return { shown: seen.length, height: at.height, parts: parts.map((el) => { const r = el.getBoundingClientRect(); return [(/aui-[a-z-]+__\w+/.exec(el.className) ?? /aui-(bone|btn|toggle)/.exec(el.className))?.[0] ?? el.tagName, r.x - at.x, r.y - at.y, r.width, r.height]; }) };
   },
   /** The component as drawn: its size, and every part with its place and size in the component. */
   look() {
