@@ -17,6 +17,14 @@ export const tableLabels = {
   /** Which rows are shown. {from}, {to}, {total} */
   range: "{from}–{to} of {total}",
   noRows: "No rows",
+  /** With more rows than a page has: the search box over them, its name and what shows while it is empty. {count} */
+  search: "Search {count} rows",
+  /** Beside the search, and read out: how many rows it left. {found}, {total} */
+  found: "{found} of {total}",
+  /** In place of the rows when none has it. {term} */
+  noMatch: "No rows match “{term}”.",
+  /** The button that empties the search. */
+  clearSearch: "Clear the search",
   /** An empty cell, for a screen reader (it shows a dash). */
   none: "None",
   /** Rows past the maximum. {count} */
@@ -32,7 +40,7 @@ export const tableLabels = {
 };
 
 export const tableParts = [
-  "header", "icon", "title", "subtitle", "table", "headCell", "row", "cell", "status", "footer", "noRows", "pager", "csv", "link",
+  "header", "icon", "title", "subtitle", "table", "headCell", "row", "cell", "status", "search", "found", "noMatch", "footer", "noRows", "pager", "csv", "link",
 ] as const;
 
 /** A label's key. */

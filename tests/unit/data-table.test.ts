@@ -166,6 +166,55 @@ describe("DataTable", () => {
     expect(range(el)).toEqual(["1–3 of 3"]);
   });
 
+  const box = (el: Element) => el.querySelector<HTMLInputElement>(".aui-table__search input")!;
+  const find = (el: Element, words: string) => { box(el).value = words; box(el).dispatchEvent(new Event("input", { bubbles: true })); };
+
+  it("search: a box over the rows when there are more than a page has", () => {
+    expect(box(mount({ data: data() }).el).getAttribute("aria-label")).toBe("Search 23 rows");
+    expect(box(mount({ data: data(), size: "compact" }).el)).not.toBeNull();
+    for (const size of ["compact", "full"] as const) expect(box(mount({ data: small(), size }).el), size).toBeNull();
+  });
+
+  it("search: any column's text as it shows, in any case, from page 1; the sort stays, and it says how many of how many", () => {
+    const { el, handle } = mount({ data: data() });
+    sortBy(el, "Amount");
+    click(pager(el)[1]!);
+    find(el, "NORTHWIND");
+    expect([column(el, 1), text(el, ".aui-table__found")]).toEqual([["Northwind Health"], ["1 of 23"]]);
+    find(el, "$12,400"); // as it shows, not 12400
+    expect(column(el, 1)).toEqual(["Acme Logistics"]);
+    find(el, "overdue");
+    const all = data().rows.filter((r) => r.status === "Overdue").length;
+    expect([text(el, ".aui-table__found"), column(el, 4).every((s) => s === "Overdue"), range(el)]).toEqual([[`${all} of 23`], true, [`1–${Math.min(5, all)} of ${all}`]]);
+    expect(el.querySelector("th[aria-sort]")!.textContent).toBe("Amount");
+    expect(handle.screen().text).toContain(`They search it: ${all} of 23 rows match.`);
+    find(el, "");
+    expect([range(el), el.querySelector(".aui-table__found")]).toEqual([["1–5 of 23"], null]);
+  });
+
+  it("search: nothing found says so, with a button that brings the rows back; the table keeps its height", () => {
+    const { el } = mount({ data: data() });
+    find(el, "zzz");
+    expect(text(el, ".aui-table__noMatch span")).toEqual(["No rows match “zzz”."]);
+    expect(el.querySelectorAll("tbody tr")).toHaveLength(5);
+    click(el.querySelector(".aui-table__noMatch button")!);
+    expect([box(el).value, range(el), document.activeElement === box(el)]).toEqual(["", ["1–5 of 23"], true]);
+  });
+
+  it("search: the CSV file has the rows it left", async () => {
+    const { el } = mount({ data: { ...data(), csv: {} } });
+    find(el, "northwind");
+    let file!: Blob;
+    const make = vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { file = b as Blob; return "blob:x"; });
+    const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    click(el.querySelector(".aui-table__csv button")!);
+    await tick();
+    await tick();
+    make.mockRestore();
+    press.mockRestore();
+    expect((await file.text()).replace("\ufeff", "").trim().split("\r\n")).toEqual(["Customer,Due,Amount,Status", "Northwind Health,2026-11-02,38250,Overdue"]);
+  });
+
   it("a column can say it doesn't sort; no rows says so", () => {
     const d = small();
     d.columns[0]!.sortable = false;

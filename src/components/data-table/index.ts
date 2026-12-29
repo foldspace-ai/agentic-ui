@@ -1,5 +1,4 @@
-// DataTable: a read-only chat card with rows to compare across columns. The card sorts them itself. A chat starts with the
-// first rows and opens all of them in place; a page has a pager. Columns that don't fit scroll, with the rows' names in view.
+// DataTable: a read-only chat card with rows to compare across columns. The card sorts, searches and pages them itself. Columns that don't fit scroll, with the rows' names in view.
 import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
@@ -13,6 +12,7 @@ import { Icon } from "../../primitives/Icon.ts";
 import { Pager } from "../../primitives/Pager.ts";
 import { recordHead } from "../../primitives/RecordCard.ts";
 import { MAX_PAGE_ROWS, pagesOf } from "../../primitives/Pages.ts";
+import { SearchField } from "../../primitives/SearchField.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
 import { tableLabels, tableParts, type TableWord } from "./labels.ts";
@@ -35,9 +35,9 @@ const FIRST = 5;
 interface View {
   /** Their sort: null is "as listed", undefined is the data's own. */
   sort?: Sort | null;
-  /** On a page. */
   page: number;
-  /** In a chat: all rows show. */
+  /** What is in the search box, as typed. */
+  find: string;
   /** The last thing read out. */
   say: string;
 }
@@ -92,10 +92,10 @@ function sorted(rows: Row[], c: Column | undefined, dir: Dir, locale: string): [
   });
 }
 
-function draw(ctx: Ctx, c: Column, row: Row): Child {
+/** A cell's text as it shows; none for an empty cell. */
+function shownText(ctx: Ctx, c: Column, row: Row): string | undefined {
   const v = cell(row, c);
-  if (v === undefined) return [h("span", { class: "aui-table__none", "aria-hidden": "true" }, "–"), h("span", { class: "aui-sr" }, ctx.label("none"))];
-  if (c.kind === "status") return Badge({ label: String(v), tone: toneOf(obj<Record<string, unknown>>(c.tones)[String(v)]), className: ctx.part("status") });
+  if (v === undefined) return undefined;
   if (c.kind === "date") {
     if (!DAY.test(String(v))) return ctx.format.date(v);
     // A day with no time is that day everywhere, not the day before west of Greenwich.
@@ -104,6 +104,12 @@ function draw(ctx: Ctx, c: Column, row: Row): Child {
   }
   const n = c.end ? numberOf(v) : undefined;
   return n === undefined ? String(v) : ctx.format.number(n, c.kind === "currency" ? { style: "currency", ...obj<object>(c.format) } : c.format);
+}
+
+function draw(ctx: Ctx, c: Column, row: Row): Child {
+  const text = shownText(ctx, c, row);
+  if (text === undefined) return [h("span", { class: "aui-table__none", "aria-hidden": "true" }, "–"), h("span", { class: "aui-sr" }, ctx.label("none"))];
+  return c.kind === "status" ? Badge({ label: text, tone: toneOf(obj<Record<string, unknown>>(c.tones)[text]), className: ctx.part("status") }) : text;
 }
 
 /** The column that names the rows: it takes the spare width, and stays in view while the others scroll. */
@@ -144,26 +150,31 @@ function read(ctx: Ctx, view: View) {
   const d = obj<DataTableData>(ctx.data);
   const allColumns = columnsOf(d.columns), columns = allColumns.slice(0, MAX_COLUMNS);
   // Their sort wins over the data's, while its column is there.
-  const find = (id: unknown) => columns.find((c) => c.id === id);
-  const own = view.sort && find(view.sort.id);
-  const by = view.sort === null ? undefined : own || find(d.sortBy);
+  const byId = (id: unknown) => columns.find((c) => c.id === id);
+  const own = view.sort && byId(view.sort.id);
+  const by = view.sort === null ? undefined : own || byId(d.sortBy);
   const dir: Dir = by && own ? view.sort!.dir : d.sortDir === "asc" || d.sortDir === "desc" ? d.sortDir : by ? firstDir(by) : "asc";
   const every = list<Row>(d.rows);
-  const rows = sorted(every.slice(0, MAX_ROWS), by, dir, ctx.locale);
+  const all = every.slice(0, MAX_ROWS);
   // A chat has room for 15 rows at most, and nothing scrolls in the card: the rest is on the next page.
   const chat = ctx.size !== "full";
   const size = Math.min(chat ? MAX_PAGE_ROWS : MAX_PAGE, Math.max(1, Math.floor(num(d.pageSize) ?? FIRST)));
-  const pages = chat ? pagesOf(rows.length, size) : Math.max(1, Math.ceil(rows.length / size));
+  const count = (n: number) => (chat ? pagesOf(n, size) : Math.max(1, Math.ceil(n / size)));
+  // One page needs no search: its rows are all in sight.
+  const long = count(all.length) > 1, find = long ? view.find.trim() : "", term = find.toLowerCase();
+  const found = (r: Row) => !term || columns.some((c) => shownText(ctx, c, r)?.toLowerCase().includes(term));
+  const rows = sorted(all, by, dir, ctx.locale).filter(([r]) => found(r));
+  const pages = count(rows.length);
   const page = Math.min(view.page, pages - 1);
   const shown = pages > 1 ? rows.slice(page * size, (page + 1) * size) : rows;
-  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, every, rows, chat, size, pages, page, shown };
+  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, every, all, long, find, found, rows, chat, size, pages, page, shown };
 }
 
 function render(ctx: Ctx): void {
   const { label, part } = ctx;
   let view = views.get(ctx.root)!;
-  if (!view) views.set(ctx.root, (view = { page: 0, say: "" }));
-  const { d, allColumns, columns, lead, by, dir, every, rows, chat, size, pages, page, shown } = read(ctx, view);
+  if (!view) views.set(ctx.root, (view = { page: 0, find: "", say: "" }));
+  const { d, allColumns, columns, lead, by, dir, every, all, long, find, found, rows, chat, size, page, shown } = read(ctx, view);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "table") as IconName;
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton: () => skeleton(columns, Math.min(FIRST, size)) });
 
@@ -178,6 +189,12 @@ function render(ctx: Ctx): void {
   const press = (c: Column) => {
     const start = firstDir(c), back: Dir = start === "asc" ? "desc" : "asc";
     if (c !== by) setSort(c, start); else if (dir === start) setSort(c, back); else setSort(undefined, start);
+  };
+  const search = (text: string) => {
+    view.find = text;
+    view.page = 0;
+    view.say = ""; // the search box reads out how many it found
+    render(ctx);
   };
   const attrs = (c: Column, name: string) => ({ class: [part(name), c === lead && "aui-table__lead", (c.end || c.kind === "date") && "aui-num"], "data-end": c.end, "data-text": c.kind === "text" });
   const th = (c: Column) => {
@@ -198,8 +215,17 @@ function render(ctx: Ctx): void {
   h("tbody", {},
     shown.map(([r, i]) => h("tr", { class: part("row"), key: `${i}` }, columns.map((c) => h("td", { ...attrs(c, "cell"), key: c.id },
       c.kind === "text" && cell(r, c) !== undefined ? h("div", { class: "aui-table__text", title: chat && String(cell(r, c)) }, draw(ctx, c, r)) : draw(ctx, c, r))))),
-    // A short last page keeps the table's height, so the pager stays under the finger.
-    pages > 1 && Array.from({ length: size - shown.length }, () => h("tr", { class: "aui-table__pad", "aria-hidden": "true" }, h("td", { class: "aui-table__cell", colspan: columns.length })))));
+    !!find && !rows.length && h("tr", { key: "noMatch" }, h("td", { class: "aui-table__cell", colspan: columns.length }, h("div", { class: part("noMatch") },
+      h("span", {}, label("noMatch", { term: find })),
+      h("button", {
+        ...control("input", "search", "reset"), class: "aui-btn aui-btn--link", type: "button",
+        onclick: () => {
+          search("");
+          ctx.root.querySelector<HTMLElement>(".aui-search__input")?.focus();
+        },
+      }, label("clearSearch"))))),
+    // A short last page, or a search with few rows, keeps the table's height, so the pager stays under the finger.
+    long && Array.from({ length: Math.max(0, size - (shown.length || 1)) }, () => h("tr", { class: "aui-table__pad", "aria-hidden": "true" }, h("td", { class: "aui-table__cell", colspan: columns.length })))));
 
   const link = obj<NonNullable<DataTableData["link"]>>(d.link), href = hrefOf(link.href), text = str(link.label);
   const csv = d.csv && typeof d.csv === "object" ? obj<TableCsv>(d.csv) : null;
@@ -210,16 +236,22 @@ function render(ctx: Ctx): void {
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null },
     body: [
-      columns.length > 0 && h("div", { class: "aui-rec__edge aui-table__rows" },
+      columns.length > 0 && long && h("div", { key: "search", class: part("search") },
+        SearchField({
+          label: label("search", { count: ctx.format.number(all.length) }), value: view.find, onInput: search, found: find ? rows.length : undefined, total: all.length,
+          labels: { found: (p) => label("found", p), clear: () => label("clearSearch") },
+        }),
+        !!find && h("span", { class: `aui-num ${part("found")}`, "aria-hidden": "true" }, label("found", { found: ctx.format.number(rows.length), total: ctx.format.number(all.length) }))),
+      columns.length > 0 && h("div", { key: "rows", class: "aui-rec__edge aui-table__rows" },
         h("div", { class: "aui-table__scroll" }, table()),
-        every.length > rows.length && h("p", { class: "aui-pages__rest" }, label("notShown", { count: ctx.format.number(every.length - rows.length) }))),
+        every.length > all.length && h("p", { class: "aui-pages__rest" }, label("notShown", { count: ctx.format.number(every.length - all.length) }))),
       h("span", { class: "aui-sr aui-table__say", "aria-live": "polite" }, view.say),
     ],
-    footer: (pages > 1 || !chat || !rows.length || unseen > 0 || csv || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
-      (!rows.length || unseen > 0) && h("div", { class: "aui-rec__text" },
-        !rows.length && h("span", { class: part("noRows") }, label("noRows")),
+    footer: (long || !chat || !all.length || unseen > 0 || csv || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
+      (!all.length || unseen > 0) && h("div", { class: "aui-rec__text" },
+        !all.length && h("span", { class: part("noRows") }, label("noRows")),
         unseen > 0 && h("span", { class: "aui-table__rest" }, label("moreColumns", { count: unseen }))),
-      (pages > 1 || !chat) && rows.length > 0 && Pager({
+      (long || !chat) && rows.length > 0 && Pager({
         className: part("pager"), label: name, page: page + 1, size, total: rows.length, locale: ctx.locale,
         labels: { range: (p) => label("range", p), previous: () => label("previous"), next: () => label("next") },
         onPage: (to) => { view.page = to - 1; view.say = ""; render(ctx); }, // it reads out the rows itself
@@ -227,8 +259,8 @@ function render(ctx: Ctx): void {
       csv && DownloadButton({
         className: part("csv"), label: str(csv.label) ?? label("csv"), filename: `${(str(csv.filename) ?? (title || "table")).replace(/\.csv$/i, "")}.csv`,
         labels: { done: (p) => label("csvDone", p), failed: () => label("csvFailed") },
-        // Every row and column, also past what shows, in the order on the screen.
-        content: () => toCsv([...rows.map(([r]) => r), ...every.slice(MAX_ROWS)], allColumns.map((c) => ({ key: c.id, label: c.label }))),
+        // The rows the search leaves (every one without a search), also past what shows, in the order on the screen; and every column.
+        content: () => toCsv([...rows.map(([r]) => r), ...every.slice(MAX_ROWS).filter(found)], allColumns.map((c) => ({ key: c.id, label: c.label }))),
         onDownload: () => ctx.track("downloaded"),
       }),
       href && text && h("a", {
@@ -246,11 +278,11 @@ function render(ctx: Ctx): void {
 function describe(ctx: Ctx): Partial<ScreenState> {
   const view = views.get(ctx.root);
   if (ctx.view !== "ready" || !view) return {};
-  const { d, columns, lead, by, dir, rows, shown } = read(ctx, view);
+  const { d, columns, lead, by, dir, all, find, rows, shown } = read(ctx, view);
   const name = str(d.title) ? `"${d.title}"` : "a table";
-  if (!rows.length) return { text: `The user sees ${name} with no rows in it.` };
+  if (!all.length) return { text: `The user sees ${name} with no rows in it.` };
   return {
-    text: `The user sees ${shown.length} of ${rows.length} rows in ${name}${by ? `, sorted by ${by.label}, ${tableLabels[orderWord(by, dir)]}` : ""}.`,
+    text: `The user sees ${shown.length} of ${rows.length} rows in ${name}${by ? `, sorted by ${by.label}, ${tableLabels[orderWord(by, dir)]}` : ""}.${find ? ` They search it: ${rows.length} of ${all.length} rows match.` : ""}`,
     shown: { columns: columns.map((c) => c.label), rows: lead ? shown.map(([r]) => String(cell(r, lead) ?? "")) : [] },
   };
 }
@@ -262,8 +294,8 @@ export const DataTable = /* @__PURE__ */ defineComponent<DataTableData, never, D
   kind: "read-only",
   meta: {
     title: "Data table",
-    whenToUse: "6–200 rows the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts them in the card, and can download them as a CSV file; the agent doesn't wait.",
-    whenNotToUse: "Rows with one value or status each (RecordsList). One record (EntityCard). Rows the user fixes before saving (TableCanvas). More than 12 columns, filters or bulk edits (link to your app, or ReportCanvas).",
+    whenToUse: "6–200 rows the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts and searches them in the card, and can download them as a CSV file; the agent doesn't wait.",
+    whenNotToUse: "Rows with one value or status each (RecordsList). One record (EntityCard). Rows the user fixes before saving (TableCanvas). More than 12 columns, filters by column or bulk edits (link to your app, or ReportCanvas).",
     mobile: "same",
   },
   parts: tableParts,
