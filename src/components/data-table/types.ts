@@ -53,9 +53,8 @@ export interface DataTableData {
    */
   columns: TableColumn[];
   /**
-   * Every row (not one page), each keyed by column id. Best with 6–50. Past 200, the card says how many more there are.
+   * Every row (not one page), each keyed by column id. Best with 6–50; hundreds work too, a page at a time.
    * Values that aren't a column are in no file and on no screen.
-   * @maxItems 200
    */
   rows: Record<string, TableCell>[];
   /** Rows on a page, with arrows to the others. In a chat 15 at most. Default: 5. */

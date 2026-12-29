@@ -33,8 +33,7 @@
               "$ref": "#/definitions/TableCell"
             }
           },
-          "description": "Every row (not one page), each keyed by column id. Best with 6–50. Past 200, the card says how many more there are. Values that aren't a column are in no file and on no screen.",
-          "maxItems": 200
+          "description": "Every row (not one page), each keyed by column id. Best with 6–50; hundreds work too, a page at a time. Values that aren't a column are in no file and on no screen."
         },
         "pageSize": {
           "type": "number",
@@ -123,6 +122,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -132,6 +132,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },

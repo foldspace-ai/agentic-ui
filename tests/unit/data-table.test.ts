@@ -103,12 +103,12 @@ describe("DataTable", () => {
     expect(names(small({ titleColumn: "nope" }))).toEqual(["Team"]);
   });
 
-  it("12 columns and 200 rows show; what is past them is said, and the CSV file has all of it", async () => {
+  it("12 columns show and what is past them is said; every row is there, a page at a time, and in the CSV file", async () => {
     const columns = Array.from({ length: 14 }, (_, i) => ({ id: `c${i}`, label: `C${i}` }));
     const rows = Array.from({ length: 212 }, (_, i) => ({ c0: `Row ${i}`, c13: `last ${i}` }));
     const { el } = mount({ data: { title: "T", columns, rows, csv: {} }, size: "compact" });
     expect(text(el, "thead th")).toHaveLength(12);
-    expect([range(el), text(el, ".aui-pages__rest"), text(el, ".aui-table__rest")]).toEqual([["1–5 of 200"], ["and 12 more"], ["and 2 more columns"]]);
+    expect([range(el), text(el, ".aui-pages__rest"), text(el, ".aui-table__rest")]).toEqual([["1–5 of 212"], [], ["and 2 more columns"]]);
     let file!: Blob, name = "";
     const make = vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { file = b as Blob; return "blob:x"; });
     const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });

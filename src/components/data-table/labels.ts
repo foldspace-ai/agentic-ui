@@ -27,8 +27,6 @@ export const tableLabels = {
   clearSearch: "Clear the search",
   /** An empty cell, for a screen reader (it shows a dash). */
   none: "None",
-  /** Rows past the maximum. {count} */
-  notShown: "and {count} more",
   /** Columns past the maximum. {count} */
   moreColumns: ({ count }: { count: number }) => (count === 1 ? "and 1 more column" : `and ${count} more columns`),
   /** With data.csv: the button (data.csv.label wins), what is read out once the file is there, and what shows when it failed. {name} */

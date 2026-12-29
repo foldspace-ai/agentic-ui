@@ -23,8 +23,8 @@ This README describes version 0.5.0. Components in it:
 | **CodeCanvas** | `<aui-code-canvas>` | canvas, desktop only | A query, a formula, a script or a config the user and the agent write together. The agent keeps it valid, and the user runs a preview before your app saves it. |
 | **Comparison** | `<aui-comparison>` | read-only card | The user weighs 2–4 concrete options on the same attributes: plans, vendor quotes, versions, offers. The answer is in how they differ, row by row. Selectable when the next step is choosing one (the card then waits). |
 | **Confirm** | `<aui-confirm>` | input card | The agent is about to make a change the user should approve first: billing, permissions, bulk updates, deletes, anything sent to other people. The values are settled; the user only says yes or no. |
-| **CustomCanvas** | `<aui-custom-canvas>` | canvas, desktop only | None of the typed canvases fits: a plan, a brief, a runbook or a review shaped together from headings, text, key values, checklists and callouts. Your action's prompt must say what the agent may change. |
-| **DataTable** | `<aui-data-table>` | read-only card | 6–200 rows the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts and searches them in the card, and can download them as a CSV file; the agent doesn't wait. |
+| **CustomCanvas** | `<aui-custom-canvas>` | canvas, desktop only | None of the typed canvases fits: a plan, a brief, a runbook or a review shaped together from headings, text, key values, checklists, callouts and tables. Your action's prompt must say what the agent may change. |
+| **DataTable** | `<aui-data-table>` | read-only card | 6 rows or more, also hundreds, that the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts and searches them in the card, and can download them as a CSV file; the agent doesn't wait. |
 | **EntityCard** | `<aui-entity-card>` | read-only card | The user asks about one record (an account, a contact, an order, a project): what it is, its status and 4–12 key fields, with a way to open it in your app. |
 | **FileUpload** | `<aui-file-upload>` | input card | The agent needs one or more files from the user to go on: photos, a PDF, a spreadsheet to import. Each file goes to your server with real progress, and the agent gets references, names and sizes. |
 | **FormApproval** | `<aui-form-approval>` | input card | The agent is about to create or change a record and has drafted most values. The user checks, edits and approves; only then is anything written. |
@@ -53,10 +53,10 @@ below load them from `/agentic-ui/0.5.0/`, with these integrity hashes (change t
 
 | File | URL | Integrity |
 |---|---|---|
-| Styles | `/agentic-ui/0.5.0/agentic-ui.css` | `sha384-mdXnBRFwCxt4D/IsPPQhsb37Qa223OKZ3cY0LIq1aDsm/8WBHSy7laKRtPplwtyf` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.5.0/agentic-ui.js` | `sha384-ChkDV/efvI5r4uaengGmFUPHXXlPFQmU29F4loquMrJ/DqdjXj1xG9CO6L48eaQl` |
-| ES module | `/agentic-ui/0.5.0/agentic-ui.mjs` | `sha384-KEl6qc79MhXe4e5UJlXzYEansfu9LUb97JG8tSfESW5EDgFVWle7YNIBx4lG2eWA` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.5.0/agentic-ui-inline.mjs` | `sha384-DIjcRdElLGJoJZ4eOBk6PAczw+s6jSDYDLp0u2vcj76f8wWsYKrZoG13Q/7KB73V` |
+| Styles | `/agentic-ui/0.5.0/agentic-ui.css` | `sha384-UFMsh4Mpu3OsEhswFWd/kzqNUqiAiBd19ga502Ckqlb4WwBGSdBp1peZUo8vPwtZ` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.5.0/agentic-ui.js` | `sha384-mGM8dyB1wN5RKmjs6pHa3ju2MmQK0bxqSTO6MoKX6kuBbC+9ag7JS6k+5n7rORKo` |
+| ES module | `/agentic-ui/0.5.0/agentic-ui.mjs` | `sha384-pfUSaXDjyel0i2u6YW6adwb7lZOpTYbyIgEjdP+7Xva9TT1W3meZrpCZQvKrvvO3` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.5.0/agentic-ui-inline.mjs` | `sha384-mUJnAjb1FD7xMKblqksUYvtkT2fT/igen5dm7tGXWLk0+zEGgVv6pbKl5RgwpnkE` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -68,8 +68,8 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 **1. Script tag**: no build step. The tag is a web component; set its `data` property, listen for its events.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.5.0/agentic-ui.css" integrity="sha384-mdXnBRFwCxt4D/IsPPQhsb37Qa223OKZ3cY0LIq1aDsm/8WBHSy7laKRtPplwtyf" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.5.0/agentic-ui.js" integrity="sha384-ChkDV/efvI5r4uaengGmFUPHXXlPFQmU29F4loquMrJ/DqdjXj1xG9CO6L48eaQl" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/agentic-ui/0.5.0/agentic-ui.css" integrity="sha384-UFMsh4Mpu3OsEhswFWd/kzqNUqiAiBd19ga502Ckqlb4WwBGSdBp1peZUo8vPwtZ" crossorigin="anonymous">
+<script defer src="/agentic-ui/0.5.0/agentic-ui.js" integrity="sha384-mGM8dyB1wN5RKmjs6pHa3ju2MmQK0bxqSTO6MoKX6kuBbC+9ag7JS6k+5n7rORKo" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -162,11 +162,11 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 **3. Import map**: the npm imports, without a bundler.
 
 ```html
-<link rel="stylesheet" href="/agentic-ui/0.5.0/agentic-ui.css" integrity="sha384-mdXnBRFwCxt4D/IsPPQhsb37Qa223OKZ3cY0LIq1aDsm/8WBHSy7laKRtPplwtyf" crossorigin="anonymous">
+<link rel="stylesheet" href="/agentic-ui/0.5.0/agentic-ui.css" integrity="sha384-UFMsh4Mpu3OsEhswFWd/kzqNUqiAiBd19ga502Ckqlb4WwBGSdBp1peZUo8vPwtZ" crossorigin="anonymous">
 <script type="importmap">
   {
     "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.5.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.5.0/agentic-ui.mjs": "sha384-KEl6qc79MhXe4e5UJlXzYEansfu9LUb97JG8tSfESW5EDgFVWle7YNIBx4lG2eWA" }
+    "integrity": { "/agentic-ui/0.5.0/agentic-ui.mjs": "sha384-pfUSaXDjyel0i2u6YW6adwb7lZOpTYbyIgEjdP+7Xva9TT1W3meZrpCZQvKrvvO3" }
   }
 </script>
 

@@ -7,6 +7,7 @@ import { renderState } from "../../core/state.ts";
 import type { IconName, RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Card } from "../../primitives/Card.ts";
+import { sortOrder, type Dir } from "../../primitives/sort.ts";
 import { DownloadButton, toCsv } from "../../primitives/DownloadButton.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { Pager } from "../../primitives/Pager.ts";
@@ -22,11 +23,9 @@ export type { DataTableData, DataTableLabel, DataTablePart, DataTableProps, Tabl
 
 type Ctx = RenderContext<DataTableData, never, DataTableProps>;
 type Row = Record<string, unknown>;
-type Dir = "asc" | "desc";
 interface Sort { id: string; dir: Dir }
 
 const MAX_COLUMNS = 12;
-const MAX_ROWS = 200;
 const MAX_PAGE = 50;
 /** The rows a chat starts with, and a page of a pager. */
 const FIRST = 5;
@@ -68,28 +67,17 @@ const firstDir = (c: Column): Dir => (c.end || c.kind === "date" ? "desc" : "asc
 const orderWord = (c: Column, dir: Dir): TableWord =>
   c.end ? (dir === "desc" ? "highToLow" : "lowToHigh") : c.kind === "date" ? (dir === "desc" ? "newestFirst" : "oldestFirst") : dir === "asc" ? "aToZ" : "zToA";
 
-function collator(locale: string): Intl.Collator {
-  const options = { numeric: true, sensitivity: "base" } as const;
-  try { return new Intl.Collator(locale, options); } catch { return new Intl.Collator(undefined, options); }
-}
-
 /** The rows in order, each with its place in the data. Empty cells are last either way; equal ones keep the data's order. */
 function sorted(rows: Row[], c: Column | undefined, dir: Dir, locale: string): [Row, number][] {
   const all = rows.map((r, i): [Row, number] => [r, i]);
   if (!c) return all;
-  const text = collator(locale);
   const keys = rows.map((r) => {
     const v = cell(r, c);
     if (v === undefined) return undefined;
     const n = c.end ? numberOf(v) : c.kind === "date" ? num(new Date(v).getTime()) : undefined;
     return n ?? String(v);
   });
-  return all.sort(([, a], [, b]) => {
-    const x = keys[a], y = keys[b];
-    if (x === undefined || y === undefined) return x === y ? a - b : x === undefined ? 1 : -1;
-    const d = typeof x === "number" && typeof y === "number" ? x - y : text.compare(String(x), String(y));
-    return (dir === "asc" ? d : -d) || a - b;
-  });
+  return sortOrder(keys, dir, locale).map((i) => all[i]!);
 }
 
 /** A cell's text as it shows; none for an empty cell. */
@@ -154,8 +142,7 @@ function read(ctx: Ctx, view: View) {
   const own = view.sort && byId(view.sort.id);
   const by = view.sort === null ? undefined : own || byId(d.sortBy);
   const dir: Dir = by && own ? view.sort!.dir : d.sortDir === "asc" || d.sortDir === "desc" ? d.sortDir : by ? firstDir(by) : "asc";
-  const every = list<Row>(d.rows);
-  const all = every.slice(0, MAX_ROWS);
+  const all = list<Row>(d.rows);
   // A chat has room for 15 rows at most, and nothing scrolls in the card: the rest is on the next page.
   const chat = ctx.size !== "full";
   const size = Math.min(chat ? MAX_PAGE_ROWS : MAX_PAGE, Math.max(1, Math.floor(num(d.pageSize) ?? FIRST)));
@@ -167,14 +154,14 @@ function read(ctx: Ctx, view: View) {
   const pages = count(rows.length);
   const page = Math.min(view.page, pages - 1);
   const shown = pages > 1 ? rows.slice(page * size, (page + 1) * size) : rows;
-  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, every, all, long, find, found, rows, chat, size, pages, page, shown };
+  return { d, allColumns, columns, lead: leadOf(columns, d.titleColumn), by, dir, all, long, find, rows, chat, size, pages, page, shown };
 }
 
 function render(ctx: Ctx): void {
   const { label, part } = ctx;
   let view = views.get(ctx.root)!;
   if (!view) views.set(ctx.root, (view = { page: 0, find: "", say: "" }));
-  const { d, allColumns, columns, lead, by, dir, every, all, long, find, found, rows, chat, size, page, shown } = read(ctx, view);
+  const { d, allColumns, columns, lead, by, dir, all, long, find, rows, chat, size, page, shown } = read(ctx, view);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "table") as IconName;
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton: () => skeleton(columns, Math.min(FIRST, size)) });
 
@@ -243,8 +230,7 @@ function render(ctx: Ctx): void {
         }),
         !!find && h("span", { class: `aui-num ${part("found")}`, "aria-hidden": "true" }, label("found", { found: ctx.format.number(rows.length), total: ctx.format.number(all.length) }))),
       columns.length > 0 && h("div", { key: "rows", class: "aui-rec__edge aui-table__rows" },
-        h("div", { class: "aui-table__scroll" }, table()),
-        every.length > all.length && h("p", { class: "aui-pages__rest" }, label("notShown", { count: ctx.format.number(every.length - all.length) }))),
+        h("div", { class: "aui-table__scroll" }, table())),
       h("span", { class: "aui-sr aui-table__say", "aria-live": "polite" }, view.say),
     ],
     footer: (long || !chat || !all.length || unseen > 0 || csv || (href && text)) && h("footer", { class: ["aui-rec__foot", part("footer")] },
@@ -259,8 +245,8 @@ function render(ctx: Ctx): void {
       csv && DownloadButton({
         className: part("csv"), label: str(csv.label) ?? label("csv"), filename: `${(str(csv.filename) ?? (title || "table")).replace(/\.csv$/i, "")}.csv`,
         labels: { done: (p) => label("csvDone", p), failed: () => label("csvFailed") },
-        // The rows the search leaves (every one without a search), also past what shows, in the order on the screen; and every column.
-        content: () => toCsv([...rows.map(([r]) => r), ...every.slice(MAX_ROWS).filter(found)], allColumns.map((c) => ({ key: c.id, label: c.label }))),
+        // The rows the search leaves (every one without a search), on every page, in the order on the screen; and every column.
+        content: () => toCsv(rows.map(([r]) => r), allColumns.map((c) => ({ key: c.id, label: c.label }))),
         onDownload: () => ctx.track("downloaded"),
       }),
       href && text && h("a", {
@@ -294,7 +280,7 @@ export const DataTable = /* @__PURE__ */ defineComponent<DataTableData, never, D
   kind: "read-only",
   meta: {
     title: "Data table",
-    whenToUse: "6–200 rows the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts and searches them in the card, and can download them as a CSV file; the agent doesn't wait.",
+    whenToUse: "6 rows or more, also hundreds, that the user compares across 3–12 columns (amounts, dates, statuses): unpaid invoices, usage by team, orders this week. The user sorts and searches them in the card, and can download them as a CSV file; the agent doesn't wait.",
     whenNotToUse: "Rows with one value or status each (RecordsList). One record (EntityCard). Rows the user fixes before saving (TableCanvas). More than 12 columns, filters by column or bulk edits (link to your app, or ReportCanvas).",
     mobile: "same",
   },
