@@ -563,6 +563,8 @@ function onkey(v: View, e: KeyboardEvent): void {
     follow(v);
     return key === "k" ? openLink(v) : mark(v, key === "b" ? "bold" : "italic");
   }
+  // Into the menu, with the words as they are selected now: the browser tells of a selection a moment later.
+  if (e.key === "Tab") follow(v);
   const r = rangeIn(edit), at = caretIn(edit);
   if (!r || !at) return;
   if (b.rows) return cellKey(v, e, edit, i, b, r, at);

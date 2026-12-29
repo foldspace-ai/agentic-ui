@@ -205,6 +205,17 @@ test("the menu with the keys only: select, Tab into it, press; it stays in a nar
   }
 });
 
+test("Tab right after a selection is for those words, also before the browser has told of them", async ({ page }) => {
+  await open(page, "ArticleCanvas", { defaultData: SHORT });
+  await page.locator(edit("a")).click();
+  await expect(menu(page)).toHaveCount(0);
+  expect(await page.locator(edit("a")).evaluate((el) => {
+    getSelection()!.setBaseAndExtent(el.firstChild!, 0, el.firstChild!, 3);
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+    return !!document.querySelector(".aui-article__menu");
+  })).toBe(true);
+});
+
 test("links: added to the words, changed, taken off, written where there are none; only addresses an article may have", async ({ page }) => {
   await open(page, "ArticleCanvas", { defaultData: SHORT }, { on: ["onDataChange"] });
   const text = async () => (await told(page))?.blocks[0].text;
