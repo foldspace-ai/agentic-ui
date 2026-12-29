@@ -845,6 +845,166 @@ describe("TableCanvas: any number of rows, 50 on a page", () => {
   });
 });
 
+describe("TableCanvas: search", () => {
+  const many = (n = 5000, more: Record<number, Record<string, string>> = {}): TableCanvasData => ({
+    title: "Invoices", noun: ["invoice", "invoices"], columns: [{ id: "name", label: "Name", required: true }, { id: "city", label: "City" }],
+    rows: Array.from({ length: n }, (_, i) => ({ id: `r${i + 1}`, name: `Invoice ${i + 1}`, city: i % 100 === 41 ? "Haifa" : "Oslo", ...more[i + 1] })),
+  });
+  const big = (d = many(), props: Partial<TableCanvasProps> = {}) => mount({ data: d, ...props });
+  const box = (c: ReturnType<typeof mount>) => c.q<HTMLInputElement>(".aui-table-canvas__search input");
+  const find = (c: ReturnType<typeof mount>, words: string) => { box(c).focus(); box(c).value = words; box(c).dispatchEvent(new Event("input", { bubbles: true })); };
+  const range = (c: ReturnType<typeof mount>) => c.q(".aui-pager__range")?.textContent;
+  const turn = (c: ReturnType<typeof mount>) => click(c.q('[data-fs-control$="page-next"]'));
+
+  it("any column, in any case; each row keeps its number, and the pages are of what was found", () => {
+    const c = big(many(12000));
+    expect(box(c).getAttribute("aria-label")).toBe("Search 12,000 invoices");
+    turn(c);
+    find(c, " HAIFA ");
+    expect([c.q(".aui-table-canvas__found").textContent, range(c)]).toEqual(["120 of 12,000", "1–50 of 120"]);
+    expect(c.ids().slice(0, 2)).toEqual(["r42", "r142"]);
+    expect(c.row("r142").querySelector(".aui-table-canvas__num")!.textContent).toBe("142");
+    turn(c);
+    expect([range(c), c.ids()[0]]).toEqual(["51–100 of 120", "r5042"]);
+    find(c, "zzz");
+    expect([c.q(".aui-table-canvas__none").textContent, c.ids().length, c.handle.screen().shown]).toEqual(["No invoices match “zzz”", 0, expect.objectContaining({ found: 0 })]);
+  });
+
+  it("works with the filter: the wrong rows that have the text", () => {
+    const c = big(many(300, { 42: { name: "" }, 50: { name: "" } }));
+    c.filter(1);
+    find(c, "haifa");
+    expect(c.ids()).toEqual(["r42"]);
+  });
+
+  it("a cell edited in a search stays in sight until the search changes", async () => {
+    const c = big(many(300));
+    find(c, "haifa");
+    c.edit("r142", 2, "Bergen");
+    expect([c.ids(), c.value("r142", 2)]).toEqual([["r42", "r142", "r242"], "Bergen"]);
+    await vi.advanceTimersByTimeAsync(600);
+    expect([c.ids().length, c.changes[0]!.data.rows[141]!.city]).toEqual([3, "Bergen"]);
+    find(c, "haif");
+    expect(c.ids()).toEqual(["r42", "r242"]);
+  });
+
+  it("the agent's edits on rows it hides count; Review brings every row back and goes to the cell", () => {
+    const c = big(many(300));
+    find(c, "haifa");
+    c.agent({ r7: { name: "" }, r9: { city: "Rome" } });
+    expect(c.all(".aui-table-canvas__filterCount").map((x) => x.textContent)).toEqual(["300", "1", "2"]);
+    expect(c.ids()).toEqual(["r42", "r142", "r242"]);
+    click(c.q(".aui-table-canvas__review"));
+    expect([box(c).value, c.at(), range(c)]).toEqual(["", "r7:1", "1–50 of 300"]);
+  });
+
+  it("emptied, the page with the user's row shows: the row they went to, or the one before the search", () => {
+    const c = big(many(300));
+    turn(c);
+    click(c.cell("r60", 2));
+    find(c, "haifa");
+    expect(range(c)).toBeUndefined();
+    find(c, "");
+    expect([range(c), c.at()]).toEqual(["51–100 of 300", "r60:2"]);
+    find(c, "haifa");
+    click(c.cell("r242", 2));
+    find(c, "");
+    expect([range(c), c.at()]).toEqual(["201–250 of 300", "r242:2"]);
+  });
+
+  it("Submit with a wrong row it hides shows that row", () => {
+    const c = big(many(300, { 7: { name: "" } }));
+    find(c, "haifa");
+    c.submit();
+    expect([c.ids(), c.at(), box(c).value]).toEqual([["r7"], "r7:1", ""]);
+  });
+});
+
+describe("TableCanvas: undo and redo", () => {
+  const undo = (c: ReturnType<typeof mount>) => c.q<HTMLButtonElement>(".aui-table-canvas__undo"), redo = (c: ReturnType<typeof mount>) => c.q<HTMLButtonElement>(".aui-table-canvas__redo");
+  const z = { ctrlKey: true };
+
+  it("Ctrl+Z takes back the last cells one by one, Ctrl+Shift+Z and Ctrl+Y bring them back; the focus is on the cell, which is read out", () => {
+    const c = mount();
+    expect([undo(c).disabled, redo(c).disabled, undo(c).getAttribute("aria-label"), redo(c).getAttribute("aria-label")]).toEqual([true, true, "Undo", "Redo"]);
+    c.edit("c1", 1, "First");
+    c.edit("c2", 1, "Second");
+    const was = data().rows.map((r) => r.name);
+    expect(c.key("z", z)).toBe(false);
+    expect([c.value("c2", 1), c.at(), c.active() === c.cell("c2", 1), c.live()]).toEqual([was[1], "c2:1", true, "Undone: Name, row 2"]);
+    c.key("z", { metaKey: true });
+    expect([c.value("c1", 1), c.at(), undo(c).disabled]).toEqual([was[0], "c1:1", true]);
+    c.key("Z", { ctrlKey: true, shiftKey: true });
+    expect([c.value("c1", 1), c.live()]).toEqual(["First", "Redone: Name, row 1"]);
+    c.key("y", z);
+    expect([c.value("c2", 1), redo(c).disabled]).toEqual(["Second", true]);
+  });
+
+  it("the buttons do the same, an emptied cell too; a new edit forgets what was undone; the app is told", async () => {
+    const c = mount(), was = c.value("c1", 1);
+    click(c.cell("c1", 1));
+    c.key("Delete");
+    click(undo(c));
+    expect([c.value("c1", 1), c.active() === c.cell("c1", 1), redo(c).disabled]).toEqual([was, true, false]);
+    c.edit("c2", 1, "New");
+    expect(redo(c).disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(600);
+    click(undo(c));
+    await vi.advanceTimersByTimeAsync(600);
+    expect(c.changes.map((x) => x.data.rows[1]!.name)).toEqual(["New", data().rows[1]!.name]);
+  });
+
+  it("turns to the cell's page, and shows every row when the search or the filter hides it", () => {
+    const rows = Array.from({ length: 120 }, (_, i) => ({ id: `r${i + 1}`, name: `N${i + 1}` }));
+    const c = mount({ defaultData: { title: "T", columns: [{ id: "name", label: "Name" }], rows } });
+    c.edit("r3", 1, "x");
+    click(c.q('[data-fs-control$="page-next"]'));
+    click(undo(c));
+    expect([c.q(".aui-pager__range").textContent, c.at(), c.value("r3", 1)]).toEqual(["1–50 of 120", "r3:1", "N3"]);
+    const box = c.q<HTMLInputElement>(".aui-table-canvas__search input");
+    box.value = "N99";
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    click(redo(c));
+    expect([box.value, c.at(), c.value("r3", 1)]).toEqual(["", "r3:1", "x"]);
+  });
+
+  it("Revert can be undone: the agent's value and its mark are back; so is the mark under an edit of the user", () => {
+    const c = mount({ data: data() });
+    c.agent({ c3: { country: "United Kingdom" } });
+    click(c.cell("c3", 4));
+    click(c.q(".aui-table-canvas__revert"));
+    expect(c.value("c3", 4)).toBe("UK");
+    c.key("z", z);
+    expect([c.value("c3", 4), c.cell("c3", 4).hasAttribute("data-agent"), c.cell("c3", 4).title]).toEqual(["United Kingdom", true, "Edited by the agent. Was: UK"]);
+    c.key("y", z);
+    expect([c.value("c3", 4), c.cell("c3", 4).hasAttribute("data-agent")]).toEqual(["UK", false]);
+  });
+
+  it("never takes back what the agent wrote: a cell it changed since, or a row it removed, is left out", async () => {
+    const c = mount({ controlled: true });
+    c.edit("c1", 1, "Mine");
+    c.edit("c2", 1, "Mine too");
+    c.edit("c4", 1, "Gone");
+    await vi.advanceTimersByTimeAsync(600);
+    const now = c.handle.props.data!;
+    c.agent({ c2: { name: "Agent" } }, { rows: now.rows.filter((r) => r.id !== "c4") });
+    click(undo(c));
+    expect([c.value("c1", 1), c.value("c2", 1), undo(c).disabled]).toEqual([data().rows[0]!.name, "Agent", true]);
+  });
+
+  it("in an open cell and in the search the browser's own undo works", () => {
+    const c = mount();
+    c.edit("c1", 1, "First");
+    click(c.cell("c2", 1));
+    c.key("Enter");
+    expect(c.key("z", z)).toBe(true);
+    c.key("Escape");
+    c.q(".aui-table-canvas__search input").focus();
+    expect(c.key("z", z)).toBe(true);
+    expect(c.value("c1", 1)).toBe("First");
+  });
+});
+
 describe("TableCanvas.Card beside an open table", () => {
   const small = (props: object = {}) => {
     const el = document.body.appendChild(document.createElement("div")), onOpen = vi.fn(), heard = vi.fn();

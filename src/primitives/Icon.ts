@@ -18,6 +18,7 @@ const ICONS = {
   clock: "M12 6v6l4 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",
   message: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   undo: "M3 7v6h6 M21 17a9 9 0 0 0-15-6.7L3 13",
+  redo: "M21 7v6h-6 M3 17a9 9 0 0 1 15-6.7L21 13",
   expand: "M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7",
   user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8",
@@ -64,7 +65,7 @@ const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 /** Icons that point along the reading direction: they flip in right-to-left layouts. */
-const DIRECTIONAL = new Set<string>(["chevron", "left", "right", "arrowRight", "arrowLeft", "up", "down", "undo"]);
+const DIRECTIONAL = new Set<string>(["chevron", "left", "right", "arrowRight", "arrowLeft", "up", "down", "undo", "redo"]);
 
 export const ICON_NAMES = /* @__PURE__ */ Object.keys(ICONS) as IconName[];
 

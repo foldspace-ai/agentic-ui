@@ -140,6 +140,7 @@
         "clock",
         "message",
         "undo",
+        "redo",
         "expand",
         "user",
         "users",
