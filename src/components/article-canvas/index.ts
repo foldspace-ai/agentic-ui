@@ -16,7 +16,10 @@ import type { Component, ComponentDef, RenderContext, ScreenState, TrackDoc } fr
 import { Avatar } from "../../primitives/Avatar.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
+import { FILE_DROP_LABELS, FileDrop } from "../../primitives/FileDrop.ts";
 import { bone } from "../../primitives/Skeleton.ts";
+import { createUploads, uploadRows, type Uploads } from "../../primitives/upload.ts";
+import { allRows, MAX_ROWS, placeIn, readRows, setCell } from "../../primitives/table-rows.ts";
 import { CARD_TRACKS, cardScreen, drawCard, drawNarrow, narrowScreen, OPEN_EVENT } from "../../primitives/CanvasCard.ts";
 import { schema } from "./schema.gen.ts";
 import { articleLabels, articleParts } from "./labels.ts";
@@ -32,7 +35,12 @@ type Ctx = RenderContext<ArticleCanvasData, never, ArticleCanvasProps>;
 
 /** The most blocks, items of a list and tags shown. */
 const MAX = 200, MAX_ITEMS = 100, MAX_TAGS = 10;
-const TYPES: ArticleCanvasBlockType[] = ["p", "h2", "h3", "ul", "ol", "quote", "callout"];
+/** The most columns the user can make. */
+const MAX_COLUMNS = 10;
+/** What a text can become, and all there is. */
+const TEXTS: ArticleCanvasBlockType[] = ["p", "h2", "h3", "ul", "ol", "quote", "callout"];
+const TYPES: ArticleCanvasBlockType[] = [...TEXTS, "image", "table"];
+const TYPE_ICON: Record<ArticleCanvasBlockType, IconName> = { p: "pencil", h2: "heading", h3: "heading", ul: "list", ol: "list", quote: "quote", callout: "info", image: "image", table: "table" };
 /** Typed at the start of a paragraph, with a space after it: the block becomes this type. */
 const SHORTCUTS: [RegExp, ArticleCanvasBlockType][] = [[/^### /, "h3"], [/^## /, "h2"], [/^(-|\\\*) /, "ul"], [/^1\. /, "ol"], [/^> /, "quote"]];
 /** Words a minute. */
@@ -43,8 +51,8 @@ const isHeading = (t: ArticleCanvasBlockType) => t === "h2" || t === "h3";
 
 // ---------- the data, with everything wrong dropped ----------
 
-/** A block as drawn: a list has items, every other type has text. */
-interface Block { id: string; type: ArticleCanvasBlockType; text: string; items: string[] }
+/** A block as drawn: a list has items, an image its address and description, a table its rows, every other type has text. */
+interface Block { id: string; type: ArticleCanvasBlockType; text: string; items: string[]; url?: string; alt?: string; rows?: string[][]; header?: boolean }
 interface Model {
   kind?: string; icon: IconName; collection: string[]; title: string; subtitle: string; author?: string; tags: string[];
   blocks: Block[]; publishedAt?: string; url?: string;
@@ -56,6 +64,10 @@ const text = (v: unknown): string | undefined =>
 const oneLine = (v: unknown) => text(v)?.replace(/\s*\n\s*/g, " ");
 const texts = (v: unknown, max: number) => (Array.isArray(v) ? v.slice(0, max) : []).map(text).filter((x) => x !== undefined);
 
+/** An address an image may load from. */
+const imageUrl = (v: unknown): string => { const url = (text(v) ?? "").trim(); return /^(https?:\/\/|\/(?![/\\]))/i.test(url) ? url : ""; };
+const emptyRows = (): string[][] => Array.from({ length: 3 }, () => ["", "", ""]);
+const filled = (rows: string[][]) => (rows.length ? rows : emptyRows());
 /** The blocks, each with the app's own object it was read from. An id that is missing or used twice gets one of its own. */
 function readBlocks(raw: unknown): [Block, ArticleCanvasBlock][] {
   const ids = new Set<string>(), out: [Block, ArticleCanvasBlock][] = [];
@@ -66,6 +78,8 @@ function readBlocks(raw: unknown): [Block, ArticleCanvasBlock][] {
     let id = text(b.id) || `b${i + 1}`;
     while (ids.has(id)) id += `-${i + 1}`;
     ids.add(id);
+    if (type === "image") return void out.push([{ id, type, text: "", items: [], url: imageUrl(b.url), alt: oneLine(b.alt) ?? "" }, b]);
+    if (type === "table") return void out.push([{ id, type, text: "", items: [], rows: filled(readRows(b.rows)), header: b.header !== false }, b]);
     out.push([{
       id, type,
       text: list ? "" : text(b.text) ?? items.join("\n"),
@@ -101,13 +115,13 @@ const retype = (b: Block, type: ArticleCanvasBlockType): Block => {
   return isList(type) ? { id: b.id, type, text: "", items: words.split("\n").slice(0, MAX_ITEMS) } : { id: b.id, type, text: words, items: [] };
 };
 
-const countWords = (d: Model) => [d.title, d.subtitle, ...d.blocks.flatMap((b) => [b.text, ...b.items])].map(plain).join(" ").match(/\S+/g)?.length ?? 0;
+const countWords = (d: Model) => [d.title, d.subtitle, ...d.blocks.flatMap((b) => [b.text, ...b.items, ...(b.rows ?? []).flat()])].map(plain).join(" ").match(/\S+/g)?.length ?? 0;
 const minutes = (words: number) => Math.max(1, Math.round(words / PACE));
 
 // ---------- the canvas's own state ----------
 
-/** Where the user goes after the next drawing: a block (and which item of it), and the selection in it. */
-interface Place { id: string; item?: number; at: [number, number] }
+/** Where the user goes after the next drawing: a block (and which item or cell of it), and the selection in it. */
+interface Place { id: string; item?: number; cell?: string; at: [number, number] }
 interface View {
   ctx: Ctx;
   id: string;
@@ -124,6 +138,8 @@ interface View {
   note: string;
   /** The block the toolbar acts on, the selection in it, and which marks the selection has. */
   current: string | null;
+  /** In a table: the cell, "row:column". */
+  cell: string | null;
   at: [number, number];
   bold: boolean;
   italic: boolean;
@@ -131,6 +147,13 @@ interface View {
   link: { at: [number, number]; href: string; error: boolean } | null;
   /** Words are selected: the menu beside them shows. */
   menu: boolean;
+  /** "/" on an empty line: the line, what was typed after it, and the option the arrows are on. */
+  slash: { id: string; find: string; at: number } | null;
+  /** The uploads of the images that aren't there yet, by block. */
+  uploads: Map<string, Uploads>;
+  /** The images whose address the user gave can't be used, and the addresses with no image. */
+  wrong: Set<string>;
+  broken: Set<string>;
   /** The selection whose menu the user closed with Escape: it stays closed until they select something else. */
   hushed: string;
   /** The pointer is down in the article: the menu waits until the selection is made. */
@@ -161,7 +184,7 @@ function view(ctx: Ctx): View {
   if (!v) {
     const made: View = {
       ctx, id: uid("aui-art"), draft: createDraft(clean(ctx.data), same, () => send(made)), given: clean(ctx.data), raw: ctx.data, typing: null, agent: new Set(), round: 0, note: "",
-      current: null, at: [0, 0], bold: false, italic: false, link: null, menu: false, hushed: "", held: false, reason: "edit", say: "", publishing: false, error: "", stale: false, shown: new WeakMap(),
+      current: null, cell: null, slash: null, uploads: new Map(), wrong: new Set(), broken: new Set(), at: [0, 0], bold: false, italic: false, link: null, menu: false, hushed: "", held: false, reason: "edit", say: "", publishing: false, error: "", stale: false, shown: new WeakMap(),
       go: null, ready: false, sending: false, painting: false, gone: false,
     };
     views.set(ctx.root, (v = made));
@@ -170,7 +193,14 @@ function view(ctx: Ctx): View {
   return v;
 }
 
-const editOf = (v: View, id: string | null) => [...v.ctx.root.querySelectorAll<HTMLElement>("[data-edit]")].find((el) => el.getAttribute("data-edit") === id);
+/** A block's element, or a cell's: a table has one for each. */
+const editOf = (v: View, id: string | null, cell: string | null = null) => [...v.ctx.root.querySelectorAll<HTMLElement>("[data-edit]")]
+  .find((el) => el.getAttribute("data-edit") === id && (cell == null || el.getAttribute("data-cell") === cell));
+/** The element the toolbar acts on. */
+const currentEdit = (v: View) => editOf(v, v.current, v.cell);
+/** What an image has to write in: its description, or its address while it has none. */
+const IMAGE_FIELDS = "[data-alt], [data-image-url]";
+const imageField = (v: View, id: string) => [...v.ctx.root.querySelectorAll<HTMLElement>(IMAGE_FIELDS)].find((el) => (el.getAttribute("data-alt") ?? el.getAttribute("data-image-url")) === id);
 const blockOf = (v: View, id: string | null | undefined) => v.draft.model.blocks.find((b) => b.id === id);
 /** The block an event happened in. */
 const editAt = (e: Event) => (e.target as Element).closest<HTMLElement>("[data-edit]");
@@ -188,8 +218,9 @@ function outgoing(v: View): ArticleCanvasData {
       const { b: old, source } = from.get(b.id) ?? {};
       if (source && source.id === b.id && same(old, b)) return source;
       const next: ArticleCanvasBlock = { ...source, id: b.id, type: b.type };
-      delete next.text;
-      delete next.items;
+      for (const key of ["text", "items", "url", "alt", "rows", "header"] as const) delete next[key];
+      if (b.type === "image") return { ...next, ...(b.url && { url: b.url }), alt: b.alt };
+      if (b.rows) return { ...next, ...((!b.header || source?.header !== undefined) && { header: b.header }), rows: allRows(b.rows, source?.rows) };
       if (!isList(b.type)) return { ...next, text: b.text };
       return { ...next, items: [...b.items, ...(Array.isArray(source?.items) ? source.items.slice(MAX_ITEMS) : [])] };
     }).concat(Array.isArray(raw.blocks) ? raw.blocks.slice(MAX) : []);
@@ -288,7 +319,11 @@ function newId(v: View): string {
   return id;
 }
 
-const keyFor = (b: Block) => JSON.stringify([isList(b.type) && b.type, b.text, b.items]);
+/** What an element holds: a cell's text, or the block's. */
+const keyFor = (b: Block, cell: string | null) => {
+  const [r, c] = cell ? placeIn(cell) : [];
+  return JSON.stringify(cell ? b.rows![r!]?.[c!] : [isList(b.type) && b.type, b.text, b.items]);
+};
 
 /** What the block's element holds now. */
 function read(edit: HTMLElement, b: Block): Block {
@@ -305,6 +340,14 @@ function wrote(v: View, edit: HTMLElement): void {
   if (!b) return;
   // A browser leaves a <br> in what it emptied: without it the placeholder shows.
   if (edit.childNodes.length === 1 && edit.firstChild!.nodeName === "BR") edit.replaceChildren();
+  const cell = edit.getAttribute("data-cell");
+  if (cell) {
+    const [r, c] = placeIn(cell), words = tidy(toMd(edit));
+    if (b.rows![r]?.[c] === words) return;
+    const now = { ...b, rows: setCell(b.rows!, cell, words) };
+    v.shown.set(edit, keyFor(now, cell));
+    return replace(v, i, [now]);
+  }
   const now = read(edit, b);
   if (isList(b.type) && !edit.querySelector("li")) {
     const words = now.items.join("\n");
@@ -315,13 +358,24 @@ function wrote(v: View, edit: HTMLElement): void {
     return replace(v, i, [retype({ ...now, text: now.text.replace(shortcut[0], "") }, shortcut[1])], { id: b.id, at: [0, 0] });
   }
   if (same(now, b)) return;
-  v.shown.set(edit, keyFor(now));
+  // "/" on an empty line opens the menu; what follows narrows it, until a space after nothing was found.
+  const find = b.type === "p" ? /^\/(.*)$/.exec(textOf(edit))?.[1] : undefined;
+  const open = find != null && (v.slash?.id === b.id || (!find && !b.text)) && !(/\s/.test(find) && !choices(v, find).length);
+  v.slash = open ? { id: b.id, find, at: 0 } : null;
+  if (open && !choices(v, find).length) v.say = v.ctx.label("slashNone");
+  v.shown.set(edit, keyFor(now, null));
   replace(v, i, [now]);
 }
 
 function oninput(v: View, e: Event): void {
   const el = e.target as HTMLTextAreaElement, key = el.getAttribute("data-field") as "title" | "subtitle" | null;
   if (key) return change(v, { [key]: el.value.replace(/\s*\n+\s*/g, " ") }, [key]);
+  const image = el.getAttribute("data-alt");
+  if (image != null) {
+    const i = v.draft.model.blocks.findIndex((b) => b.id === image), b = v.draft.model.blocks[i];
+    if (b) replace(v, i, [{ ...b, alt: el.value }]);
+    return;
+  }
   const edit = editAt(e);
   if (edit) wrote(v, edit);
 }
@@ -331,6 +385,10 @@ function left(v: View, e: FocusEvent): void {
   if (v.painting || v.link) return; // a block that moves takes the focus with it for a moment; the link box belongs to its block
   v.typing = null;
   const to = e.relatedTarget as Node | null;
+  if (v.slash) {
+    v.slash = null;
+    paint(v);
+  }
   if (v.menu && !(to && (e.target as Element).closest(".aui-article__block")?.contains(to))) {
     v.menu = false;
     paint(v);
@@ -350,11 +408,11 @@ const command = (v: View, name: string, value?: string): void => {
 };
 
 /** A heading is bold and a quote is italic already: there the button would only take it away. */
-const canMark = (b: Block | undefined, mark: "bold" | "italic") => !!b && !(mark === "bold" ? isHeading(b.type) : b.type === "quote");
+const canMark = (v: View, b: Block | undefined, mark: "bold" | "italic") => !!b && !(mark === "bold" ? isHeading(b.type) || (b.header && v.cell?.startsWith("0:")) : b.type === "quote");
 
 function mark(v: View, name: "bold" | "italic"): void {
-  const edit = editOf(v, v.current);
-  if (!edit || v.publishing || !canMark(blockOf(v, v.current), name)) return;
+  const edit = currentEdit(v);
+  if (!edit || v.publishing || !canMark(v, blockOf(v, v.current), name)) return;
   // Pressed by keyboard: back to the words it is for.
   if (focusIn(v.ctx.root) !== edit) select(edit, ...v.at);
   command(v, name);
@@ -364,11 +422,11 @@ function mark(v: View, name: "bold" | "italic"): void {
 
 // ---------- the menu beside the selected words ----------
 
-const selectionKey = (v: View) => `${v.current}:${v.at.join("-")}`;
+const selectionKey = (v: View) => `${v.current}:${v.cell}:${v.at.join("-")}`;
 
 /** Escape: the menu goes, and the user is in the text with the same words selected. */
 function closeMenu(v: View): void {
-  const edit = editOf(v, v.current);
+  const edit = currentEdit(v);
   v.menu = false;
   v.hushed = selectionKey(v);
   if (edit && focusIn(v.ctx.root) !== edit) select(edit, ...v.at); // before the button with the focus goes
@@ -377,7 +435,7 @@ function closeMenu(v: View): void {
 
 /** Puts the menu above the selected words, or below them where there is no room, and inside the canvas. */
 function placeMenu(v: View): void {
-  const menu = v.ctx.root.querySelector<HTMLElement>(".aui-article__menu"), edit = menu && editOf(v, v.current);
+  const menu = v.ctx.root.querySelector<HTMLElement>(".aui-article__menu"), edit = menu && currentEdit(v);
   const words = edit && rangeIn(edit)?.getBoundingClientRect?.();
   if (!menu || !words) return; // the focus is in the menu: it stays where it is
   const view = menu.closest(".aui-article__page")!, page = view.getBoundingClientRect(), from = menu.parentElement!.getBoundingClientRect();
@@ -392,7 +450,7 @@ function placeMenu(v: View): void {
 // ---------- links ----------
 
 function openLink(v: View): void {
-  const edit = editOf(v, v.current);
+  const edit = currentEdit(v);
   if (!edit || v.publishing) return;
   if (v.link) return closeLink(v);
   const r = rangeIn(edit);
@@ -410,7 +468,7 @@ function openLink(v: View): void {
 
 /** back: the user goes on in the text, with the same words selected. */
 function closeLink(v: View, back = true): void {
-  const link = v.link, edit = editOf(v, v.current);
+  const link = v.link, edit = currentEdit(v);
   v.link = null;
   if (back && link && edit) select(edit, ...link.at);
   else v.typing = null;
@@ -418,7 +476,7 @@ function closeLink(v: View, back = true): void {
 }
 
 function setLink(v: View): void {
-  const { link } = v, input = v.ctx.root.querySelector<HTMLInputElement>("[data-link]"), edit = editOf(v, v.current);
+  const { link } = v, input = v.ctx.root.querySelector<HTMLInputElement>("[data-link]"), edit = currentEdit(v);
   if (!link || !input || !edit) return;
   const typed = input.value.trim(), href = safeHref(typed && !/^([a-z][a-z\d+.-]*:|\/)/i.test(typed) ? `https://${typed}` : typed);
   if (!href) {
@@ -439,7 +497,7 @@ function setLink(v: View): void {
 }
 
 function removeLink(v: View): void {
-  const edit = editOf(v, v.current);
+  const edit = currentEdit(v);
   closeLink(v);
   if (!edit) return;
   command(v, "unlink");
@@ -468,8 +526,9 @@ function fieldKey(v: View, e: KeyboardEvent): void {
 /** Into the block at i, at its start or its end; above the first one is the summary. */
 function goTo(v: View, i: number, end: boolean): void {
   const b = v.draft.model.blocks[i];
-  if (b) {
-    const edit = editOf(v, b.id)!;
+  if (b?.type === "image") focusOn(imageField(v, b.id));
+  else if (b) {
+    const edit = editOf(v, b.id, b.rows && end ? lastCell(b) : null)!;
     select(edit, end ? textOf(edit).length : 0);
   } else if (i < 0) {
     const el = v.ctx.root.querySelector<HTMLTextAreaElement>('[data-field="subtitle"]')!;
@@ -478,6 +537,7 @@ function goTo(v: View, i: number, end: boolean): void {
   }
 }
 
+const lastCell = (b: Block) => `${b.rows!.length - 1}:${b.rows![0]!.length - 1}`;
 const itemAt = (edit: HTMLElement, node: Node) => [...edit.querySelectorAll("li")].findIndex((li) => li.contains(node));
 
 function onkey(v: View, e: KeyboardEvent): void {
@@ -487,7 +547,14 @@ function onkey(v: View, e: KeyboardEvent): void {
     e.stopPropagation(); // only the menu closes, not what the canvas is in
     return closeMenu(v);
   }
+  if (v.slash && slashKey(v, e)) return;
   if ((e.target as Element).hasAttribute("data-field")) return fieldKey(v, e);
+  if ((e.target as Element).matches(IMAGE_FIELDS) && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    // One line: up and down go on through the article.
+    const id = (e.target as Element).getAttribute("data-alt") ?? (e.target as Element).getAttribute("data-image-url");
+    e.preventDefault();
+    return goTo(v, v.draft.model.blocks.findIndex((b) => b.id === id) + (e.key === "ArrowUp" ? -1 : 1), e.key === "ArrowUp");
+  }
   const edit = editAt(e), { blocks } = v.draft.model, i = blocks.findIndex((b) => b.id === edit?.getAttribute("data-edit")), b = blocks[i];
   if (!edit || !b) return;
   const mod = (e.metaKey || e.ctrlKey) && !e.altKey, key = e.key.toLowerCase();
@@ -498,6 +565,7 @@ function onkey(v: View, e: KeyboardEvent): void {
   }
   const r = rangeIn(edit), at = caretIn(edit);
   if (!r || !at) return;
+  if (b.rows) return cellKey(v, e, edit, i, b, r, at);
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     enter(v, edit, r, i, b);
@@ -509,6 +577,23 @@ function onkey(v: View, e: KeyboardEvent): void {
     if (!atEdge(edit, r, up, at[0])) return;
     e.preventDefault();
     goTo(v, i + (up ? -1 : 1), up);
+  }
+}
+
+/** In a table: Enter goes to the cell below (and makes a row under the last one); up and down go through the rows and out. */
+function cellKey(v: View, e: KeyboardEvent, edit: HTMLElement, i: number, b: Block, r: Range, at: [number, number]): void {
+  const [row, col] = placeIn(edit.getAttribute("data-cell")!), up = e.key === "ArrowUp", plainKey = !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey;
+  const to = (n: number) => { const cell = editOf(v, b.id, `${n}:${col}`)!; select(cell, up ? textOf(cell).length : 0); };
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (row < b.rows!.length - 1) to(row + 1);
+    else resize(v, b.id, "addRow", [row, col]);
+  } else if ((up || e.key === "ArrowDown") && r.collapsed && plainKey && atEdge(edit, r, up, at[0])) {
+    const next = row + (up ? -1 : 1);
+    if (!b.rows![next] && !up && !v.draft.model.blocks[i + 1]) return;
+    e.preventDefault();
+    if (b.rows![next]) to(next);
+    else goTo(v, i + (up ? -1 : 1), up);
   }
 }
 
@@ -544,6 +629,12 @@ function backspace(v: View, i: number, b: Block): boolean {
   if (b.type !== "p") return replace(v, i, [retype(b, "p")], { id: b.id, at: [0, 0] }), true;
   const above = v.draft.model.blocks[i - 1];
   if (!above) return false;
+  if (above.type === "image" || above.rows) {
+    // Nothing joins an image or a table: an empty line goes, and the user is in the one above.
+    if (!b.text) replace(v, i, [], null);
+    goTo(v, i - 1, true);
+    return true;
+  }
   const end = textOf(editOf(v, above.id)!).length, go: Place = { id: above.id, at: [end, end] };
   if (!b.text) replace(v, i - 1, [above], go, 2);
   else if (!isList(above.type)) replace(v, i - 1, [{ ...above, text: above.text + b.text }], go, 2);
@@ -586,6 +677,10 @@ function onpaste(v: View, e: ClipboardEvent): void {
 function insert(v: View, edit: HTMLElement, words: string): void {
   const id = edit.getAttribute("data-edit"), b = blockOf(v, id);
   if (!b) return;
+  if (b.rows) {
+    command(v, "insertText", words.trim().replace(/\s*[\n\t]\s*/g, " "));
+    return wrote(v, edit);
+  }
   const list = isList(b.type), parts = words.split(list ? /\n+/ : /\n\s*\n/).map((x) => x.trim().replace(/\n/g, " ")).filter(Boolean);
   if (!parts.length) return;
   command(v, "insertText", parts.length > 1 ? parts[0] : words.replace(/\s*\n\s*/g, " "));
@@ -625,17 +720,19 @@ function follow(v: View): void {
   const b = blockOf(v, edit?.getAttribute("data-edit"));
   if (!edit || !b) {
     // In the title the toolbar has nothing to do; on the toolbar itself it keeps the block it was on.
-    if (!was?.hasAttribute("data-field") || !v.current) return;
-    v.current = null;
+    if (!was?.matches(`[data-field], ${IMAGE_FIELDS}, .aui-drop *`) || !v.current) return;
+    v.current = v.cell = null;
     return paint(v);
   }
+  const cell = edit.getAttribute("data-cell"), moved = b.id !== v.current || cell !== v.cell;
+  v.cell = cell;
   const has = (name: "bold" | "italic") => {
-    try { return canMark(b, name) && root.ownerDocument.queryCommandState(name); } catch { return false; }
+    try { return canMark(v, b, name) && root.ownerDocument.queryCommandState(name); } catch { return false; }
   };
   const bold = has("bold"), italic = has("italic");
   const at = caretIn(edit);
   v.at = at ?? v.at;
-  const same = b.id === v.current && bold === v.bold && italic === v.italic;
+  const same = !moved && bold === v.bold && italic === v.italic;
   Object.assign(v, { current: b.id, bold, italic });
   const words = !!at && at[0] !== at[1];
   if (!words || v.hushed !== selectionKey(v)) v.hushed = "";
@@ -652,22 +749,150 @@ function add(v: View): void {
   if (blocks.length < MAX) replace(v, blocks.length, [next], { id: next.id, at: [0, 0] }, 0);
 }
 
+/** Takes a whole block away; the user goes on in the one that was above it, or below. */
+function removeBlock(v: View, id: string): void {
+  const { blocks } = v.draft.model, i = blocks.findIndex((b) => b.id === id), b = blocks[i];
+  if (!b || v.publishing) return;
+  const left = blocks.length > 1;
+  v.say = v.ctx.label("blockRemoved", v.ctx.label(b.type));
+  if (v.current === id) v.current = v.cell = null;
+  replace(v, i, left ? [] : [paragraph(newId(v))], null);
+  goTo(v, left ? Math.max(0, i - 1) : 0, left && i > 0);
+}
+
+// ---------- tables ----------
+
+/** A row or a column more or less, at the cell the user is in (or was last), else at the end. */
+function resize(v: View, id: string, what: "addRow" | "removeRow" | "addColumn" | "removeColumn", at?: [number, number]): void {
+  const i = v.draft.model.blocks.findIndex((b) => b.id === id), b = v.draft.model.blocks[i];
+  if (!b?.rows || v.publishing) return;
+  const rows = b.rows.map((r) => [...r]), wide = rows[0]!.length;
+  let [r, c] = at ?? (v.current === id && v.cell ? placeIn(v.cell) : [rows.length - 1, wide - 1]);
+  if (what === "addRow") {
+    if (rows.length >= MAX_ROWS) return;
+    rows.splice(++r, 0, Array<string>(wide).fill(""));
+    v.say = v.ctx.label("rowAdded", v.ctx.format.number(r + 1));
+  } else if (what === "addColumn") {
+    c++;
+    for (const row of rows) row.splice(c, 0, "");
+    v.say = v.ctx.label("columnAdded", v.ctx.format.number(c + 1));
+  } else if (what === "removeRow") {
+    rows.splice(r, 1);
+    v.say = v.ctx.label("rowRemoved", v.ctx.format.number(r + 1));
+  } else {
+    for (const row of rows) row.splice(c, 1);
+    v.say = v.ctx.label("columnRemoved", v.ctx.format.number(c + 1));
+  }
+  r = Math.min(r, rows.length - 1);
+  c = Math.min(c, rows[0]!.length - 1);
+  Object.assign(v, { current: id, cell: `${r}:${c}`, at: [0, 0] });
+  replace(v, i, [{ ...b, rows }], { id, cell: v.cell!, at: [0, 0] });
+}
+
+// ---------- images ----------
+
+/** The address the user typed. */
+function setImage(v: View, id: string, url: string): void {
+  const i = v.draft.model.blocks.findIndex((b) => b.id === id), b = v.draft.model.blocks[i];
+  if (!b || v.publishing) return;
+  if (!url) {
+    v.wrong.add(id);
+    paint(v);
+    return focusOn(imageField(v, id));
+  }
+  v.wrong.delete(id);
+  const { typing } = v, had = !!focusIn(v.ctx.root)?.closest(`.${v.ctx.part("figure").split(" ")[0]}`)?.contains(imageField(v, id) ?? null);
+  replace(v, i, [{ ...b, url }]);
+  // An upload ends while they may be writing somewhere else.
+  if (!had) v.typing = typing;
+  else focusOn(imageField(v, id));
+}
+
+/** The upload of an image's file; its address then takes its place. */
+function uploadOf(v: View, id: string): Uploads {
+  const known = v.uploads.get(id);
+  if (known) return known;
+  const up: Uploads = createUploads(() => ({
+    accept: "image/*", maxFiles: 1,
+    onUpload: async (file, { progress, signal }) => {
+      const answer = await v.ctx.props.onUpload!(file, { progress, signal }), url = imageUrl(answer?.url);
+      if (!url) throw new Error(v.ctx.label("imageNoAddress"));
+      return { id: url, url };
+    },
+  }), () => {
+    const [file] = up.files();
+    if (file?.url) {
+      up.stop();
+      v.uploads.delete(id);
+      setImage(v, id, file.url);
+    } else paint(v);
+  });
+  v.uploads.set(id, up);
+  return up;
+}
+const uploading = (v: View) => [...v.uploads.values()].some((up) => up.busy());
+
+// ---------- the "/" menu ----------
+
+const bare = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+/** The types whose name has what the user typed. */
+const choices = (v: View, find: string) => TYPES.filter((t) => bare(v.ctx.label(t)).includes(bare(find)));
+
+/** The empty line becomes this block. After an image or a table there is a line to go on. */
+function choose(v: View, type: ArticleCanvasBlockType): void {
+  const { blocks } = v.draft.model, i = blocks.findIndex((b) => b.id === v.slash?.id), b = blocks[i];
+  v.slash = null;
+  if (!b) return;
+  const blank = paragraph(b.id);
+  if (type !== "image" && type !== "table") return replace(v, i, [retype(blank, type)], { id: b.id, at: [0, 0] });
+  const made: Block = type === "image" ? { ...blank, type, url: "", alt: "" } : { ...blank, type, rows: emptyRows(), header: true };
+  const more = i === blocks.length - 1 && blocks.length < MAX ? [paragraph(newId(v))] : [];
+  replace(v, i, [made, ...more], { id: b.id, cell: type === "table" ? "0:0" : undefined, at: [0, 0] });
+}
+
+function slashKey(v: View, e: KeyboardEvent): boolean {
+  const slash = v.slash!, all = choices(v, slash.find), step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+  if (e.key === "Escape") {
+    e.stopPropagation(); // only the menu closes, not what the canvas is in
+    v.slash = null;
+    paint(v);
+  } else if (step && all.length) {
+    v.slash = { ...slash, at: (slash.at + step + all.length) % all.length };
+    paint(v);
+  } else if ((e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) && all.length) choose(v, all[slash.at]!);
+  else return false;
+  e.preventDefault();
+  return true;
+}
+
+function slashMenu(v: View, b: Block): Child {
+  const { slash, ctx: { part, label } } = v;
+  if (slash?.id !== b.id || v.publishing) return null;
+  const all = choices(v, slash.find);
+  return h("div", { key: "slash", class: part("slash"), onmousedown: (e: Event) => e.preventDefault() }, all.length
+    ? h("ul", { id: `${v.id}-slash`, role: "listbox", "aria-label": label("slashMenu") }, all.map((t, i) => h("li", {
+      ...control("input", "add-block", t), key: t, id: `${v.id}-slash-${t}`, class: part("option"), role: "option", "aria-selected": String(i === slash.at), onclick: () => choose(v, t),
+    }, Icon(TYPE_ICON[t], 15), label(t))))
+    : h("p", { class: "aui-article__none" }, label("slashNone")));
+}
+
 /** Scrolls to a block (or a field) and puts the user at its end. */
 function show(v: View, el: HTMLElement | null | undefined, block: ScrollLogicalPosition): void {
   if (!el) return;
   el.scrollIntoView?.({ behavior: motionOff(v.ctx.root) ? "auto" : "smooth", block });
   const edit = el.querySelector<HTMLElement>("[data-edit]");
   if (edit) select(edit, textOf(edit).length);
-  else focusOn(el.querySelector<HTMLElement>("[data-field]"));
+  else focusOn(el.querySelector<HTMLElement>(`[data-field], ${IMAGE_FIELDS}`));
 }
 
 async function publish(v: View): Promise<void> {
-  if (v.publishing || typeof v.ctx.props.onPublish !== "function") return;
+  if (v.publishing || uploading(v) || typeof v.ctx.props.onPublish !== "function") return;
   v.typing = null;
   v.draft.flush();
   v.publishing = true;
   v.link = null;
   v.menu = false;
+  v.slash = null;
   v.error = "";
   paint(v);
   const { title, subtitle, blocks } = v.draft.model;
@@ -718,7 +943,7 @@ function toolButton(v: View, name: Tool, where: "format" | "selection", on: bool
 function menu(v: View, b: Block): Child {
   if (!v.menu || v.link || v.publishing || v.current !== b.id) return null;
   return h("div", { key: "menu", class: v.ctx.part("menu"), role: "toolbar", "aria-label": v.ctx.label("selectionMenu"), onmousedown: (e: Event) => e.preventDefault() },
-    canMark(b, "bold") && toolButton(v, "bold", "selection", true), canMark(b, "italic") && toolButton(v, "italic", "selection", true), toolButton(v, "link", "selection", true));
+    canMark(v, b, "bold") && toolButton(v, "bold", "selection", true), canMark(v, b, "italic") && toolButton(v, "italic", "selection", true), toolButton(v, "link", "selection", true));
 }
 
 function toolbar(v: View): HTMLElement {
@@ -727,10 +952,10 @@ function toolbar(v: View): HTMLElement {
   // In the title, or nowhere, there is nothing to format: the controls hide, and their room stays so nothing moves.
   return h("div", { class: part("toolbar"), role: "toolbar", "aria-label": label("toolbar"), "data-off": !blockOf(v, v.current) },
     h("select", {
-      ...control("input", "block-type"), class: part("type"), "aria-label": label("blockType"), disabled: !b, onchange: (e: Event) => convert(v, (e.target as HTMLSelectElement).value as ArticleCanvasBlockType, v.at),
-    }, TYPES.map((t) => h("option", { value: t, selected: t === (b?.type ?? "p") }, label(t)))),
-    toolButton(v, "bold", "format", canMark(b, "bold")),
-    toolButton(v, "italic", "format", canMark(b, "italic")),
+      ...control("input", "block-type"), class: part("type"), "aria-label": label("blockType"), disabled: !b || !!b.rows, onchange: (e: Event) => convert(v, (e.target as HTMLSelectElement).value as ArticleCanvasBlockType, v.at),
+    }, [...TEXTS, ...(b?.rows ? [b.type] : [])].map((t) => h("option", { value: t, selected: t === (b?.type ?? "p") }, label(t)))),
+    toolButton(v, "bold", "format", canMark(v, b, "bold")),
+    toolButton(v, "italic", "format", canMark(v, b, "italic")),
     toolButton(v, "link", "format", !!b),
     link && h("div", {
       key: "link", class: part("linkbox"), role: "dialog", "aria-label": label(link.href ? "editLink" : "addLink"),
@@ -775,7 +1000,7 @@ function bar(v: View, words: number): HTMLElement {
           ? [Icon("check", 14), h("span", { class: "aui-article__long" }, label("saved")), h("span", { class: "aui-article__short" }, label("savedShort"))]
           : [pulse(), label("saving")]),
         typeof ctx.props.onPublish === "function" && h("button", {
-          ...control("commit", "publish"), key: "publish", class: `aui-btn aui-btn--primary ${part("publish")}`, type: "button", disabled: !d.title.trim(), "aria-busy": v.publishing ? "true" : null, onclick: () => void publish(v),
+          ...control("commit", "publish"), key: "publish", class: `aui-btn aui-btn--primary ${part("publish")}`, type: "button", disabled: !d.title.trim() || uploading(v), "aria-busy": v.publishing ? "true" : null, onclick: () => void publish(v),
         }, v.publishing ? [spinner(), label(again ? "updating" : "publishing")] : label(again ? "update" : "publish")))),
     v.error && h("div", { key: "alert", class: part("alert"), role: "alert" }, Icon("alert", 15), h("span", {}, v.error),
       h("button", { ...control("commit", "publish-again"), class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", onclick: () => void publish(v) }, label("retry"))));
@@ -788,8 +1013,81 @@ const content = (b: Block): Child[] => (isList(b.type) ? [h(b.type, {}, b.items.
 const agentMark = (v: View, key: string) => (v.agent.has(key) ? { "data-agent": String(v.round % 2) } : {});
 const edited = (v: View, key: string) => v.agent.has(key) && h("span", { key: "mark", class: v.ctx.part("mark") }, Icon("sparkle", 11), v.ctx.label("edited"));
 
+/** The buttons of a block that isn't a text. */
+const tool = (v: View, name: string, words: string, run: () => void, off = false, pressed?: boolean) => h("button", {
+  ...control("input", name), key: name, class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", disabled: off || v.publishing, "aria-pressed": pressed == null ? null : String(pressed), onclick: run,
+}, words);
+
+/** An image with its description; without an address, where to get one from. */
+function image(v: View, b: Block, i: number): Child[] {
+  const { part, label, locale, props } = v.ctx, id = `${v.id}-i${i}`, own = { "data-alt": b.id }, wrong = v.wrong.has(b.id), bad = v.broken.has(b.url!);
+  const remove = h("button", {
+    ...control("input", "remove-image", b.id), key: "remove", class: "aui-btn aui-btn--ghost aui-btn--sm", type: "button", disabled: v.publishing, "aria-label": label("imageRemove"), title: label("imageRemove"), onclick: () => removeBlock(v, b.id),
+  }, Icon("trash", 14));
+  if (b.url) return [
+    bad ? h("p", { key: "broken", class: "aui-article__broken" }, Icon("alert", 15), label("imageBroken"))
+      : h("img", { key: "img", class: part("image"), src: b.url, alt: b.alt, referrerpolicy: "no-referrer", decoding: "async", // The element stays when the address changes: it says which one failed.
+        onerror: (e: Event) => { v.broken.add((e.currentTarget as Element).getAttribute("src")!); paint(v); } }),
+    h("div", { key: "about", class: "aui-article__imagebar" },
+      h("label", { for: id }, label("imageAlt")),
+      h("input", { ...control("input", "image-alt", b.id), ...own, class: `aui-input ${part("alt")}`, id, type: "text", value: b.alt, placeholder: label("imageAltHint"), autocomplete: "off", readonly: v.publishing }),
+      remove),
+  ];
+  const word = (key: string, values?: unknown) => label(`file${key[0]!.toUpperCase()}${key.slice(1)}` as "fileType", values);
+  const up = typeof props.onUpload === "function" ? uploadOf(v, b.id) : null;
+  const take = () => setImage(v, b.id, imageUrl((imageField(v, b.id) as HTMLInputElement).value));
+  return [
+    up && FileDrop({
+      control: "image-file", label: label("image"), accept: "image/*", multiple: false,
+      files: uploadRows(up, { accept: "image/*", maxFiles: 1 }, word, locale), full: up.full(), disabled: v.publishing, locale,
+      labels: Object.fromEntries(Object.keys(FILE_DROP_LABELS).map((key) => [key, (values: unknown) => word(key, values)])),
+      onFiles: (files) => up.add(files), onRemove: (x) => up.remove(x), onRetry: (x) => up.retry(x),
+    }),
+    h("div", { key: "about", class: "aui-article__imagebar" },
+      h("label", { for: id }, label("imageAddress")),
+      h("input", {
+        ...control("input", "image-url", b.id), "data-image-url": b.id, class: `aui-input ${part("alt")}`, id, type: "url", placeholder: "https://", autocomplete: "off", readonly: v.publishing,
+        "aria-invalid": wrong ? "true" : null, "aria-describedby": wrong ? `${id}-e` : null,
+        onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); take(); } },
+      }),
+      tool(v, "image-add", label("imageAdd"), take), remove),
+    wrong && h("p", { key: "wrong", class: "aui-article__linkerror", id: `${id}-e`, role: "alert" }, label("imageError")),
+  ];
+}
+
+/** The table, each cell a text of its own, and its buttons under it. */
+function table(v: View, b: Block, name: string): Child[] {
+  const { part, label, format: { number } } = v.ctx, rows = b.rows!, wide = rows[0]!.length;
+  const columnOf = (c: number) => (b.header && plain(rows[0]![c]!).trim()) || label("column", number(c + 1));
+  const row = (cells: string[], r: number) => {
+    const head = b.header && !r;
+    return h("tr", { key: r }, cells.map((x, c) => h(head ? "th" : "td", { key: c, ...(head && { scope: "col" }) }, h("div", {
+      ...control("input", "cell", b.id, `${r}:${c}`), opaque: true, class: part("cell"), "data-edit": b.id, "data-cell": `${r}:${c}`, role: "textbox", "aria-multiline": "true", spellcheck: "true",
+      contenteditable: v.publishing ? "false" : "true", tabindex: 0, "aria-readonly": v.publishing ? "true" : null, "aria-label": head ? label("headerCell", number(c + 1)) : label("cell", columnOf(c), number(r + 1)),
+    }, inline(x)))));
+  };
+  return [
+    h("div", { key: "table", class: "aui-article__tablebox" }, h("table", { class: part("table"), "aria-label": name },
+      b.header && h("thead", {}, row(rows[0]!, 0)), h("tbody", {}, rows.map((x, r) => (b.header && !r ? null : row(x, r)))))),
+    // The press doesn't take the user out of the cell the button is for.
+    h("div", { key: "tools", class: part("tableTools"), role: "group", "aria-label": label("tableTools"), onmousedown: (e: Event) => e.preventDefault() },
+      tool(v, "add-row", label("addRow"), () => resize(v, b.id, "addRow"), rows.length >= MAX_ROWS), tool(v, "remove-row", label("removeRow"), () => resize(v, b.id, "removeRow"), rows.length < 2),
+      tool(v, "add-column", label("addColumn"), () => resize(v, b.id, "addColumn"), wide >= MAX_COLUMNS), tool(v, "remove-column", label("removeColumn"), () => resize(v, b.id, "removeColumn"), wide < 2),
+      tool(v, "header-row", label("headerRow"), () => {
+        const i = v.draft.model.blocks.findIndex((x) => x.id === b.id), now = v.draft.model.blocks[i];
+        if (now) replace(v, i, [{ ...now, header: !now.header }]);
+      }, false, b.header),
+      tool(v, "remove-table", label("tableRemove"), () => removeBlock(v, b.id))),
+  ];
+}
+
 function block(v: View, b: Block, i: number, all: Block[]): HTMLElement {
-  const { part, label, format } = v.ctx, key = keyOf(b.id);
+  const { part, label, format } = v.ctx, key = keyOf(b.id), name = label("block", label(b.type), format.number(i + 1), format.number(all.length));
+  if (b.type === "image" || b.rows) {
+    return h("div", { key: b.id, class: part("block"), "data-type": b.type, ...agentMark(v, key) }, edited(v, key),
+      b.rows ? table(v, b, name) : h("div", { key: "image", class: part("figure"), role: "group", "aria-label": name }, image(v, b, i)), b.rows && menu(v, b));
+  }
+  const slash = v.slash?.id === b.id && !v.publishing ? choices(v, v.slash.find) : [];
   const placeholder = b.type === "p" ? "placeholderP" : b.type === "h2" ? "placeholderH2" : b.type === "h3" ? "placeholderH3" : b.type === "quote" ? "placeholderQuote" : "placeholderCallout";
   return h("div", { key: b.id, class: part("block"), "data-type": b.type, ...agentMark(v, key) },
     edited(v, key),
@@ -797,9 +1095,10 @@ function block(v: View, b: Block, i: number, all: Block[]): HTMLElement {
     h("div", {
       ...control("input", "block", b.id), key: "edit", opaque: true, class: part("edit"), "data-edit": b.id, role: "textbox", "aria-multiline": "true", spellcheck: "true",
       contenteditable: v.publishing ? "false" : "true", tabindex: 0 /* a dialog that keeps the focus in looks for it */, "aria-readonly": v.publishing ? "true" : null,
-      "aria-label": label("block", label(b.type), format.number(i + 1), format.number(all.length)), "data-placeholder": isList(b.type) ? null : label(placeholder),
+      "aria-label": name,
+      ...(slash.length > 0 && { "aria-controls": `${v.id}-slash`, "aria-activedescendant": `${v.id}-slash-${slash[v.slash!.at]}` }), "data-placeholder": isList(b.type) ? null : label(placeholder),
     }, content(b)),
-    menu(v, b));
+    menu(v, b), slashMenu(v, b));
 }
 
 /** The title or the summary: one line that grows. Its box is as high as the same text in data-value (styles.css). */
@@ -832,7 +1131,7 @@ function page(v: View): HTMLElement {
           h("span", { class: "aui-num" }, label("readTime", format.number(minutes(words)))),
           d.tags.length > 0 && h("span", { class: part("tags") }, d.tags.map((t) => h("span", { class: part("tag") }, t)))),
         h("hr", { class: "aui-article__rule" }),
-        h("div", { class: part("body"), "data-blank": d.blocks.length === 1 && !d.blocks[0]!.text }, d.blocks.map((b, i, all) => block(v, b, i, all))),
+        h("div", { class: part("body"), "data-blank": d.blocks.length === 1 && d.blocks[0]!.type === "p" && !d.blocks[0]!.text }, d.blocks.map((b, i, all) => block(v, b, i, all))),
         h("button", { ...control("input", "add-paragraph"), class: part("add"), type: "button", disabled: v.publishing || d.blocks.length >= MAX, onclick: () => add(v) }, Icon("plus", 14), label("add")),
         h("p", { class: part("hint") }, Icon("message", 14), h("span", {}, hint(ctx)))),
       heads.length > 1 && h("nav", { class: part("outline"), "aria-label": label("outline") }, h("p", { "aria-hidden": "true" }, label("outline")),
@@ -887,11 +1186,12 @@ function pageState(ctx: Ctx, d: Model): void {
 function fill(v: View, watched: Element | null | undefined): boolean {
   let wrote = false;
   for (const edit of v.ctx.root.querySelectorAll<HTMLElement>("[data-edit]")) {
-    const b = blockOf(v, edit.getAttribute("data-edit"))!, key = keyFor(b), has = v.shown.get(edit);
+    const b = blockOf(v, edit.getAttribute("data-edit"))!, cell = edit.getAttribute("data-cell"), key = keyFor(b, cell), has = v.shown.get(edit);
     if (has === key) continue;
     v.shown.set(edit, key);
     if (has === undefined) continue; // just drawn with it
-    edit.replaceChildren(...(content(b) as Node[]));
+    const [r, c] = cell ? placeIn(cell) : [];
+    edit.replaceChildren(...((cell ? inline(b.rows![r!]![c!]!) : content(b)) as Node[]));
     if (edit === watched) wrote = true;
   }
   return wrote;
@@ -901,6 +1201,8 @@ function paint(v: View): void {
   const { ctx, draft } = v, { root } = ctx;
   if (ctx.size === "compact") return drawBox(ctx, draft.model, drawNarrow);
   if (ctx.view !== "ready") return pageState(ctx, draft.model);
+  // What isn't waiting for its image any more has no upload.
+  for (const [id, up] of v.uploads) if (blockOf(v, id)?.type !== "image" || blockOf(v, id)!.url) { up.stop(); v.uploads.delete(id); }
   // The server has no page to ask, and neither has the first drawing.
   const first = !root.childElementCount, was = first ? null : focusIn(root);
   const edit = was?.closest<HTMLElement>("[data-edit]"), words = edit ? textOf(edit) : "", at = edit && caretIn(edit);
@@ -908,27 +1210,31 @@ function paint(v: View): void {
   try {
     // Before the drawing: a field's own text would change under the caret.
     if (!first) root.querySelectorAll<HTMLTextAreaElement>("[data-field]").forEach((el) => setFieldValue(el, draft.model[el.getAttribute("data-field") as "title" | "subtitle"]));
+    const opened = !!v.slash && !root.querySelector(".aui-article__slash");
     patch(root, page(v));
+    if (!first) root.querySelectorAll<HTMLInputElement>("[data-alt]").forEach((el) => setFieldValue(el, blockOf(v, el.getAttribute("data-alt"))?.alt ?? ""));
+    if (opened) root.querySelector(".aui-article__slash")?.scrollIntoView?.({ block: "nearest" });
     const type = root.querySelector("select");
     if (type) type.value = blockOf(v, v.current)?.type ?? "p";
     const written = fill(v, edit), { go } = v;
     v.go = null;
     if (go) {
-      const to = editOf(v, go.id);
-      if (to) {
+      const to = editOf(v, go.id, go.cell);
+      if (!to) focusOn(imageField(v, go.id));
+      else {
         const li = go.item == null ? null : to.querySelectorAll("li")[go.item];
         const start = li ? textOf(between(to, null, [li, 0]).cloneContents()).length : 0, all = textOf(to).length;
         select(to, Math.min(start + go.at[0], all), Math.min(start + go.at[1], all));
       }
     } else if (edit && at && (written || focusIn(root) !== edit)) {
-      const now = editOf(v, edit.getAttribute("data-edit"));
+      const now = editOf(v, edit.getAttribute("data-edit"), edit.getAttribute("data-cell"));
       if (now) select(now, ...shift(words, textOf(now), ...at));
     } else if (was && !was.isConnected && unfocused()) {
       // "Try again" while it works, the note once the text is the user's: they go on beside it.
       focusOn(root.querySelector<HTMLElement>(".aui-article__publish") ?? root.querySelector<HTMLElement>("[data-field]"));
     }
   } finally { v.painting = false; }
-  if (v.current && !blockOf(v, v.current)) v.current = null;
+  if (v.current && !blockOf(v, v.current)) v.current = v.cell = null;
   placeMenu(v);
 }
 
@@ -944,7 +1250,7 @@ function describe(ctx: Ctx): Partial<ScreenState> {
   if (ctx.size === "compact") return narrowScreen(v.draft.model.title);
   const { given, draft: { model: d } } = v, edited: Record<string, { from: unknown; to: unknown }> = {};
   const put = (key: string, from: unknown, to: unknown) => { if (!same(from, to)) edited[key] = { from, to }; };
-  const says = (b?: Block) => (b ? (isList(b.type) ? { type: b.type, items: b.items } : { type: b.type, text: b.text }) : null);
+  const says = (b?: Block) => (!b ? null : b.type === "image" ? { type: b.type, url: b.url, alt: b.alt } : b.rows ? { type: b.type, rows: b.rows } : (isList(b.type) ? { type: b.type, items: b.items } : { type: b.type, text: b.text }));
   put("title", given.title, d.title);
   put("subtitle", given.subtitle, d.subtitle);
   for (const id of new Set([...given.blocks, ...d.blocks].map((b) => b.id))) put(id, says(given.blocks.find((b) => b.id === id)), says(blockOf(v, id)));
@@ -1035,6 +1341,7 @@ export const ArticleCanvas = /* @__PURE__ */ defineComponent<ArticleCanvasData, 
       doc.removeEventListener("pointercancel", release);
       if (!removed) return;
       v.gone = true;
+      for (const up of v.uploads.values()) up.stop();
       v.draft.flush();
     };
   },

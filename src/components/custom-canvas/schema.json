@@ -89,9 +89,10 @@
             "text",
             "keyValue",
             "checklist",
-            "callout"
+            "callout",
+            "table"
           ],
-          "description": "heading, text (paragraphs), keyValue (label and value rows), checklist (things the user ticks) or callout (a note with a tone)."
+          "description": "heading, text (paragraphs), keyValue (label and value rows), checklist (things the user ticks), callout (a note with a tone) or table."
         },
         "text": {
           "type": "string",
@@ -105,6 +106,21 @@
           "description": "keyValue and checklist: the rows, up to 50; more are cut.",
           "maxItems": 50
         },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "table: its rows, each a list of cells as text, up to 100; more are not shown (and stay in the data).",
+          "maxItems": 100
+        },
+        "header": {
+          "type": "boolean",
+          "description": "table: the first row names the columns. Default true."
+        },
         "tone": {
           "type": "string",
           "enum": [
@@ -117,7 +133,7 @@
         },
         "editable": {
           "type": "boolean",
-          "description": "text and keyValue: the user can edit it in place. A checklist can always be ticked."
+          "description": "text, keyValue and table (not its header row): the user can edit it in place. A checklist can always be ticked."
         }
       },
       "required": [

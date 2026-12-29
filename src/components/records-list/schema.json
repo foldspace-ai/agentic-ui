@@ -112,6 +112,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",

@@ -26,14 +26,62 @@ export const articleLabels = {
   ol: "Numbered list",
   quote: "Quote",
   callout: "Callout",
+  image: "Image",
+  table: "Table",
   /** A block's accessible name: (its type, its place, how many). */
   block: "{0}, block {1} of {2}",
   /** In an empty block. */
-  placeholderP: "Write, or type ## for a heading, - for a list",
+  placeholderP: "Write, or type / for a heading, a list, an image or a table",
   placeholderH2: "Heading",
   placeholderH3: "Subheading",
   placeholderQuote: "Quote",
   placeholderCallout: "Something readers shouldn't miss",
+  /** The menu that "/" opens on an empty line: its accessible name, and when nothing has what the user typed. */
+  slashMenu: "Add a block",
+  slashNone: "No block like that",
+  /** An image: the field for its description, and what to write there. */
+  imageAlt: "Description",
+  imageAltHint: "What it shows, for people who can't see it",
+  /** An image that isn't there yet: its address, and the button that takes it. */
+  imageAddress: "Image address",
+  imageAdd: "Add",
+  imageError: "Use a full address (https://…) or a path in your app (/…).",
+  /** The address has no image the browser can show. */
+  imageBroken: "The image can't be shown. Check its address.",
+  /** onUpload gave back no { url }. */
+  imageNoAddress: "The upload gave no address for the image.",
+  imageRemove: "Remove the image",
+  /** Where an image is dropped, and its upload: the same words as in the other components with files. */
+  fileDropOne: "Drop an image here",
+  fileBrowse: "or browse",
+  fileImage: "images",
+  fileType: "This type can't be used. Add {accept}.",
+  fileEmpty: "This file is empty.",
+  fileCount: "Only one image can be added here.",
+  fileFailed: "The upload stopped.",
+  fileUploading: "{done} of {size}",
+  filePercent: "{percent}",
+  fileRemove: "Remove {name}",
+  fileCancel: "Cancel {name}",
+  fileRetry: "Try {name} again",
+  /** A table's buttons. They work on the row and the column the user is in. */
+  tableTools: "Table",
+  addRow: "Add row",
+  removeRow: "Remove row",
+  addColumn: "Add column",
+  removeColumn: "Remove column",
+  headerRow: "Header row",
+  tableRemove: "Remove the table",
+  /** A cell's accessible name: (its column, its row). A column without a name, and a cell of the header row. */
+  cell: "{0}, row {1}",
+  column: "Column {0}",
+  headerCell: "Name of column {0}",
+  /** Read out: (the number). Removed: (the block's type). */
+  rowAdded: "Row {0} added.",
+  rowRemoved: "Row {0} removed.",
+  columnAdded: "Column {0} added.",
+  columnRemoved: "Column {0} removed.",
+  blockRemoved: "{0} removed.",
   /** The link box. */
   addLink: "Add link",
   editLink: "Edit link",
@@ -96,4 +144,5 @@ export const articleLabels = {
 export const articleParts = [
   "page", "bar", "toolbar", "type", "tool", "menu", "menuTool", "linkbox", "linkinput", "linkerror", "note", "words", "share", "publish", "alert",
   "doc", "eyebrow", "breadcrumb", "status", "title", "subtitle", "byline", "tags", "tag", "body", "block", "mark", "edit", "add", "hint", "outline",
+  "slash", "option", "figure", "image", "alt", "table", "cell", "tableTools",
 ] as const;
