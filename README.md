@@ -54,9 +54,9 @@ below load them from `/agentic-ui/0.5.0/`, with these integrity hashes (change t
 | File | URL | Integrity |
 |---|---|---|
 | Styles | `/agentic-ui/0.5.0/agentic-ui.css` | `sha384-p88Flr7UBRstG4gberqr7aE/msa2bTCmncptelFjOqeUi/3ZuY5YEt2Mfe9RWEfC` |
-| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.5.0/agentic-ui.js` | `sha384-kJIfB90eWy54WZNCLFSJkm00KLch3WhUKLlt68WpeadEIXH/y9nQyKwR0BgPWkBh` |
-| ES module | `/agentic-ui/0.5.0/agentic-ui.mjs` | `sha384-pfUSaXDjyel0i2u6YW6adwb7lZOpTYbyIgEjdP+7Xva9TT1W3meZrpCZQvKrvvO3` |
-| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.5.0/agentic-ui-inline.mjs` | `sha384-wYvA7jW1+d7FIXtx2q2PiX4ArlEZ6OFpK+jVbhurMUdcD5r3wuvETXHuJePPo0DU` |
+| Script (registers the `<aui-…>` tags) | `/agentic-ui/0.5.0/agentic-ui.js` | `sha384-tUp5U7FLXEXBfMsZc/nnDIfn/2PnloTgJ4aWbB4YLsuUKFOyQ25b5ASaJ9pwcjFh` |
+| ES module | `/agentic-ui/0.5.0/agentic-ui.mjs` | `sha384-c00gbsQkLtwbRNl1ajFZgi/1pMAgNtVwGBePZ60eVk5ewv1KiHCbHTqByvlDQBMh` |
+| ES module with the styles inside, [for places the styles can't load](#inside-your-agent) | `/agentic-ui/0.5.0/agentic-ui-inline.mjs` | `sha384-e876tMb7w3U4tq0aGfNg5ZjKZQK6t1PDZzwmv5lhvLQDpYB3xuNtJmHN5SYeXmf+` |
 
 Keep the version and the `integrity` attribute: a page that loads a pinned file with its hash never changes under you. After an update, copy the files again and take the new hashes.
 Load the script with `defer` (or the ES module with `type="module"`), never as a plain blocking `<script src>`: a slow or missing file then holds up nothing on your page. The tags upgrade when the script arrives, and properties you set before that are kept.
@@ -69,7 +69,7 @@ The same card, KpiTiles, four ways. Every component has these four snippets in i
 
 ```html
 <link rel="stylesheet" href="/agentic-ui/0.5.0/agentic-ui.css" integrity="sha384-p88Flr7UBRstG4gberqr7aE/msa2bTCmncptelFjOqeUi/3ZuY5YEt2Mfe9RWEfC" crossorigin="anonymous">
-<script defer src="/agentic-ui/0.5.0/agentic-ui.js" integrity="sha384-kJIfB90eWy54WZNCLFSJkm00KLch3WhUKLlt68WpeadEIXH/y9nQyKwR0BgPWkBh" crossorigin="anonymous"></script>
+<script defer src="/agentic-ui/0.5.0/agentic-ui.js" integrity="sha384-tUp5U7FLXEXBfMsZc/nnDIfn/2PnloTgJ4aWbB4YLsuUKFOyQ25b5ASaJ9pwcjFh" crossorigin="anonymous"></script>
 
 <aui-kpi-tiles id="kpi-tiles"></aui-kpi-tiles>
 <script>
@@ -166,7 +166,7 @@ const kpiTiles = KpiTiles.mount(document.getElementById("kpi-tiles"), {
 <script type="importmap">
   {
     "imports": { "@foldspace_npm/agentic-ui": "/agentic-ui/0.5.0/agentic-ui.mjs" },
-    "integrity": { "/agentic-ui/0.5.0/agentic-ui.mjs": "sha384-pfUSaXDjyel0i2u6YW6adwb7lZOpTYbyIgEjdP+7Xva9TT1W3meZrpCZQvKrvvO3" }
+    "integrity": { "/agentic-ui/0.5.0/agentic-ui.mjs": "sha384-c00gbsQkLtwbRNl1ajFZgi/1pMAgNtVwGBePZ60eVk5ewv1KiHCbHTqByvlDQBMh" }
   }
 </script>
 
