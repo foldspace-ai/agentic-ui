@@ -18,6 +18,13 @@ aui-report-canvas, aui-report-canvas-card { display: block; width: 100%; width: 
 .aui-report__page .aui-report__title { margin: 12px 0 8px; font-size: 1.6em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
 .aui-report__meta { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; font-size: .86em; color: var(--k-text-2); }
 .aui-report__updated:not(:first-child)::before { content: "· "; }
+.aui-report__periods { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-block-start: 10px; padding: 2px; border: 1px solid var(--k-muted-border); border-radius: var(--k-r-md); background: var(--k-sunken); }
+.aui-report__periodBtn {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(26px, var(--k-target) * 3 - 88px); margin: 0; padding: 0 10px; border: 1px solid transparent;
+  border-radius: max(0px, calc(var(--k-r-md) - 2px)); background: none; color: var(--k-text-2); font: inherit; font-size: .86em; cursor: pointer; transition: background .15s, color .15s;
+}
+.aui-report__periodBtn:hover { color: var(--k-text); }
+.aui-report__periodBtn[aria-pressed="true"] { background: var(--k-paper); color: var(--k-text); font-weight: 600; border-color: var(--k-muted-border); }
 .aui-report__summary { margin: 16px 0 0; max-width: 66ch; line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* The tabs to the sections */
@@ -72,6 +79,21 @@ aui-report-canvas, aui-report-canvas-card { display: block; width: 100%; width: 
 .aui-report__table :is(th, td) { padding: 10px 14px; text-align: end; white-space: nowrap; }
 .aui-report__table th:first-child { text-align: start; }
 .aui-report__table thead th { padding-block-start: 12px; font-size: .9247em; font-weight: 400; color: var(--k-text-2); border-block-end: 1px solid var(--k-border); }
+.aui-report__table thead th:has(> .aui-report__sort) { padding: 0; }
+.aui-report__sort {
+  appearance: none; display: inline-flex; align-items: center; justify-content: inherit; gap: 4px; min-height: max(38px, var(--k-target)); margin: 0; padding: 2px 14px 0;
+  border: 0; border-radius: var(--k-r); background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.aui-report__table th:not(:first-child) > .aui-report__sort { flex-direction: row-reverse; }
+.aui-report__sort:hover, [aria-sort] > .aui-report__sort { color: var(--k-text); }
+.aui-report__sort:focus-visible { outline-offset: -2px; }
+.aui-report__arrow { display: inline-flex; opacity: 0; transition: opacity .15s; }
+.aui-report__sort:is(:hover, :focus-visible) .aui-report__arrow { opacity: .6; }
+[aria-sort] > .aui-report__sort .aui-report__arrow { opacity: 1; color: var(--k-primary-text); }
+.aui-report__arrow[data-dir="asc"] { rotate: -90deg; }
+.aui-report__arrow[data-dir="desc"] { rotate: 90deg; }
+/* These arrows point up and down, so they don't mirror. */
+.aui-report__arrow .aui-icon--dir:dir(rtl) { scale: none; }
 .aui-report__table tbody th { font-weight: 600; }
 .aui-report__row + .aui-report__row > * { border-block-start: 1px solid var(--k-muted-border); }
 .aui-report__row:hover > * { background: var(--k-sunken); }
@@ -84,7 +106,8 @@ aui-report-canvas, aui-report-canvas-card { display: block; width: 100%; width: 
 .aui-report__change[data-tone="good"] { color: color-mix(in srgb, var(--k-success) 82%, var(--k-text)); }
 .aui-report__change[data-tone="bad"] { color: color-mix(in srgb, var(--k-error) 85%, var(--k-text)); }
 .aui-report__change[data-tone="flat"] { color: var(--k-text-2); }
-.aui-report__more { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 14px; border-block-start: 1px solid var(--k-border); font-size: .86em; color: var(--k-text-2); }
+.aui-report__more > :first-child { margin-inline-end: auto; }
+.aui-report__more { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 14px; border-block-start: 1px solid var(--k-border); font-size: .86em; color: var(--k-text-2); }
 
 /* The findings */
 .aui-report__insights { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

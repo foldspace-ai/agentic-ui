@@ -334,3 +334,89 @@ describe("ReportCanvas: labels, classes, states, bad data", () => {
     expect(el.innerHTML).toBe("");
   });
 });
+
+describe("ReportCanvas: sorting the breakdown, its file and the periods", () => {
+  const names = (el: Element) => all(el, ".aui-report__row th").map((x) => x.lastChild!.textContent);
+  const head = (el: Element, name: string) => all(el, ".aui-report__table thead button").find((b) => b.textContent === name)!;
+  const sorts = (el: Element) => all(el, ".aui-report__table thead th").map((t) => t.getAttribute("aria-sort"));
+  const said = (el: Element) => text(el, ".aui-report__panel > [role=status]");
+
+  it("a header sorts every row, not only the ones that show: numbers high to low, then low to high, then as listed", () => {
+    const d = report();
+    d.table!.limit = 3;
+    const { el, handle } = mount(d);
+    expect(sorts(el)).toEqual([null, null, null, null]);
+    click(head(el, "Change"));
+    expect([names(el), sorts(el), said(el)]).toEqual([["Asia Pacific", "Western Europe", "North America"], [null, null, null, "descending"], "Sorted by Change, high to low."]);
+    click(head(el, "Change"));
+    expect([names(el), sorts(el)[3]]).toEqual([["Latin America", "Nordics", "UK and Ireland"], "ascending"]);
+    handle.update({ data: { ...d, title: "Another" } });
+    expect(names(el), "an update keeps the order").toEqual(["Latin America", "Nordics", "UK and Ireland"]);
+    click(head(el, "Change"));
+    expect([names(el), sorts(el)[3], said(el)]).toEqual([["North America", "Western Europe", "UK and Ireland"], null, "Rows as listed."]);
+    click(head(el, "Region"));
+    expect([names(el), said(el)]).toEqual([["Asia Pacific", "Latin America", "Nordics"], "Sorted by Region, A to Z."]);
+    expect((handle.screen().shown as { sortedBy: string }).sortedBy).toBe("Region");
+  });
+
+  it("a missing value is last either way; one row has nothing to sort", () => {
+    const d = report();
+    d.table!.rows = [{ label: "A", values: [] }, { label: "B", values: [1] }, { label: "C", values: [2] }] as never;
+    const { el } = mount(d);
+    click(head(el, "Customers"));
+    expect(names(el)).toEqual(["C", "B", "A"]);
+    click(head(el, "Customers"));
+    expect(names(el)).toEqual(["B", "C", "A"]);
+    d.table!.rows.length = 1;
+    expect(mount(d).el.querySelector(".aui-report__table thead button")).toBeNull();
+  });
+
+  it("table.csv: a button for a file with every row and column in the order on the screen", async () => {
+    const d = report();
+    expect(mount(d).el.querySelector(".aui-report__csv")).toBeNull();
+    d.table!.csv = {};
+    d.table!.limit = 2;
+    const files: Blob[] = [], make = vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { files.push(b as Blob); return "blob:x"; });
+    const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const onTrack = vi.fn();
+    const { el } = mount(d, { onTrack });
+    click(head(el, "Customers"));
+    click(head(el, "Customers"));
+    click(el.querySelector<HTMLElement>(".aui-report__csv button")!);
+    await tick();
+    const lines = (await files[0]!.text()).replace("\ufeff", "").trim().split("\r\n");
+    expect([(press.mock.instances[0] as unknown as HTMLAnchorElement).download, lines.length, lines[0], lines[1]]).toEqual(["MRR by region.csv", 7, "Region,Customers,MRR,Change", "Latin America,128,13400,-1.5"]);
+    expect(onTrack.mock.calls.map(([t]) => (t as TrackDetail).event)).toContain("downloaded");
+    make.mockRestore();
+    press.mockRestore();
+  });
+
+  const PERIODS = [{ id: "m", label: "Month" }, { id: "q", label: "Quarter" }, { id: "y", label: "Year" }];
+  it("periods are buttons that ask the app; the current one stays current until its numbers are here", () => {
+    const onPeriodChange = vi.fn();
+    const { el, handle } = mount({ ...report(), periods: PERIODS, periodId: "m" }, { onPeriodChange });
+    const group = el.querySelector(".aui-report__periods")!, buttons = () => all(el, ".aui-report__periods button");
+    const state = () => buttons().map((b) => `${b.getAttribute("aria-pressed")} ${b.getAttribute("aria-busy")}`);
+    expect([group.getAttribute("role"), group.getAttribute("aria-label"), buttons().map((b) => b.textContent)]).toEqual(["group", "Period", ["Month", "Quarter", "Year"]]);
+    expect(text(el, ".aui-report__period")).toBe("Oct 1 to Oct 31, 2026");
+    click(buttons()[0]);
+    expect(onPeriodChange).not.toHaveBeenCalled(); // it shows already
+    buttons()[1]!.focus();
+    click(buttons()[1]);
+    expect(onPeriodChange.mock.calls).toEqual([[{ id: "q" }]]);
+    expect(state()).toEqual(["true null", "false true", "false null"]);
+    click(buttons()[1]);
+    expect(onPeriodChange).toHaveBeenCalledTimes(1);
+    // The app loads: the buttons stay, and so does the focus.
+    handle.update({ state: "loading" });
+    expect(document.activeElement).toBe(buttons()[1]);
+    handle.update({ state: "ready", data: { ...report(), periods: PERIODS, periodId: "q" } });
+    expect([state(), document.activeElement === buttons()[1]]).toEqual([["false null", "true null", "false null"], true]);
+    expect((handle.screen().shown as { period: string }).period).toBe("Quarter");
+  });
+
+  it("no periods, or one: the period is a text as before", () => {
+    expect(mount(report()).el.querySelector(".aui-report__periods")).toBeNull();
+    expect(mount({ ...report(), periods: PERIODS.slice(0, 1) }).el.querySelector(".aui-report__periods")).toBeNull();
+  });
+});

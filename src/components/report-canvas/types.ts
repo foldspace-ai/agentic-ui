@@ -67,6 +67,22 @@ export interface ReportRow {
   values: (number | string)[];
 }
 
+/** A button that saves the breakdown as a CSV file. The page makes the file: nothing is sent anywhere. */
+export interface ReportCsv {
+  /** The button. Default: Download CSV. */
+  label?: string;
+  /** The file's name. Default: the table's title. */
+  filename?: string;
+}
+
+/** A period the user can switch the report to. */
+export interface ReportPeriod {
+  /** What onPeriodChange gets. */
+  id: string;
+  /** The button, e.g. "Quarter". */
+  label: string;
+}
+
 /** The breakdown: the biggest rows of one table. */
 export interface ReportTable {
   /** The section's title, e.g. "MRR by region". */
@@ -79,12 +95,14 @@ export interface ReportTable {
    */
   columns: ReportColumn[];
   /**
-   * Sorted as they should show (biggest first). Keep it to the top ones: a report isn't an export.
+   * In the order they start in (biggest first); the user can sort by any column. Keep it to the top ones: a report isn't an export.
    * @maxItems 50
    */
   rows: ReportRow[];
-  /** Rows shown. The rest are counted under the table ("4 more rows"). Default 6. */
+  /** Rows shown. The rest are counted under the table ("4 more rows"), and sorting a column can bring them up. Default 6. */
   limit?: number;
+  /** A button for a CSV file with every row and column given here. `{}` is enough. Leave it out when the user doesn't need a file. */
+  csv?: ReportCsv;
 }
 
 /** One finding. */
@@ -108,6 +126,14 @@ export interface ReportCanvasData {
   summary?: string;
   /** The period the numbers cover, e.g. "Oct 1 to Oct 31, 2026". */
   period?: string;
+  /**
+   * 2–6 periods as buttons, when the app can load the report for another one: a press calls onPeriodChange, and the app
+   * passes the new data. Leave it out when the report has one period.
+   * @maxItems 6
+   */
+  periods?: ReportPeriod[];
+  /** The id of the period the numbers are for. */
+  periodId?: string;
   /** When the data was read, e.g. "8 min ago". */
   updated?: string;
   /**
@@ -138,6 +164,8 @@ export interface ReportCanvasProps extends BaseProps<ReportCanvasData> {
   classNames?: Partial<Record<ReportCanvasPart, string>>;
   /** The link to the full report was clicked. Cancelable: return false (or preventDefault() on aui-link-click) to open it yourself. */
   onLinkClick?(detail: { href: string }): void | false;
+  /** The user picked another of data.periods. Load it and pass the new data, with its periodId; until then the button is busy. */
+  onPeriodChange?(detail: { id: string }): void;
 }
 
 /** ReportCanvas.Card: an optional small box for a chat that has none of its own (title, one line, and Open with onOpen). */

@@ -25,6 +25,18 @@
           "type": "string",
           "description": "The period the numbers cover, e.g. \"Oct 1 to Oct 31, 2026\"."
         },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportPeriod"
+          },
+          "description": "2–6 periods as buttons, when the app can load the report for another one: a press calls onPeriodChange, and the app passes the new data. Leave it out when the report has one period.",
+          "maxItems": 6
+        },
+        "periodId": {
+          "type": "string",
+          "description": "The id of the period the numbers are for."
+        },
         "updated": {
           "type": "string",
           "description": "When the data was read, e.g. \"8 min ago\"."
@@ -74,6 +86,24 @@
         "kpis"
       ],
       "description": "ReportCanvas data: the report the agent reads and explains. Keep it small (about 3 KB): summaries and top rows, not raw data."
+    },
+    "ReportPeriod": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "What onPeriodChange gets."
+        },
+        "label": {
+          "type": "string",
+          "description": "The button, e.g. \"Quarter\"."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "description": "A period the user can switch the report to."
     },
     "ReportKpi": {
       "type": "object",
@@ -243,12 +273,16 @@
           "items": {
             "$ref": "#/definitions/ReportRow"
           },
-          "description": "Sorted as they should show (biggest first). Keep it to the top ones: a report isn't an export.",
+          "description": "In the order they start in (biggest first); the user can sort by any column. Keep it to the top ones: a report isn't an export.",
           "maxItems": 50
         },
         "limit": {
           "type": "number",
-          "description": "Rows shown. The rest are counted under the table (\"4 more rows\"). Default 6."
+          "description": "Rows shown. The rest are counted under the table (\"4 more rows\"), and sorting a column can bring them up. Default 6."
+        },
+        "csv": {
+          "$ref": "#/definitions/ReportCsv",
+          "description": "A button for a CSV file with every row and column given here. `{}` is enough. Leave it out when the user doesn't need a file."
         }
       },
       "required": [
@@ -310,6 +344,20 @@
         "values"
       ],
       "description": "A row of the breakdown."
+    },
+    "ReportCsv": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The button. Default: Download CSV."
+        },
+        "filename": {
+          "type": "string",
+          "description": "The file's name. Default: the table's title."
+        }
+      },
+      "description": "A button that saves the breakdown as a CSV file. The page makes the file: nothing is sent anywhere."
     },
     "ReportInsight": {
       "type": "object",

@@ -1,6 +1,7 @@
 // ReportCanvas in a browser: the tabs follow the page and take the focus with them, the chart is the one Chart draws, a
 // wide table scrolls by itself, narrow pages and phones, right to left, light and dark.
 import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const open = async (page: Page, props = "", { attrs = "", width = 900, height = 620 } = {}) => {
   await page.goto("/tests/fixtures/frame-typing/index.html");
@@ -185,3 +186,28 @@ for (const mode of ["light", "dark"] as const) {
     expect(low).toEqual([]);
   });
 }
+
+test("a column is sorted by keyboard with the focus on its header; another period keeps the focus through the loading", async ({ page }) => {
+  await open(page, `data: { ...window.data, table: { ...window.data.table, csv: {} }, periods: [{ id: "m", label: "Month" }, { id: "q", label: "Quarter" }], periodId: "m" },
+    onPeriodChange: ({ id }) => { window.report.update({ state: "loading" }); setTimeout(() => window.report.update({ state: "ready", data: { ...window.report.props.data, periodId: id } }), 200); }`);
+  const header = page.getByRole("button", { name: "Change", exact: true }), first = page.locator(".aui-report__row th").first();
+  await header.focus();
+  await page.keyboard.press("Enter");
+  await expect(first).toContainText("Asia Pacific");
+  await expect(header).toBeFocused();
+  await expect(page.getByRole("columnheader", { name: "Change" })).toHaveAttribute("aria-sort", "descending");
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  expect((await file).suggestedFilename()).toBe("MRR by region.csv");
+  const axe = await new AxeBuilder({ page }).include("#app").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  const quarter = page.getByRole("button", { name: "Quarter" });
+  await quarter.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".aui-report__state")).toBeVisible();
+  await expect(quarter).toBeFocused();
+  await expect(quarter).toHaveAttribute("aria-pressed", "true");
+  await expect(quarter).toBeFocused();
+  await page.evaluate(() => { document.getElementById("scroller")!.style.width = "530px"; });
+  expect(await sideways(page)).toBe(0);
+});
