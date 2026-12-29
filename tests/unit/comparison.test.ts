@@ -93,7 +93,7 @@ describe("Comparison, read-only", () => {
     expect(marked(none)).toBe(0);
   });
 
-  it("a chat shows the rows that differ first, a page at a time, without the reason, the switch, the counter or a \"Show all\"", () => {
+  it("a chat shows the rows that differ first, a page at a time, with the switch to only those, without the reason, the counter or a \"Show all\"", () => {
     const el = host();
     const card = Comparison.mount(el, { data: plans(), ...still, size: "compact" });
     const labels = () => all(el, ".aui-compare__label").map((l) => l.firstChild!.textContent);
@@ -101,7 +101,8 @@ describe("Comparison, read-only", () => {
     expect([labels().length, range(), el.querySelector(".aui-more__btn"), el.querySelector("[data-open]")]).toEqual([5, "1–5 of 8", null, null]);
     // The one row where the plans are alike comes last.
     expect(labels()).not.toContain("Two-step sign-in");
-    expect(all(el, ".aui-compare__group, [role=switch], .aui-compare__count, .aui-compare__legend")).toEqual([]);
+    expect(all(el, ".aui-compare__group, .aui-compare__count:not(.aui-sr), .aui-compare__legend")).toEqual([]);
+    expect(all(el, "[role=switch]")).toHaveLength(1);
     // With pages there is no room for the reason: the agent says it in its message, and the table doesn't point at a note that isn't there.
     expect([el.querySelector(".aui-compare__note"), q(el, "[role=table]").getAttribute("aria-describedby")]).toEqual([null, null]);
     click(q(el, ".aui-pager__next"));
@@ -371,5 +372,28 @@ describe("Comparison, words, languages and bad data", () => {
     const nothing = host();
     Comparison.mount(nothing, { data: {} as ComparisonData, ...still });
     expect(q(nothing, "section")).not.toBeNull();
+  });
+});
+
+describe("Comparison in a chat: only the differences", () => {
+  const wide = (): ComparisonData => ({
+    title: "T", items: [{ id: "a", name: "A" }, { id: "b", name: "B" }],
+    rows: Array.from({ length: 16 }, (_, i) => ({ label: `R${i}`, values: { a: i, b: i % 2 ? i : i + 1 } })),
+  });
+  it("the switch is there when there is more than one page and some rows match; it leaves the rows that differ", () => {
+    const el = host();
+    const handle = Comparison.mount(el, { data: wide(), size: "compact", ...still });
+    const sw = q<HTMLButtonElement>(el, ".aui-compare__switch");
+    expect([sw.getAttribute("role"), sw.getAttribute("aria-checked"), sw.textContent]).toEqual(["switch", "false", "Only differences"]);
+    click(sw);
+    expect(q(el, ".aui-compare__switch").getAttribute("aria-checked")).toBe("true");
+    expect(q(el, ".aui-pager").textContent).toContain("of 8");
+    expect(handle.screen()).toMatchObject({ shown: { onlyDifferences: true } });
+  });
+  it("not when everything is on one page", () => {
+    const el = host(), d = wide();
+    d.rows = d.rows.slice(0, 3);
+    Comparison.mount(el, { data: d, size: "compact", ...still });
+    expect(q(el, ".aui-compare__switch")).toBeNull();
   });
 });

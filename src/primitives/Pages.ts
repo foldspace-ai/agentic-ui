@@ -33,6 +33,8 @@ export interface PagesProps {
   onPage?(page: number): void;
   /** How many rows there are past the maximum: "and 12 more". */
   notShown?: number;
+  /** One small control for the list: on the pager's line, and on the same line without a pager. */
+  foot?: Child;
   /** Kept by the component between draws: the height of a full page, so a short page or a search with few rows doesn't move what is under the list. */
   hold?: { height?: number };
   locale?: string;
@@ -82,7 +84,7 @@ export function Pages(props: PagesProps): HTMLElement {
       list,
       rest > 0 && h("p", { class: "aui-pages__rest" }, word("notShown", { count: rest })),
       pages > 1 && Pager({
-        className: "aui-pages__pager", label: props.label, page, size, total, locale: props.locale,
+        className: "aui-pages__pager", label: props.label, page, size, total, locale: props.locale, middle: props.foot,
         labels: { range: (p) => word("range", p), previous: () => word("previous"), next: () => word("next") },
         onPage: (to) => {
           if (props.page === undefined) {
@@ -94,6 +96,7 @@ export function Pages(props: PagesProps): HTMLElement {
           props.onPage?.(to);
         },
       }),
+      pages < 2 && props.foot && h("div", { class: "aui-pages__pager aui-pages__foot" }, props.foot),
     ];
   };
   const root = h("div", { class: ["aui-pages", props.className] }, inside(Math.min(pages, Math.max(1, whole(props.page) || 1))));
