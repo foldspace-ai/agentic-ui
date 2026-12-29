@@ -129,6 +129,12 @@ interface View {
   italic: boolean;
   /** The link box: the text it is for, and the address it has. */
   link: { at: [number, number]; href: string; error: boolean } | null;
+  /** Words are selected: the menu beside them shows. */
+  menu: boolean;
+  /** The selection whose menu the user closed with Escape: it stays closed until they select something else. */
+  hushed: string;
+  /** The pointer is down in the article: the menu waits until the selection is made. */
+  held: boolean;
   reason: "edit" | "publish";
   /** What the live region says. */
   say: string;
@@ -155,7 +161,7 @@ function view(ctx: Ctx): View {
   if (!v) {
     const made: View = {
       ctx, id: uid("aui-art"), draft: createDraft(clean(ctx.data), same, () => send(made)), given: clean(ctx.data), raw: ctx.data, typing: null, agent: new Set(), round: 0, note: "",
-      current: null, at: [0, 0], bold: false, italic: false, link: null, reason: "edit", say: "", publishing: false, error: "", stale: false, shown: new WeakMap(),
+      current: null, at: [0, 0], bold: false, italic: false, link: null, menu: false, hushed: "", held: false, reason: "edit", say: "", publishing: false, error: "", stale: false, shown: new WeakMap(),
       go: null, ready: false, sending: false, painting: false, gone: false,
     };
     views.set(ctx.root, (v = made));
@@ -321,9 +327,14 @@ function oninput(v: View, e: Event): void {
 }
 
 /** The user left a field or a block: what they wrote is shared now. */
-function left(v: View): void {
+function left(v: View, e: FocusEvent): void {
   if (v.painting || v.link) return; // a block that moves takes the focus with it for a moment; the link box belongs to its block
   v.typing = null;
+  const to = e.relatedTarget as Node | null;
+  if (v.menu && !(to && (e.target as Element).closest(".aui-article__block")?.contains(to))) {
+    v.menu = false;
+    paint(v);
+  }
   v.draft.flush();
 }
 
@@ -351,6 +362,33 @@ function mark(v: View, name: "bold" | "italic"): void {
   follow(v);
 }
 
+// ---------- the menu beside the selected words ----------
+
+const selectionKey = (v: View) => `${v.current}:${v.at.join("-")}`;
+
+/** Escape: the menu goes, and the user is in the text with the same words selected. */
+function closeMenu(v: View): void {
+  const edit = editOf(v, v.current);
+  v.menu = false;
+  v.hushed = selectionKey(v);
+  if (edit && focusIn(v.ctx.root) !== edit) select(edit, ...v.at); // before the button with the focus goes
+  paint(v);
+}
+
+/** Puts the menu above the selected words, or below them where there is no room, and inside the canvas. */
+function placeMenu(v: View): void {
+  const menu = v.ctx.root.querySelector<HTMLElement>(".aui-article__menu"), edit = menu && editOf(v, v.current);
+  const words = edit && rangeIn(edit)?.getBoundingClientRect?.();
+  if (!menu || !words) return; // the focus is in the menu: it stays where it is
+  const view = menu.closest(".aui-article__page")!, page = view.getBoundingClientRect(), from = menu.parentElement!.getBoundingClientRect();
+  const least = view.querySelector(".aui-article__bar")!.getBoundingClientRect().bottom + 4, w = menu.offsetWidth, tall = menu.offsetHeight;
+  const above = words.top - tall - 8, below = words.bottom + 8;
+  const top = above >= least ? above : below + tall <= page.bottom - 4 ? below : least;
+  const left = Math.max(page.left + 8, Math.min(words.left + words.width / 2 - w / 2, page.left + view.clientWidth - w - 8));
+  menu.style.left = `${Math.round(left - from.left)}px`;
+  menu.style.top = `${Math.round(top - from.top)}px`;
+}
+
 // ---------- links ----------
 
 function openLink(v: View): void {
@@ -363,6 +401,7 @@ function openLink(v: View): void {
   const start = link && textOf(between(edit, null, [link, 0]).cloneContents()).length;
   v.link = { at: start != null ? [start, start + textOf(link!).length] : (r && caretIn(edit)) ?? v.at, href: link?.getAttribute("href") ?? "", error: false };
   v.typing = keyOf(v.current!);
+  v.menu = false; // it is back with the words, once the box closes
   paint(v);
   const input = v.ctx.root.querySelector<HTMLInputElement>("[data-link]");
   focusOn(input);
@@ -443,6 +482,11 @@ const itemAt = (edit: HTMLElement, node: Node) => [...edit.querySelectorAll("li"
 
 function onkey(v: View, e: KeyboardEvent): void {
   if (e.isComposing || v.publishing) return;
+  if (e.key === "Escape" && v.menu) {
+    e.preventDefault();
+    e.stopPropagation(); // only the menu closes, not what the canvas is in
+    return closeMenu(v);
+  }
   if ((e.target as Element).hasAttribute("data-field")) return fieldKey(v, e);
   const edit = editAt(e), { blocks } = v.draft.model, i = blocks.findIndex((b) => b.id === edit?.getAttribute("data-edit")), b = blocks[i];
   if (!edit || !b) return;
@@ -589,9 +633,15 @@ function follow(v: View): void {
     try { return canMark(b, name) && root.ownerDocument.queryCommandState(name); } catch { return false; }
   };
   const bold = has("bold"), italic = has("italic");
-  v.at = caretIn(edit) ?? v.at;
-  if (b.id === v.current && bold === v.bold && italic === v.italic) return;
+  const at = caretIn(edit);
+  v.at = at ?? v.at;
+  const same = b.id === v.current && bold === v.bold && italic === v.italic;
   Object.assign(v, { current: b.id, bold, italic });
+  const words = !!at && at[0] !== at[1];
+  if (!words || v.hushed !== selectionKey(v)) v.hushed = "";
+  const menu = words && !v.held && !v.hushed;
+  if (same && menu === v.menu) return placeMenu(v);
+  v.menu = menu;
   paint(v);
 }
 
@@ -617,6 +667,7 @@ async function publish(v: View): Promise<void> {
   v.draft.flush();
   v.publishing = true;
   v.link = null;
+  v.menu = false;
   v.error = "";
   paint(v);
   const { title, subtitle, blocks } = v.draft.model;
@@ -648,23 +699,39 @@ const breadcrumb = (ctx: Ctx, d: Model) => d.collection.length > 0
 const spinner = () => h("span", { class: "aui-spinner", "aria-hidden": "true" });
 const pulse = () => h("span", { class: "aui-article__pulse", "aria-hidden": "true" });
 
+type Tool = "bold" | "italic" | "link";
+const LETTER: Record<Tool, string> = { bold: "B", italic: "I", link: "K" };
+
+/** Bold, Italic or Link: in the toolbar, and in the menu beside the selected words. */
+function toolButton(v: View, name: Tool, where: "format" | "selection", on: boolean): HTMLElement {
+  const { part, label } = v.ctx, link = name === "link";
+  const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
+  return h("button", {
+    ...control("input", where, name), key: name, class: part(where === "format" ? "tool" : "menuTool"), type: "button", "aria-label": label(name), title: label("withKeys", label(name), `${mac ? "⌘" : "Ctrl+"}${LETTER[name]}`),
+    "aria-pressed": link ? null : String(!v.publishing && !!blockOf(v, v.current) && v[name]), "aria-haspopup": link ? "dialog" : null, "aria-expanded": link ? String(!!v.link) : null,
+    // The press doesn't take the focus, nor the selection, from the text.
+    disabled: !on, onmousedown: (e: Event) => e.preventDefault(), onclick: () => (link ? openLink(v) : mark(v, name)),
+  }, Icon(name, 16));
+}
+
+/** Beside the selected words, in their block: Tab goes from the text into it. What a block has already isn't offered. */
+function menu(v: View, b: Block): Child {
+  if (!v.menu || v.link || v.publishing || v.current !== b.id) return null;
+  return h("div", { key: "menu", class: v.ctx.part("menu"), role: "toolbar", "aria-label": v.ctx.label("selectionMenu"), onmousedown: (e: Event) => e.preventDefault() },
+    canMark(b, "bold") && toolButton(v, "bold", "selection", true), canMark(b, "italic") && toolButton(v, "italic", "selection", true), toolButton(v, "link", "selection", true));
+}
+
 function toolbar(v: View): HTMLElement {
   const { ctx, link } = v, { part, label } = ctx;
   const b = v.publishing ? undefined : blockOf(v, v.current);
-  const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
-  const tool = (name: "bold" | "italic" | "link", on: boolean, letter: string, run: () => void) => h("button", {
-    ...control("input", "format", name), key: name, class: part("tool"), type: "button", "aria-label": label(name), title: label("withKeys", label(name), mac ? `⌘${letter}` : `Ctrl+${letter}`),
-    "aria-pressed": name === "link" ? null : String(!!b && v[name]), "aria-haspopup": name === "link" ? "dialog" : null, "aria-expanded": name === "link" ? String(!!link) : null,
-    // The press doesn't take the focus, nor the selection, from the text.
-    disabled: !on, onmousedown: (e: Event) => e.preventDefault(), onclick: run,
-  }, Icon(name, 16));
-  return h("div", { class: part("toolbar"), role: "toolbar", "aria-label": label("toolbar") },
+  // In the title, or nowhere, there is nothing to format: the controls hide, and their room stays so nothing moves.
+  return h("div", { class: part("toolbar"), role: "toolbar", "aria-label": label("toolbar"), "data-off": !blockOf(v, v.current) },
     h("select", {
       ...control("input", "block-type"), class: part("type"), "aria-label": label("blockType"), disabled: !b, onchange: (e: Event) => convert(v, (e.target as HTMLSelectElement).value as ArticleCanvasBlockType, v.at),
     }, TYPES.map((t) => h("option", { value: t, selected: t === (b?.type ?? "p") }, label(t)))),
-    tool("bold", canMark(b, "bold"), "B", () => mark(v, "bold")),
-    tool("italic", canMark(b, "italic"), "I", () => mark(v, "italic")),
-    tool("link", !!b, "K", () => openLink(v)),
+    toolButton(v, "bold", "format", canMark(b, "bold")),
+    toolButton(v, "italic", "format", canMark(b, "italic")),
+    toolButton(v, "link", "format", !!b),
     link && h("div", {
       key: "link", class: part("linkbox"), role: "dialog", "aria-label": label(link.href ? "editLink" : "addLink"),
       // Safari doesn't focus a pressed button: the address would lose the focus to nothing, and the box would close before the click.
@@ -731,7 +798,8 @@ function block(v: View, b: Block, i: number, all: Block[]): HTMLElement {
       ...control("input", "block", b.id), key: "edit", opaque: true, class: part("edit"), "data-edit": b.id, role: "textbox", "aria-multiline": "true", spellcheck: "true",
       contenteditable: v.publishing ? "false" : "true", tabindex: 0 /* a dialog that keeps the focus in looks for it */, "aria-readonly": v.publishing ? "true" : null,
       "aria-label": label("block", label(b.type), format.number(i + 1), format.number(all.length)), "data-placeholder": isList(b.type) ? null : label(placeholder),
-    }, content(b)));
+    }, content(b)),
+    menu(v, b));
 }
 
 /** The title or the summary: one line that grows. Its box is as high as the same text in data-value (styles.css). */
@@ -754,7 +822,7 @@ function page(v: View): HTMLElement {
   return h("div", { class: part("page") },
     bar(v, words),
     h("div", { class: "aui-article__wrap" },
-      h("div", { class: part("doc"), oninput: on(oninput), onkeydown: on(onkey), onpaste: on(onpaste), onbeforeinput: on(onbeforeinput), onfocusin: () => follow(v), onfocusout: () => left(v) },
+      h("div", { class: part("doc"), oninput: on(oninput), onkeydown: on(onkey), onpaste: on(onpaste), onbeforeinput: on(onbeforeinput), onfocusin: () => follow(v), onfocusout: on(left), onpointerdown: () => { v.held = true; } },
         h("div", { class: "aui-article__top" }, eyebrow(ctx, d), breadcrumb(ctx, d),
           Badge({ className: part("status"), label: label(!d.publishedAt ? "draft" : v.stale ? "unpublished" : "published"), tone: !d.publishedAt ? "neutral" : v.stale ? "warning" : "success" })),
         field(v, "title"),
@@ -861,6 +929,7 @@ function paint(v: View): void {
     }
   } finally { v.painting = false; }
   if (v.current && !blockOf(v, v.current)) v.current = null;
+  placeMenu(v);
 }
 
 // ---------- for the agent ----------
@@ -952,10 +1021,18 @@ export const ArticleCanvas = /* @__PURE__ */ defineComponent<ArticleCanvasData, 
     const v = view(ctx);
     receive(v);
     paint(v);
-    const doc = ctx.root.ownerDocument, onselect = () => follow(v);
+    const doc = ctx.root.ownerDocument, onselect = () => follow(v), release = () => {
+      if (!v.held) return;
+      v.held = false;
+      follow(v);
+    };
     doc.addEventListener("selectionchange", onselect);
+    doc.addEventListener("pointerup", release);
+    doc.addEventListener("pointercancel", release);
     return (removed) => {
       doc.removeEventListener("selectionchange", onselect);
+      doc.removeEventListener("pointerup", release);
+      doc.removeEventListener("pointercancel", release);
       if (!removed) return;
       v.gone = true;
       v.draft.flush();

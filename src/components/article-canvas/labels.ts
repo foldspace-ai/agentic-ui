@@ -14,6 +14,8 @@ export const articleLabels = {
   bold: "Bold",
   italic: "Italic",
   link: "Link",
+  /** The accessible name of the menu beside selected words: Bold, Italic and Link again. */
+  selectionMenu: "Format the selected words",
   /** A button's tooltip: (its name, its keys). */
   withKeys: "{0} ({1})",
   /** The block types, in the toolbar and in each block's accessible name. */
@@ -92,6 +94,6 @@ export const articleLabels = {
 };
 
 export const articleParts = [
-  "page", "bar", "toolbar", "type", "tool", "linkbox", "linkinput", "linkerror", "note", "words", "share", "publish", "alert",
+  "page", "bar", "toolbar", "type", "tool", "menu", "menuTool", "linkbox", "linkinput", "linkerror", "note", "words", "share", "publish", "alert",
   "doc", "eyebrow", "breadcrumb", "status", "title", "subtitle", "byline", "tags", "tag", "body", "block", "mark", "edit", "add", "hint", "outline",
 ] as const;

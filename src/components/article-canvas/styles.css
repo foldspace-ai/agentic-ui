@@ -12,7 +12,7 @@ aui-article-canvas, .aui-article:has(> .aui-article__page), .aui-ssr:has(> .aui-
 .aui-article__tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 48px; padding: 7px 16px; font-size: .86em; color: var(--k-text-2); }
 .aui-article__toolbar { position: relative; display: flex; align-items: center; gap: 2px; }
 /* 30px for a mouse, 44px for a finger. */
-.aui-article__type, .aui-article__tool { --size: calc(var(--k-target) * 1.75 - 33px); min-height: var(--size); height: var(--size); }
+.aui-article__type, .aui-article__tool, .aui-article__menuTool { --size: calc(var(--k-target) * 1.75 - 33px); min-height: var(--size); height: var(--size); }
 .aui-article__type {
   appearance: none; margin: 0; margin-inline-end: 4px; padding: 0 10px; padding-inline-end: 26px; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
   color: var(--k-text); font: inherit; font-weight: 500; cursor: pointer; background: var(--k-paper) no-repeat;
@@ -20,13 +20,15 @@ aui-article-canvas, .aui-article:has(> .aui-article__page), .aui-ssr:has(> .aui-
   background-size: 4px 4px; background-position: right 13px center, right 9px center;
 }
 .aui-article__type:dir(rtl) { background-position: left 9px center, left 13px center; }
+/* In the title there is nothing to format. The room stays, so nothing in the bar moves. */
+.aui-article__toolbar[data-off] > * { visibility: hidden; }
 .aui-article__type:disabled { color: var(--k-text-2); cursor: default; opacity: .6; }
-.aui-article__tool {
+:is(.aui-article__tool, .aui-article__menuTool) {
   appearance: none; display: grid; place-items: center; width: var(--size); padding: 0; border: 1px solid transparent; border-radius: var(--k-r-md);
   background: transparent; color: var(--k-text-2); cursor: pointer;
 }
-.aui-article__tool:hover:not(:disabled) { background: var(--k-hover); color: var(--k-text); }
-.aui-article__tool[aria-pressed="true"] { background: var(--k-tint); color: var(--k-primary-text); }
+:is(.aui-article__tool, .aui-article__menuTool):hover:not(:disabled) { background: var(--k-hover); color: var(--k-text); }
+:is(.aui-article__tool, .aui-article__menuTool)[aria-pressed="true"] { background: var(--k-tint); color: var(--k-primary-text); }
 .aui-article__tool:disabled { opacity: .4; cursor: default; }
 .aui-article__right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-inline-start: auto; }
 .aui-article__note {
@@ -46,6 +48,12 @@ aui-article-canvas, .aui-article:has(> .aui-article__page), .aui-ssr:has(> .aui-
 }
 .aui-article__alert > .aui-icon { color: var(--k-error); }
 .aui-article__alert > span { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+
+/* Beside the selected words, above them where there is room. Placed by the canvas, from the left. */
+.aui-article__menu {
+  position: absolute; top: 0; left: 0; z-index: 2; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--k-border); border-radius: var(--k-r-lg);
+  background: var(--k-paper); box-shadow: var(--k-shadow); user-select: none; -webkit-user-select: none; animation: aui-in .14s var(--k-ease) both;
+}
 
 /* Link box */
 .aui-article__linkbox {

@@ -124,7 +124,7 @@ test("bold and italic by keyboard and by the toolbar, which keeps the words sele
   await expect(tool(page, "Bold")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the type of a block: the same element, the same caret; off in the title", async ({ page }) => {
+test("the type of a block: the same element, the same caret; not there in the title", async ({ page }) => {
   await open(page, "ArticleCanvas", { defaultData: SHORT });
   await pick(page, "a", "two");
   for (const type of ["h2", "ul", "callout", "p"]) {
@@ -134,7 +134,75 @@ test("the type of a block: the same element, the same caret; off in the title", 
     expect(await selected(page)).toBe("two");
   }
   await page.locator(TITLE).click();
-  await expect(page.locator(".aui-article__type")).toBeDisabled();
+  await expect(page.locator(".aui-article__type")).toBeHidden();
+});
+
+test("a click in the title: no control that is off shows, and nothing moves", async ({ page }) => {
+  await open(page, "ArticleCanvas", { defaultData: SHORT });
+  await page.locator(edit("a")).click();
+  const bar = await page.locator(".aui-article__tools").boundingBox(), text = await page.locator(edit("a")).boundingBox();
+  for (const s of [TITLE, '[data-field="subtitle"]']) {
+    await page.locator(s).click();
+    const off = await page.locator(".aui-article__tools :is(button, select):disabled").evaluateAll((all) => all.filter((el) => el.checkVisibility({ visibilityProperty: true })).length);
+    expect(off, s).toBe(0);
+    await expect(tool(page, "Bold")).toBeHidden();
+    expect([await page.locator(".aui-article__tools").boundingBox(), await page.locator(edit("a")).boundingBox()], s).toEqual([bar, text]);
+  }
+});
+
+const menu = (page: Page) => page.locator(".aui-article__menu");
+/** The menu is in the canvas and not on the words. */
+const placed = (page: Page) => page.evaluate(() => {
+  const m = document.querySelector(".aui-article__menu")!.getBoundingClientRect(), p = document.querySelector(".aui-article__page")!.getBoundingClientRect(), w = getSelection()!.getRangeAt(0).getBoundingClientRect();
+  return m.left >= p.left && m.right <= p.right && m.top >= p.top && m.bottom <= p.bottom && (m.bottom <= w.top + 1 || m.top >= w.bottom - 1);
+});
+
+test("the menu beside selected words: a drag shows it, Bold and Link work from it, Escape and a click close it", async ({ page }) => {
+  await open(page, "ArticleCanvas", { defaultData: SHORT }, { on: ["onDataChange"] });
+  const box = (await page.locator(edit("a")).boundingBox())!;
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 4 });
+  await expect(menu(page)).toHaveCount(0);
+  await page.mouse.up();
+  await expect(menu(page)).toBeVisible();
+  await pick(page, "a", "two");
+  await expect.poll(() => placed(page)).toBe(true);
+  await menu(page).getByRole("button", { name: "Bold" }).click();
+  await expect(menu(page).getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  expect(await selected(page)).toBe("two");
+  await expect.poll(async () => (await told(page))?.blocks[0].text).toBe("One **two** three");
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toHaveCount(0);
+  expect(await selected(page)).toBe("two");
+  await pick(page, "a", "three");
+  await menu(page).getByRole("button", { name: "Link" }).click();
+  await expect(page.locator(".aui-article__linkinput")).toBeFocused();
+  await page.keyboard.type("/three");
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await told(page))?.blocks[0].text).toBe("One **two** [three](/three)");
+  await page.locator(TITLE).dblclick();
+  await expect(menu(page)).toHaveCount(0);
+});
+
+test("the menu with the keys only: select, Tab into it, press; it stays in a narrow canvas, right to left too", async ({ page, browserName }) => {
+  for (const dir of ["ltr", "rtl"]) {
+    await open(page, "ArticleCanvas", { defaultData: SHORT, dir }, { on: ["onDataChange"] });
+    await page.evaluate(() => { document.getElementById("box")!.style.width = "540px"; });
+    await page.locator(edit("a")).click();
+    await pick(page, "a", "three");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect(menu(page)).toBeVisible();
+    await expect.poll(() => placed(page), dir).toBe(true);
+    await pick(page, "a", "three");
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await expect(menu(page).getByRole("button", { name: "Bold" })).toBeFocused();
+    expect(await ring(page)).toBe(true);
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await told(page))?.blocks[0].text, dir).toBe("One two **three**");
+    expect(await axe(page)).toEqual([]);
+    expect(await menu(page).evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
 });
 
 test("links: added to the words, changed, taken off, written where there are none; only addresses an article may have", async ({ page }) => {

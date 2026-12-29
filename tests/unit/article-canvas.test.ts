@@ -339,15 +339,20 @@ describe("the toolbar", () => {
   const select_ = (el: Element) => q<HTMLSelectElement>(el, ".aui-article__type");
   const tools = (el: Element) => [...el.querySelectorAll<HTMLButtonElement>(".aui-article__tool")].map((b) => !b.disabled);
 
-  it("is off until the user is in a block; bold is off in a heading and italic in a quote, which are so already", () => {
+  it("isn't there until the user is in a block, nor in the title; bold is off in a heading and italic in a quote, which are so already", () => {
     const { el } = article({ id: "a", type: "p", text: "One" }, { id: "b", type: "h2", text: "Two" }, { id: "c", type: "quote", text: "Three" });
-    expect([select_(el).disabled, tools(el)]).toEqual([true, [false, false, false]]);
+    const hidden = () => q(el, ".aui-article__toolbar").hasAttribute("data-off"); // the stylesheet hides what is in it, and keeps its room
+    expect(hidden()).toBe(true);
     for (const [id, on] of [["a", [true, true, true]], ["b", [false, true, true]], ["c", [true, false, true]]] as const) {
       select(block(el, id), 1);
+      expect(hidden(), id).toBe(false);
       expect([select_(el).disabled, select_(el).value, tools(el)], id).toEqual([false, { a: "p", b: "h2", c: "quote" }[id], on]);
     }
-    field(el, "title").focus();
-    expect([select_(el).disabled, tools(el)]).toEqual([true, [false, false, false]]);
+    for (const name of ["title", "subtitle"] as const) {
+      select(block(el, "a"), 1);
+      field(el, name).focus();
+      expect(hidden(), name).toBe(true);
+    }
   });
 
   it("the type: the same words as a list and back, the caret where it was", () => {
@@ -387,6 +392,65 @@ describe("the toolbar", () => {
     expect(document.activeElement).toBe(block(el, ids(el)[10]!));
     click(q(el, ".aui-article__add"));
     expect(ids(el)).toHaveLength(11);
+  });
+});
+
+describe("the menu beside the selected words", () => {
+  const menu = (el: Element) => el.querySelector<HTMLElement>(".aui-article__menu");
+  const names = (el: Element) => [...menu(el)!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+  const words = (el: Element, id: string, from: number, to: number) => { select(block(el, id), from, to); document.dispatchEvent(new Event("selectionchange")); };
+
+  it("shows Bold, Italic and Link once words are selected, not with only a caret; a heading has no Bold, a quote no Italic", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" }, { id: "b", type: "h2", text: "Two" }, { id: "c", type: "quote", text: "Three" });
+    words(el, "a", 2, 2);
+    expect(menu(el)).toBeNull();
+    words(el, "a", 0, 3);
+    expect([names(el), menu(el)!.getAttribute("role"), menu(el)!.getAttribute("aria-label")]).toEqual([["Bold", "Italic", "Link"], "toolbar", "Format the selected words"]);
+    expect(menu(el)!.closest(".aui-article__block")!.contains(block(el, "a"))).toBe(true); // Tab goes from the text into it
+    words(el, "b", 0, 2);
+    expect(names(el)).toEqual(["Italic", "Link"]);
+    words(el, "c", 0, 2);
+    expect(names(el)).toEqual(["Bold", "Link"]);
+    expect(el.querySelectorAll(".aui-article__menu")).toHaveLength(1);
+    words(el, "c", 1, 1);
+    expect(menu(el)).toBeNull();
+  });
+
+  it("Escape closes it and keeps the words selected; it is back with other words; the title never has it", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    words(el, "a", 0, 3);
+    expect(press(block(el, "a"), "Escape")).toBe(true);
+    document.dispatchEvent(new Event("selectionchange"));
+    expect([menu(el), caretIn(block(el, "a"))]).toEqual([null, [0, 3]]);
+    words(el, "a", 4, 7);
+    menu(el)!.querySelector("button")!.focus();
+    press(document.activeElement!, "Escape");
+    expect([menu(el), document.activeElement === block(el, "a"), caretIn(block(el, "a"))]).toEqual([null, true, [4, 7]]);
+    words(el, "a", 0, 3);
+    field(el, "title").focus();
+    field(el, "title").select();
+    document.dispatchEvent(new Event("selectionchange"));
+    expect(menu(el)).toBeNull();
+  });
+
+  it("its buttons do what the toolbar's do; Link opens the same box", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    words(el, "a", 0, 3);
+    click(menu(el)!.querySelectorAll("button")[2]!);
+    expect([menu(el), q(el, '[role="dialog"]').getAttribute("aria-label")]).toEqual([null, "Add link"]);
+  });
+
+  it("goes when the focus leaves the article, and waits until the pointer is up", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    const out = document.body.appendChild(document.createElement("button"));
+    words(el, "a", 0, 3);
+    out.focus();
+    expect(menu(el)).toBeNull();
+    block(el, "a").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    words(el, "a", 0, 5);
+    expect(menu(el)).toBeNull();
+    document.dispatchEvent(new Event("pointerup"));
+    expect(menu(el)).not.toBeNull();
   });
 });
 
