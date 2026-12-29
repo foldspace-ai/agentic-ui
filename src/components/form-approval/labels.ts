@@ -18,6 +18,10 @@ export const formApprovalLabels = {
   emptyValue: "(empty)",
   /** The empty choice of a select without a placeholder. */
   choose: "Choose…",
+  /** In a choice with more than 8 options, which the user can search: nothing matches {query}, more than it draws {count}, and read out {count}. */
+  optionNone: "Nothing matches “{query}”.",
+  optionMore: "{count} more. Type to find them.",
+  optionCount: ({ count }: { count: number }) => (count === 1 ? "1 option" : `${count} options`),
   /** The list of the fields, read out where it scrolls. */
   fields: "Fields",
   /** A required field is empty. */

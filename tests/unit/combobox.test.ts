@@ -227,3 +227,17 @@ describe("Combobox", () => {
     expect(box.querySelector(".aui-combo__none")!.textContent).toBe("Keine Treffer für xyz");
   });
 });
+
+describe("Combobox: a script gives it a value", () => {
+  it.each([["the value", "b"], ["the name", "Beta"]])("%s, with an input and a change event, is a choice", (_, text) => {
+    const onChange = vi.fn();
+    const el = Combobox({ label: "L", options: [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }], onChange });
+    document.body.append(el);
+    const input = el.querySelector("input")!;
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onChange.mock.calls).toEqual([["b", { other: false }]]);
+    expect(input.value).toBe("Beta");
+  });
+});

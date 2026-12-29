@@ -172,6 +172,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -181,6 +182,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },

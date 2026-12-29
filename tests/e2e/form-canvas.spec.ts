@@ -159,3 +159,25 @@ for (const mode of ["light", "dark"] as const) {
     });
   }
 }
+
+test("the search and \"only what is missing\" stay in view while the form scrolls, lead to a field by keyboard, and fit a narrow canvas", async ({ page }) => {
+  await open(page, { ...FORM, props: "{ theme: { motion: 'none' } }" });
+  const find = page.locator(".aui-form-canvas__find input"), shown = () => page.locator("[data-field]:visible").evaluateAll((all) => all.map((x) => x.getAttribute("data-field")));
+  await page.evaluate(() => { document.getElementById("app")!.scrollTop = 9999; });
+  await expect(find).toBeInViewport();
+  await find.fill("tax");
+  expect(await shown()).toEqual(["taxId"]);
+  expect(await issues(page)).toEqual([]);
+  await find.press("Enter");
+  await expect(field(page, "taxId")).toBeFocused();
+  expect(await inSight(page, "[data-field=taxId] input")).toBe(true);
+  await find.fill("");
+  await page.locator(".aui-form-canvas__onlyMissing").click();
+  const left = await shown();
+  expect(left).toContain("taxId");
+  expect(left).not.toContain("legalName");
+  expect(await issues(page)).toEqual([]);
+  await page.evaluate(() => { document.getElementById("app")!.style.width = "540px"; });
+  expect((await phone(page)).sideways).toBe(0);
+  expect(await cutOff(page)).toEqual([]);
+});

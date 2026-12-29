@@ -5,6 +5,7 @@ import { control } from "../core/control.ts";
 import { h, type Child, type Props } from "../core/dom.ts";
 import type { FormatApi, NumberFormat } from "../core/types.ts";
 import { sentences, type ToolField, type ToolFieldType, type ToolValue } from "../core/webmcp.ts";
+import { Combobox } from "./Combobox.ts";
 import { Icon } from "./Icon.ts";
 import type { UploadedFile } from "./upload.ts";
 
@@ -33,6 +34,10 @@ export type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 /** The most choices a field shows (every country fits); the rest are cut. */
 const MAX_OPTIONS = 300;
+/** With more choices than this the user searches in them. */
+const PLAIN = 8;
+/** Such a choice: its text is the option's name, and data-value its value. */
+const isCombo = (c: Element): boolean => c.getAttribute("role") === "combobox";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WEB = /^(https?:\/\/)?[^\s./]+(\.[^\s./]+)+(\/\S*)?$/i;
 const TEL = /^\+?[\d\s().-]{7,}$/;
@@ -193,8 +198,10 @@ export interface FieldDrawing {
   /** The value the control was first drawn with: it never changes, so a redraw leaves the control's text alone. */
   first: string;
   part(name: string): string;
-  /** The empty choice of a select. */
-  choose: string;
+  /** The component's words: "choose" (the empty choice), "optionNone", "optionMore", "optionCount" (a choice to search in). */
+  label: Label;
+  /** The user chose an option in a choice to search in, or emptied it (""). */
+  pick(value: string): void;
   error?: string | null;
   /** The error is the app's answer to the submit: the focus goes to it (core/settle.ts). */
   told?: boolean;
@@ -223,10 +230,17 @@ export function formField(f: Field, d: FieldDrawing): HTMLElement {
   if (f.type === "textarea") {
     // The box grows with its text in CSS: the same text, unseen, in the same cell (so the server's first frame is as high).
     box = h("div", { class: "aui-grow", "data-text": d.value }, h("textarea", { ...props, class: `${props.class} aui-input--area`, rows: f.rows, placeholder: f.placeholder }, d.first));
+  } else if (f.type === "select" && f.options.length > PLAIN) {
+    const { id: _id, name: _name, class: _class, required: _required, disabled: _disabled, ...attrs } = props;
+    box = Combobox({
+      bare: true, id, name: f.id, label: f.label, options: f.options, value: d.value, placeholder: f.placeholder ?? d.label("choose"), required: f.required, disabled: d.disabled, error: error ?? undefined,
+      attrs: { ...attrs, class: part("input"), onfocus: d.on?.onfocus, onblur: d.on?.onblur }, onChange: (value) => d.pick(value ?? ""),
+      labels: { none: (p) => d.label("optionNone", p), more: (p) => d.label("optionMore", p), count: (p) => d.label("optionCount", p) },
+    });
   } else if (f.type === "select") {
     box = h("div", { class: "aui-select" },
       h("select", { ...props, class: `${props.class} aui-select__control` },
-        h("option", { value: "", disabled: f.required, selected: !f.options.some((o) => o.value === d.first) }, f.placeholder ?? d.choose),
+        h("option", { value: "", disabled: f.required, selected: !f.options.some((o) => o.value === d.first) }, f.placeholder ?? d.label("choose")),
         f.options.map((o) => h("option", { key: o.value, value: o.value, selected: o.value === d.first }, o.label))),
       Icon("chevron", 14));
   } else {
@@ -267,7 +281,7 @@ export function syncFields(root: HTMLElement, value: (id: string) => FieldValue 
   root.querySelectorAll<HTMLElement>("[data-field]").forEach((box) => {
     const c = box.querySelector<Control>("input:not([type=file]), select, textarea");
     let v = value(box.dataset.field!);
-    if (!c || typeof v !== "string" || /^(checkbox|radio)$/.test(c.type) || isBad(c)) return;
+    if (!c || typeof v !== "string" || /^(checkbox|radio)$/.test(c.type) || isBad(c) || isCombo(c)) return; // the last draws its own value
     if (c.tagName === "SELECT" && ![...(c as HTMLSelectElement).options].some((o) => o.value === v)) v = ""; // no longer offered
     if (c.value === v) return;
     // The app changed the text the user is in: the caret stays where it was.

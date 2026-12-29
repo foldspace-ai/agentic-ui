@@ -19,8 +19,10 @@ import {
 import { fileField, stopFiles, type HeldFiles } from "../../primitives/file-field.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
 import { outcomeBox, unsettledPhase, unsure } from "../../primitives/outcome-box.ts";
+import { SearchField } from "../../primitives/SearchField.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
+import { Toggle } from "../../primitives/Toggle.ts";
 import { schema } from "./schema.gen.ts";
 import { formCanvasLabels, formCanvasParts } from "./labels.ts";
 import type { FormCanvasCardProps, FormCanvasData, FormCanvasProps, FormCanvasReceipt, FormCanvasResult } from "./types.ts";
@@ -50,6 +52,12 @@ interface View extends Asking<Ctx, FormCanvasResult>, Answers {
   flash: Record<string, "a" | "b">;
   /** The user pressed submit: from then on every problem shows. */
   tried: boolean;
+  /** What is in the search box, as typed. */
+  find: string;
+  /** "Only what is missing" is on: the fields that were missing since. One that is filled in now stays, so nothing moves under the user. */
+  left: Set<string> | null;
+  /** The fields in sight; null: every one. */
+  seen: Set<string> | null;
   /** The section the user is in. */
   active: string;
   /** The field Review went to last. */
@@ -72,7 +80,7 @@ const views = new WeakMap<HTMLElement, View>();
 const record = <T,>(): Record<string, T> => Object.create(null);
 const fresh = () => ({
   ...answers(), started: false, shared: record<string>(), sent: record<string[]>(), agent: record<string>(), suggested: new Set<string>(), flash: record<"a" | "b">(),
-  tried: false, reviewed: null, said: "", dirty: false, receipt: null,
+  tried: false, find: "", left: null as Set<string> | null, seen: null as Set<string> | null, reviewed: null, said: "", dirty: false, receipt: null,
 });
 
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -203,6 +211,22 @@ function handOver(v: View, reason: "values" | "submitted", more: Partial<FormCan
 const wrong = (v: View, f: Field): string | null => problem(v.tried ? f : { ...f, required: false }, now(v, f), v.ctx.label, v.bad.has(f.id));
 const filled = (v: View, f: Field): boolean => !!now(v, f).trim() && !problem(f, now(v, f), v.ctx.label, v.bad.has(f.id));
 
+/** A search is worth its place from here on. */
+const FEW = 8;
+const inName = (f: Field, find: string) => f.label.toLowerCase().includes(find.trim().toLowerCase());
+/** Which fields show: the search and the switch. */
+function look(v: View, d: Clean): void {
+  if (d.fields.length <= FEW) Object.assign(v, { find: "", left: null });
+  if (v.left) for (const f of d.fields) if (f.id in v.fields || problem(f, now(v, f), v.ctx.label, v.bad.has(f.id))) v.left.add(f.id);
+  v.seen = v.left || v.find.trim() ? new Set(d.fields.filter((f) => (!v.left || v.left.has(f.id)) && inName(f, v.find)).map((f) => f.id)) : null;
+}
+const inSight = (v: View, s: Section): boolean => !v.seen || s.fields.some((f) => v.seen!.has(f.id));
+/** The form is about to go to a field: what hides it is taken off. */
+function reveal(v: View, f: Field): void {
+  if (!inName(f, v.find)) v.find = "";
+  if (v.left && !v.left.has(f.id)) v.left = null;
+}
+
 interface Count { total: number; done: number; missing: Field[]; toFix: number }
 function count(v: View, fields: Field[]): Count {
   const required = fields.filter((f) => f.required);
@@ -275,6 +299,8 @@ function review(v: View): void {
   const next = fields.find((f, i) => i > from && v.suggested.has(f.id)) ?? fields.find((f) => v.suggested.has(f.id));
   if (!next) return;
   v.reviewed = next.id;
+  reveal(v, next);
+  paint(v);
   goField(v, next.id);
 }
 
@@ -285,6 +311,7 @@ function submit(v: View): void {
   v.tried = true;
   const first = d.fields.find((f) => wrong(v, f));
   if (first) {
+    reveal(v, first);
     paint(v);
     return goField(v, first.id);
   }
@@ -297,8 +324,9 @@ function submit(v: View): void {
 /** The app answered (or is being asked again): the last screen once it went through. */
 function answered(v: View): void {
   if (v.phase === "done") return finish(v);
-  paint(v);
   const first = v.phase === "idle" ? clean(v.ctx.data).fields.find((f) => f.id in v.fields) : undefined;
+  if (first) reveal(v, first);
+  paint(v);
   if (first) scrollTo(v, controlOf(v.ctx.root, first.id)?.closest("[data-field]"), "center"); // the focus comes there (settle.ts), without a scroll
 }
 
@@ -359,17 +387,18 @@ function field(v: View, s: Section, f: Field): HTMLElement {
     } : null,
   };
   const box = f.type === "file" ? fileField(v, f, all, () => changed(v, f)) : formField(f, {
-    ...all, value: v.values[f.id] as string, first: v.first[f.id]!, choose: label("choose"),
+    ...all, value: v.values[f.id] as string, first: v.first[f.id]!, label, pick: (x) => { v.values[f.id] = x; changed(v, f); },
     on: { oninput: (e: Event) => onType(v, f, e), onchange: f.type === "select" ? (e: Event) => onType(v, f, e) : null, onblur: () => onLeave(v, s, f) },
   });
   const flash = v.flash[f.id];
   if (flash) (box as { dataset?: DOMStringMap }).dataset!.flash = flash; // never in the server's frame: nothing changed yet
+  if (v.seen && !v.seen.has(f.id)) box.hidden = true;
   return box;
 }
 
 function section(v: View, s: Section, i: number): HTMLElement {
   const { part } = v.ctx;
-  return h("section", { key: s.id, class: part("section"), "data-section": s.id, "aria-labelledby": `${v.id}-s${i}`, onfocusin: () => activate(v, s.id) },
+  return h("section", { key: s.id, class: part("section"), "data-section": s.id, hidden: !inSight(v, s), "aria-labelledby": `${v.id}-s${i}`, onfocusin: () => activate(v, s.id) },
     h("header", { class: part("sectionHead") },
       h("span", { class: `aui-card__chip ${part("sectionIcon")}`, "aria-hidden": "true" }, Icon(s.icon, 16)),
       h("div", { class: "aui-form-canvas__heading" },
@@ -383,7 +412,7 @@ function navItem(v: View, s: Section): HTMLElement {
   const n = count(v, s.fields);
   const status = countText(v, n, false);
   const name = !n.total || n.toFix || complete(n) ? label("sectionStatus", { section: s.title, status }) : label("sectionProgress", { section: s.title, done: format.number(n.done), total: format.number(n.total) });
-  return h("li", { key: s.id },
+  return h("li", { key: s.id, hidden: !inSight(v, s) },
     h("button", { ...control("input", "section", s.id), class: part("navItem"), type: "button", "aria-label": name, "aria-current": s.id === v.active ? "true" : null, onclick: () => goSection(v, s.id) },
       ring(v, n),
       h("span", { class: "aui-form-canvas__navText" },
@@ -403,6 +432,44 @@ function top(v: View, d: Clean): HTMLElement {
       h("button", { ...control("input", "review-next"), class: `aui-btn aui-btn--link ${part("review")}`, type: "button", disabled: v.phase !== "idle", onclick: () => review(v) }, label("review"), Icon("arrowRight", 14))));
 }
 
+/** Over the section buttons of a long form: the search in the names of the fields, and the switch to what is missing. */
+function finder(v: View, d: Clean): Child {
+  const { part, label, format, root } = v.ctx;
+  if (d.fields.length <= FEW) return null;
+  const total = d.fields.length, found = v.find.trim() ? v.seen!.size : undefined;
+  return h("div", { key: "find", class: part("find") },
+    SearchField({
+      className: part("search"), label: label("find", { count: format.number(total) }), value: v.find, found, total, disabled: v.phase !== "idle",
+      labels: { clear: () => label("clearFind"), found: () => label("found", { found: format.number(found ?? 0), total: format.number(total) }) },
+      onInput: (x) => { v.find = x; paint(v); },
+      attrs: {
+        // Enter goes to the first one.
+        onkeydown: (e: KeyboardEvent) => {
+          if (e.key !== "Enter" || e.isComposing || !v.find.trim()) return;
+          e.preventDefault();
+          const first = d.fields.find((f) => v.seen?.has(f.id));
+          if (first) goField(v, first.id);
+        },
+      },
+    }),
+    Toggle({
+      className: part("onlyMissing"), control: "only-missing", label: label("onlyMissing"), checked: !!v.left, disabled: v.phase !== "idle",
+      onChange: (on) => { v.left = on ? new Set() : null; paint(v); if (!focusIn(root)) focusOn(root.querySelector<HTMLElement>(".aui-form-canvas__onlyMissing")); },
+    }));
+}
+
+/** In place of the sections when the search or the switch leaves none. */
+function noMatch(v: View): Child {
+  const { part, label, root } = v.ctx, find = v.find.trim();
+  if (!v.seen || v.seen.size) return null;
+  return h("div", { key: "noMatch", class: part("noMatch") },
+    h("p", {}, find ? label("noField", { term: find }) : label("nothingMissing")),
+    h("button", {
+      ...control("input", "show-every-field"), class: "aui-btn aui-btn--link", type: "button",
+      onclick: () => { Object.assign(v, { find: "", left: null }); paint(v); focusOn(root.querySelector<HTMLElement>(".aui-form-canvas__search input")); },
+    }, label("everyField")));
+}
+
 /** The form: its header, the section buttons, the sections, and the footer with the progress and the submit button. */
 function page(v: View, d: Clean): HTMLElement {
   const { part, label, format } = v.ctx;
@@ -415,8 +482,9 @@ function page(v: View, d: Clean): HTMLElement {
     h("div", { class: "aui-form-canvas__wrap" },
       top(v, d),
       h("div", { class: part("layout") },
-        h("nav", { class: part("nav"), "aria-label": label("sections") }, h("ol", {}, d.sections.map((s) => navItem(v, s)))),
-        h("div", { class: part("main") }, d.sections.map((s, i) => section(v, s, i))))),
+        h("div", { class: "aui-form-canvas__side" }, finder(v, d),
+          h("nav", { class: part("nav"), "aria-label": label("sections"), hidden: v.seen?.size === 0 }, h("ol", {}, d.sections.map((s) => navItem(v, s))))),
+        h("div", { class: part("main") }, noMatch(v), d.sections.map((s, i) => section(v, s, i))))),
     h("footer", { class: part("footer") }, h("div", { class: "aui-form-canvas__footIn" },
       outcomeBox(v, () => answered(v)) ?? errorBox(v), otherErrors(v.fields, d.fields),
       !unsettledPhase(v) && h("div", { class: "aui-form-canvas__footRow" },
@@ -508,8 +576,9 @@ function paint(v: View): void {
   try {
     follow(v, d);
     if (!v.error && !unsettledPhase(v)) v.focused = v.focused && v.wasDone;
+    look(v, d);
     const done = !!d.submitted || !!v.receipt;
-    if (!d.sections.some((s) => s.id === v.active)) v.active = d.sections[0]?.id ?? "";
+    if (!d.sections.some((s) => s.id === v.active && inSight(v, s))) v.active = (d.sections.find((s) => inSight(v, s)) ?? d.sections[0])?.id ?? "";
     if (ctx.size === "compact") {
       for (const id of v.bad) if (!v.files.has(id)) v.bad.delete(id); // there is no control any more: what it couldn't read is gone
       drawNarrow(ctx, d.title);
@@ -538,7 +607,7 @@ function describe(ctx: Ctx, asCard?: boolean): Partial<ScreenState> {
   if (d.submitted || v.receipt) return v.partial ? { phase: "partial" } : { phase: "done", text: `The user submitted ${what}.`, selected: values };
   const from = (f: Field) => v.agent[f.id] ?? v.first[f.id] ?? "";
   const edited = Object.fromEntries(d.fields.filter((f) => now(v, f) !== from(f)).map((f) => [f.id, toldValues({ from: typedValue(f, from(f)), to: values[f.id] }) as { from: unknown; to: unknown }]));
-  const shown = opens ? { open: false } : asCard ? undefined : { section: v.active };
+  const shown = opens ? { open: false } : asCard ? undefined : { section: v.active, ...(v.left && { onlyMissing: true }), ...(v.find.trim() && { found: v.seen?.size }) };
   if (v.phase !== "idle" || v.error) return { shown, edited };
   const n = count(v, d.fields), far = n.total ? `: ${n.done} of ${n.total} required fields are right` : "";
   return {

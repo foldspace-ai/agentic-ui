@@ -539,3 +539,103 @@ describe("FormCanvas.Card beside an open form", () => {
     expect(small({ labels: { open: "Öffnen" } }).button().textContent).toBe("Öffnen");
   });
 });
+
+const LANDS = ["Austria", "Belgium", "Canada", "Denmark", "Estonia", "Finland", "Germany", "Hungary", "Iceland", "Japan"].map((label) => ({ value: label.slice(0, 2).toLowerCase(), label }));
+const lands = (): FormCanvasData => ({
+  title: "T", values: { land: "ge" }, sections: [
+    { id: "a", title: "Company", fields: [{ id: "land", label: "Country", type: "select", required: true, options: LANDS }, { id: "size", label: "Size", type: "select", options: LANDS.slice(0, 8) }] },
+  ],
+});
+
+describe("FormCanvas: a choice with more than 8 options", () => {
+  const typeIn = (input: HTMLInputElement, text: string) => { input.focus(); input.value = text; input.dispatchEvent(new Event("input", { bubbles: true })); };
+  it("is a field to search in: the name shows, the value is handed over; 8 options stay a plain select", async () => {
+    const c = mount({ defaultData: lands() });
+    const input = c.control("land");
+    expect([input.getAttribute("role"), input.value, input.dataset.value, c.control("size").tagName]).toEqual(["combobox", "Germany", "ge", "SELECT"]);
+    expect(input.getAttribute("aria-label") ?? c.el.querySelector(`label[for="${input.id}"]`)!.textContent).toContain("Country");
+    typeIn(input, "fin");
+    const options = [...c.field("land").querySelectorAll<HTMLElement>("[role=option]")];
+    expect(options.map((o) => o.textContent)).toEqual(["Finland"]);
+    click(options[0]!);
+    await vi.advanceTimersByTimeAsync(700);
+    expect([c.control("land").value, c.changes.at(-1)!.data.values!.land]).toEqual(["Finland", "fi"]);
+  });
+
+  it("half a name is no choice; an emptied required one is missing; the agent's new value shows", async () => {
+    const c = mount({ defaultData: lands() });
+    typeIn(c.control("land"), "fin");
+    c.control("land").blur();
+    expect(c.control("land").value).toBe("Germany");
+    typeIn(c.control("land"), "");
+    c.control("land").blur();
+    c.submit();
+    expect(c.error("land")).toBe("Country is required");
+    const other = mount({ defaultData: lands() });
+    other.handle.update({ data: { ...lands(), values: { land: "ja" } } });
+    expect(other.control("land").value).toBe("Japan");
+  });
+});
+
+describe("FormCanvas: finding a field", () => {
+  const search = (c: ReturnType<typeof mount>, text: string) => { const x = c.q<HTMLInputElement>(".aui-form-canvas__search input"); x.value = text; x.dispatchEvent(new Event("input", { bubbles: true })); return x; };
+  const seen = (c: ReturnType<typeof mount>) => c.all("[data-field]").filter((f) => !f.closest("[hidden]")).map((f) => f.dataset.field);
+  const missing = (c: ReturnType<typeof mount>) => c.q<HTMLButtonElement>(".aui-form-canvas__onlyMissing");
+
+  it("the search leaves the fields with that text in their name, in every section; sections without one go, also from the buttons", () => {
+    const c = mount();
+    const all = seen(c).length;
+    const box = search(c, "TAX");
+    expect(box.getAttribute("aria-label")).toBe(`Find one of ${all} fields`);
+    expect(seen(c)).toEqual(["taxId"]);
+    expect(c.all(".aui-form-canvas__section").filter((s) => !s.hidden)).toHaveLength(1);
+    expect(c.all(".aui-form-canvas__nav li").filter((s) => !s.hidden)).toHaveLength(1);
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(c.control("taxId"));
+    search(c, "zzz");
+    expect(c.q(".aui-form-canvas__noMatch").textContent).toContain("No field is called “zzz”.");
+    click(c.q(".aui-form-canvas__noMatch button"));
+    expect(seen(c)).toHaveLength(all);
+  });
+
+  it("what is typed in a hidden field stays, and a submit brings a field with a problem back in sight", () => {
+    const c = mount();
+    c.type("taxId", "GB9");
+    search(c, "country");
+    expect(seen(c)).not.toContain("taxId");
+    c.submit();
+    expect(c.q<HTMLInputElement>(".aui-form-canvas__search input").value).toBe("");
+    expect(c.control("taxId").value).toBe("GB9");
+    expect(document.activeElement).toBe(c.control("remitEmail"));
+  });
+
+  it("only what is missing: the empty required fields and the wrong ones; one that is filled in now stays until the switch is used again", () => {
+    const c = mount();
+    c.type("contactEmail", "nope");
+    c.leave("contactEmail");
+    click(missing(c));
+    expect(missing(c).getAttribute("aria-checked")).toBe("true");
+    expect(seen(c).sort()).toEqual(["category", "contactEmail", "dataAccess", "remitEmail", "taxId"]);
+    c.type("taxId", "GB123");
+    c.leave("taxId");
+    expect(seen(c)).toContain("taxId");
+    click(missing(c));
+    expect(seen(c).length).toBeGreaterThan(5);
+    click(missing(c));
+    expect(seen(c)).not.toContain("taxId");
+    expect(c.handle.screen()).toMatchObject({ shown: { onlyMissing: true } });
+  });
+
+  it("nothing is missing: it says so, and shows every field again on a press", () => {
+    const c = mount().fill();
+    click(missing(c));
+    expect(c.q(".aui-form-canvas__noMatch").textContent).toContain("Nothing is missing.");
+    click(c.q(".aui-form-canvas__noMatch button"));
+    expect(missing(c).getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("a form of 8 fields or fewer has neither", () => {
+    const c = mount({ defaultData: lands() });
+    expect(c.el.querySelector(".aui-form-canvas__find")).toBeNull();
+  });
+});

@@ -126,7 +126,7 @@ function field(v: View, f: DraftField, i: number): HTMLElement {
     mark: f.drafted ? { edited, text: label(edited ? "edited" : "suggested"), title: edited ? label("editedTitle", { value: said || label("emptyValue") }) : label("suggestedTitle") } : null,
   };
   return f.type === "file" ? fileField(v, f, all, () => changed(v, f)) : formField(f, {
-    ...all, value, first: v.first[f.id]!, choose: label("choose"),
+    ...all, value, first: v.first[f.id]!, label, pick: (x) => { v.values[f.id] = x; changed(v, f); },
     on: { oninput: (e: Event) => onInput(v, f, e), onchange: f.type === "select" || f.type === "date" ? (e: Event) => onInput(v, f, e) : null, onkeydown: key ?? null,
       // The one the user is in stays open when the card gets narrow.
       onfocus: () => v.open.add(f.id), onblur: () => { if (v.ctx.size === "full" && !touched(v, f.id)) v.open.delete(f.id); } },

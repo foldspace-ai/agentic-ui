@@ -119,7 +119,7 @@ describe("what the user wrote, while there is no room", () => {
     el.dispatchEvent(new Event("input", { bubbles: true }));
   };
   // TableCanvas's half-typed cell is in table-canvas.test.ts.
-  const FIELDS = [["FormCanvas", "input:not([type=checkbox]):not([type=radio])"], ["ArticleCanvas", "[data-field=title]"], ["CodeCanvas", "textarea"], ["CustomCanvas", "input[data-item]:not([type=checkbox])"]] as const;
+  const FIELDS = [["FormCanvas", "[data-field] input:not([type=checkbox]):not([type=radio])"], ["ArticleCanvas", "[data-field=title]"], ["CodeCanvas", "textarea"], ["CustomCanvas", "input[data-item]:not([type=checkbox])"]] as const;
 
   it.each(FIELDS)("%s keeps it, shares it, and shows it again when there is room", (name, field) => {
     vi.useFakeTimers();
