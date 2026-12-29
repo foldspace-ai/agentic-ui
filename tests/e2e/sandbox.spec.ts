@@ -41,7 +41,7 @@ test.describe("every component's main action works in a sandbox=\"allow-scripts\
     const go = f.locator(".aui-confirm__confirm");
     await go.click();
     await expect(f.locator(".aui-confirm__error")).toContainText("Card declined");
-    expect(await events(page)).toEqual(["submit"]);
+    await expect.poll(() => events(page)).toEqual(["submit"]); // the frame's message comes a moment later
     await go.dblclick(); // busy while the app works: the second click does nothing
     await expect(f.locator(".aui-confirm__card")).toHaveAttribute("data-phase", "done");
     expect(await events(page)).toEqual(["submit", "submit", "submitted"]);
