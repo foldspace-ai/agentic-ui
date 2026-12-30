@@ -4,6 +4,8 @@ export const reportLabels = {
   eyebrow: "Report",
   /** Beside the period. {when}: data.updated. */
   updated: "Updated {when}",
+  /** The accessible name of the buttons for the periods. */
+  periods: "Period",
   /** The accessible name of the tabs to the sections. */
   sections: "Report sections",
   /** The headline numbers' section. */
@@ -36,6 +38,19 @@ export const reportLabels = {
   moreSeries: "and {count} more series",
   /** Under a table with more columns than it shows. {count} */
   moreColumns: "and {count} more columns",
+  /** The ways a column of the table can be sorted. Read out. */
+  highToLow: "high to low",
+  lowToHigh: "low to high",
+  aToZ: "A to Z",
+  zToA: "Z to A",
+  /** Read out after sorting. {column}, {order} */
+  sorted: "Sorted by {column}, {order}.",
+  /** Read out after going back to the data's order. */
+  unsorted: "Rows as listed.",
+  /** With table.csv: the button (table.csv.label wins), what is read out once the file is there, and what shows when it failed. {name} */
+  csv: "Download CSV",
+  csvDone: "{name} downloaded",
+  csvFailed: "The file couldn't be made. Try again.",
   /** The link to the rest of a table's rows. */
   seeAll: "See all",
   /** In a table, where a value is missing. */
@@ -81,7 +96,7 @@ export const reportLabels = {
 };
 
 export const reportParts = [
-  "page", "eyebrow", "title", "meta", "period", "updated", "summary", "link", "nav", "tab", "section", "heading",
+  "page", "eyebrow", "title", "meta", "period", "periods", "updated", "summary", "link", "nav", "tab", "section", "heading",
   "kpis", "kpi", "kpiLabel", "value", "delta", "vs", "sparkline", "chart", "chartTitle", "legend", "key", "plot",
-  "table", "row", "more", "insights", "insight", "insightTitle", "insightDetail", "foot",
+  "table", "sort", "row", "more", "csv", "insights", "insight", "insightTitle", "insightDetail", "foot",
 ] as const;

@@ -14,7 +14,12 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 
 /* The section buttons: a sticky strip on a narrow canvas, a sticky column on a wide one. */
 .aui-form-canvas__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.aui-form-canvas__nav { position: sticky; inset-block-start: 0; z-index: 2; margin: 0 -20px; padding: 8px 20px; background: var(--k-paper); border-block-end: 1px solid var(--k-divider); }
+.aui-form-canvas__side { position: sticky; inset-block-start: 0; z-index: 2; min-width: 0; margin: 0 -20px; padding: 8px 20px; background: var(--k-paper); border-block-end: 1px solid var(--k-divider); }
+.aui-form-canvas__find { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-block-end: 6px; }
+.aui-form-canvas__search { flex: 1 1 180px; min-width: 0; }
+.aui-form-canvas__onlyMissing.aui-toggle { flex: none; align-items: center; font-size: .93em; }
+.aui-form-canvas__noMatch { padding: 32px 16px; text-align: center; color: var(--k-text-2); }
+.aui-form-canvas__noMatch > p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .aui-form-canvas__nav ol { list-style: none; margin: 0; padding: 2px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .aui-form-canvas__nav ol::-webkit-scrollbar { display: none; }
 .aui-form-canvas__nav li { flex: none; }
@@ -38,10 +43,10 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 .aui-form-canvas__ring[data-state="optional"] { border: 1.5px dashed var(--k-border); }
 
 .aui-form-canvas__section {
-  container: aui-form-section / inline-size; scroll-margin-block-start: 72px;
+  container: aui-form-section / inline-size; scroll-margin-block-start: 116px;
   background: var(--k-paper); border: 1px solid var(--k-border); border-radius: var(--k-r-lg); box-shadow: var(--k-shadow); animation: aui-in .32s var(--k-ease) both;
 }
-.aui-form-canvas__section + .aui-form-canvas__section { margin-block-start: 16px; }
+.aui-form-canvas__section:not([hidden]) ~ .aui-form-canvas__section { margin-block-start: 16px; }
 .aui-form-canvas__sectionHead { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 0; }
 .aui-form-canvas__sectionIcon { width: 30px; height: 30px; }
 .aui-form-canvas__heading { flex: 1; min-width: 0; }
@@ -56,7 +61,7 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
 .aui-form-canvas__count[data-state="bad"] { background: color-mix(in srgb, var(--k-error) 11%, var(--k-paper)); color: color-mix(in srgb, var(--k-error) 80%, var(--k-text)); }
 .aui-form-canvas__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 14px; align-items: start; padding: 16px 18px 18px; }
 @container aui-form-section (min-width: 460px) { .aui-form-canvas__fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.aui-form-canvas__field { scroll-margin: 96px 0 120px; }
+.aui-form-canvas__field { scroll-margin: 140px 0 120px; }
 /* The agent just filled it in: it lights up once. */
 .aui-form-canvas__field[data-flash="a"] .aui-input { animation: aui-form-flash-a 1.4s var(--k-ease); }
 .aui-form-canvas__field[data-flash="b"] .aui-input { animation: aui-form-flash-b 1.4s var(--k-ease); }
@@ -105,7 +110,9 @@ aui-form-canvas, aui-form-canvas-card { display: block; width: 100%; width: -web
   .aui-form-canvas__wrap { padding: 32px 32px 40px; }
   .aui-form-canvas__footIn { padding: 14px 32px; }
   .aui-form-canvas__layout { grid-template-columns: 208px minmax(0, 1fr); gap: 32px; align-items: start; }
-  .aui-form-canvas__nav { inset-block-start: 24px; margin: 0; padding: 0; border: 0; background: none; }
+  .aui-form-canvas__side { inset-block-start: 24px; margin: 0; padding: 0; border: 0; background: none; }
+  .aui-form-canvas__find { flex-direction: column; align-items: stretch; margin-block-end: 12px; }
+  .aui-form-canvas__search { flex: none; }
   .aui-form-canvas__nav ol { flex-direction: column; gap: 2px; overflow: visible; padding: 0; }
   .aui-form-canvas__navItem { width: 100%; align-items: flex-start; padding: 8px 10px; white-space: normal; }
   .aui-form-canvas__navItem .aui-form-canvas__ring { margin-block-start: 1px; }

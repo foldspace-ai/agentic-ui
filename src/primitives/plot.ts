@@ -37,8 +37,8 @@ export interface Plot {
   live(): () => void;
 }
 
-/** What outlives a redraw, by the component's root. */
-interface Memory { id: string; off: Set<string>; at: number; w?: number; h?: number; font: string; r: number; tip?: [number, number]; pen?: CanvasRenderingContext2D | null }
+/** What outlives a redraw, by the component's root. at: the label the readout is on (-1: none). on: the series pointed at there; the others fade. */
+interface Memory { id: string; off: Set<string>; at: number; on?: string; w?: number; h?: number; font: string; r: number; tip?: [number, number]; pen?: CanvasRenderingContext2D | null }
 const memories = new WeakMap<object, Memory>();
 
 const MAX_LABELS = 366;
@@ -212,7 +212,7 @@ export function numbersTable(title: string, head: string[], rows: string[][]): H
 interface Spot { x: number; y: number; reach: number; top: number; bottom: number }
 
 /** The drawing at the size in memory. `spot`: where the readout's point is. */
-function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot?: Spot; indexAt(px: number): number } {
+function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot?: Spot; indexAt(px: number): number; seriesAt(i: number, px: number, py: number): string | undefined } {
   const { label, format } = ctx;
   const W = Math.max(120, m.w ?? (ctx.size === "compact" ? 330 : 640)), H = Math.max(80, m.h ?? d.height[ctx.size]);
   const n = d.labels.length, bar = d.type === "bar";
@@ -267,6 +267,14 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
 
   const at = m.at, on = at >= 0 && at < n;
   const dim = (i: number) => on && i !== at && "aui-plot__bar--dim";
+  const one = on && shown.length > 1 && shown.some((s) => s.name === m.on) ? m.on : undefined;
+  const seriesClass = (s: Series) => ["aui-plot__series", colorOf(s), one !== undefined && s.name !== one && "aui-plot__series--dim"];
+  /** The line within reach of the pointer. */
+  let seriesAt = (i: number, _px: number, py: number): string | undefined => {
+    const away = (s: Series) => (s.values[i] == null ? Infinity : Math.abs(Y(s.values[i]!) - py));
+    const near = [...shown].sort((a, b) => away(a) - away(b))[0];
+    return near && away(near) <= 24 ? near.name : undefined;
+  };
   let reach = 14;
   let marks: Child[];
   if (bar) {
@@ -275,8 +283,21 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
     const gap = ns > 1 ? Math.min(2, group * 0.05) : 0, bw = (group - gap * (ns - 1)) / ns, r = Math.min(m.r, bw / 2.5, 6);
     reach = group / 2 + 8;
     const zero = Y(Math.max(t0, Math.min(0, t1)));
+    /** The bar the pointer is on: its column at any height (a small one is hard to hit), or its part of a stack. */
+    seriesAt = (i, px, py) => {
+      const x = px - (X(i) - group / 2), c = d.plain ? null : cmp?.values[i];
+      if (x < -4 || x > group + 4) return undefined;
+      if (c != null && Math.abs(Y(c) - py) <= 5) return cmp!.name;
+      if (!stacked) return cols[Math.max(0, Math.min(ns - 1, Math.floor(x / (bw + gap))))]?.name;
+      let from = 0;
+      return cols.find((s) => {
+        const v = Math.max(0, s.values[i] ?? 0), hit = v > 0 && py <= Y(from) && py >= Y(from + v);
+        from += v;
+        return hit;
+      })?.name;
+    };
     const sums = d.labels.map(() => 0);
-    marks = cols.map((s, si) => h("g", { key: s.name, class: `aui-plot__series ${colorOf(s)}` }, d.labels.map((_, i) => {
+    marks = cols.map((s, si) => h("g", { key: s.name, class: seriesClass(s) }, d.labels.map((_, i) => {
       const v = s.values[i] ?? null, x = X(i) - group / 2;
       if (v === null) return null;
       let path: string;
@@ -289,7 +310,7 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
       return h("path", { key: i, class: ["aui-plot__bar", dim(i)], d: path, fill: fillOf(m.id, s), style: { "--i": i } });
     })));
     // The compare series: a dashed mark over each group, with paper around it to stay legible on the bars.
-    if (cmp && !d.plain) marks.push(h("g", { key: cmp.name, class: `aui-plot__series ${colorOf(cmp)}` }, cmp.values.map((v, i) => {
+    if (cmp && !d.plain) marks.push(h("g", { key: cmp.name, class: seriesClass(cmp) }, cmp.values.map((v, i) => {
       if (v === null) return null;
       const line = { x1: round(X(i) - group / 2 - 4), x2: round(X(i) + group / 2 + 4), y1: round(Y(v)), y2: round(Y(v)) };
       return [h("line", { class: "aui-plot__markbg", ...line }), h("line", { class: ["aui-plot__mark", dim(i)], ...line })];
@@ -301,7 +322,7 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
       const path = runs.map(d.plain ? straightPath : smoothPath), lead = s === main[0], here = on ? s.values[at] ?? null : null;
       // One value between two gaps has no line: a dot. The last value has its mark.
       const lone = runs.flatMap((r) => (r.length === 1 && (s.compare || r[0] !== end) ? r : []));
-      return h("g", { key: s.name, class: `aui-plot__series ${colorOf(s)}` },
+      return h("g", { key: s.name, class: seriesClass(s) },
         lead && n > 1 && h("path", { key: "area", class: "aui-plot__area", d: runs.map((r, i) => (r.length > 1 ? `${path[i]}L${round(r.at(-1)![0])} ${bottom}L${round(r[0]![0])} ${bottom}Z` : "")).join(""), fill: `url(#${m.id}-a)` }),
         h("path", { key: "line", class: ["aui-plot__line", s.compare ? "aui-plot__line--cmp" : "aui-plot__line--main"], d: path.join(""), pathLength: s.compare ? null : 1 }),
         n > 1 && lone.map(([x, y], i) => h("circle", { key: `lone${i}`, class: "aui-plot__lone", cx: round(x), cy: round(y), r: s.compare ? 1.75 : 2.5 })),
@@ -338,11 +359,11 @@ function draw(ctx: Ctx, d: PlotInput, m: Memory): { svg: Child; tip: Child; spot
     spot = { x: X(at), y: Y(now ?? main.find((s) => s.values[at] != null)?.values[at] ?? t0), reach, top, bottom };
     tip = h("div", { class: ["aui-plot__tip", m.tip && "aui-plot__tip--move"], "aria-hidden": "true", style: m.tip && { left: `${m.tip[0]}px`, top: `${m.tip[1]}px` } },
       h("strong", {}, d.labels[at]),
-      shown.map((s) => h("span", { class: "aui-plot__row" }, swatch(m.id, d, s, main.length > 1), h("span", { class: "aui-plot__name" }, s.name), h("b", { class: "aui-num" }, f(s.values[at]!)))),
+      shown.map((s) => h("span", { class: ["aui-plot__row", s.name === one && "aui-plot__row--on"] }, swatch(m.id, d, s, main.length > 1), d.series.length > 1 && h("span", { class: "aui-plot__name" }, s.name), h("b", { class: "aui-num" }, f(s.values[at]!)))),
       stacked && h("span", { class: "aui-plot__row aui-plot__row--total" }, h("span", { class: "aui-plot__name" }, label("total")), h("b", { class: "aui-num" }, f(now))),
       change != null && h("span", { class: "aui-plot__row" }, deltaPill(ctx, change, d.good !== false), h("span", { class: "aui-plot__name" }, label("vs", { name: cmp!.name }))));
   }
-  return { svg, tip, spot, indexAt: (px) => Math.max(0, Math.min(n - 1, bar ? Math.floor((px - left) / band) : Math.round(((px - left) / pw) * (n - 1)))) };
+  return { svg, tip, spot, seriesAt, indexAt: (px) => Math.max(0, Math.min(n - 1, bar ? Math.floor((px - left) / band) : Math.round(((px - left) / pw) * (n - 1)))) };
 }
 
 /** A plot of lines or bars: what to put in the card, and live() for after the patch. */
@@ -391,15 +412,19 @@ export function plot(ctx: Ctx, d: PlotInput): Plot {
     patch(box, ...inside());
     place();
   };
-  const show = (i: number) => {
-    if (i === memory.at) return;
+  const show = (i: number, series?: string) => {
+    if (i === memory.at && series === memory.on) return;
     memory.at = i;
+    memory.on = series;
     if (i < 0) memory.tip = undefined;
     paint();
   };
   const point = (e: Event) => {
     const r = box!.getBoundingClientRect();
-    if (r.width) show(drawn.indexAt((((e as PointerEvent).clientX - r.left) / r.width) * box!.clientWidth));
+    if (!r.width || !r.height) return;
+    const { clientX, clientY } = e as PointerEvent;
+    const x = ((clientX - r.left) / r.width) * box!.clientWidth, i = drawn.indexAt(x);
+    show(i, drawn.seriesAt(i, x, ((clientY - r.top) / r.height) * box!.clientHeight));
   };
 
   const legend = (): Child[] => {
@@ -432,11 +457,20 @@ export function plot(ctx: Ctx, d: PlotInput): Plot {
       onfocus: () => { if (box?.matches(":focus-visible")) show(n - 1); },
       onblur: () => show(-1),
       onkeydown: (e: Event) => {
-        const i = memory.at < 0 ? n - 1 : memory.at;
-        const to = { ArrowLeft: Math.max(0, i - 1), ArrowRight: Math.min(n - 1, i + 1), Home: 0, End: n - 1, Escape: -1 }[(e as KeyboardEvent).key];
+        const i = memory.at < 0 ? n - 1 : memory.at, { key } = e as KeyboardEvent;
+        // Up and down go through the series at that label. Past the first or the last one the page scrolls, as anywhere.
+        const step = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0, names = d.series.map((s) => s.name).filter((s) => !memory.off.has(s));
+        if (step) {
+          const next = names[names.indexOf(memory.on!) + step];
+          if (memory.at < 0 || names.length < 2 || (!next && memory.on === undefined)) return;
+          if (next || step < 0) e.preventDefault();
+          return show(memory.at, next);
+        }
+        const to = { ArrowLeft: Math.max(0, i - 1), ArrowRight: Math.min(n - 1, i + 1), Home: 0, End: n - 1, Escape: -1 }[key];
         if (to == null || (to < 0 && memory.at < 0)) return;
         e.preventDefault();
-        show(to);
+        if (to < 0) e.stopPropagation(); // only the readout goes, not what the chart is in
+        show(to, to < 0 ? undefined : memory.on);
       },
     }, inside()),
     table: numbersTable(d.title, [label("period"), ...d.series.map((s) => s.name)],

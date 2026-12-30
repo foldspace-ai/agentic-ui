@@ -1,4 +1,4 @@
-// CustomCanvas: a canvas drawn from simple blocks (headings, text, key values, checklists, callouts) the user and the agent
+// CustomCanvas: a canvas drawn from simple blocks (headings, text, key values, checklists, callouts, tables) the user and the agent
 // shape together, and CustomCanvas.Card, an optional box about it for the chat. The user ticks checklists and edits what is editable in
 // place: shared after a pause (core/draft.ts) and merged with what the app sends meanwhile.
 import { control } from "../../core/control.ts";
@@ -14,6 +14,7 @@ import type { Component, ComponentDef, RenderContext, ScreenState, TrackDoc } fr
 import { Badge } from "../../primitives/Badge.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
 import { ProgressBar } from "../../primitives/ProgressBar.ts";
+import { allRows, readRows, setCell } from "../../primitives/table-rows.ts";
 import { bone, skeletonLines } from "../../primitives/Skeleton.ts";
 import { CARD_TRACKS, cardScreen, drawCard, drawNarrow, narrowScreen, OPEN_EVENT } from "../../primitives/CanvasCard.ts";
 import { schema } from "./schema.gen.ts";
@@ -35,7 +36,7 @@ const TONE_ICON: Record<string, IconName> = { info: "info", success: "check", wa
 
 /** A row or a block as drawn. at: its place in the app's list, where the user's change is written. */
 interface Row { id: string; at: number; label: string; value: string; done: boolean; hint?: string }
-interface Block { id: string; at: number; type: CustomCanvasBlock["type"]; text: string; items: Row[]; tone: string; editable: boolean }
+interface Block { id: string; at: number; type: CustomCanvasBlock["type"]; text: string; items: Row[]; tone: string; editable: boolean; rows?: string[][]; header?: boolean }
 interface Model {
   canvasTitle?: string; eyebrow?: string; title: string; subtitle?: string; status?: Required<CustomCanvasStatus>;
   blocks: Block[]; buttons: CustomCanvasButton[]; footnote?: string;
@@ -64,9 +65,10 @@ function clean(raw: unknown): Model {
   const ids = new Set<string>();
   const blocks: Block[] = [];
   for (const [b, at] of entries(d.blocks, MAX)) {
-    const type = oneOf(b.type, ["heading", "text", "keyValue", "checklist", "callout"], "" as CustomCanvasBlock["type"]);
+    const type = oneOf(b.type, ["heading", "text", "keyValue", "checklist", "callout", "table"], "" as CustomCanvasBlock["type"]);
     const words = text(b.text) ?? "";
     const editable = b.editable === true;
+    const rows = type === "table" ? readRows(b.rows) : undefined;
     const rowIds = new Set<string>();
     const items = type === "keyValue" || type === "checklist"
       ? entries(b.items, MAX).filter(([x]) => text(x.label)).map(([x, i]): Row => ({
@@ -74,8 +76,8 @@ function clean(raw: unknown): Model {
       }))
       : [];
     // Nothing to show or to write in: not a block.
-    if (!type || (type === "keyValue" ? !items.length : type !== "checklist" && !words && !(type === "text" && editable))) continue;
-    blocks.push({ id: idOf(b.id, at, ids), at, type, text: words, items, tone: oneOf(b.tone, ["info", "success", "warning", "error"], "info"), editable });
+    if (!type || (rows ? !rows.length : type === "keyValue" ? !items.length : type !== "checklist" && !words && !(type === "text" && editable))) continue;
+    blocks.push({ id: idOf(b.id, at, ids), at, type, text: words, items, tone: oneOf(b.tone, ["info", "success", "warning", "error"], "info"), editable, ...(rows && { rows, header: b.header !== false }) });
   }
   const status = d.status as Partial<CustomCanvasStatus> | undefined;
   const statusLabel = status && typeof status === "object" ? text(status.label) : undefined;
@@ -153,6 +155,7 @@ function outgoing(v: View): CustomCanvasData {
     if (same(b, old)) return;
     const next = { ...blocks[b.at]! };
     if (b.text !== old.text) next.text = b.text;
+    if (b.rows && !same(b.rows, old.rows)) next.rows = allRows(b.rows, next.rows);
     b.items.forEach((row, j) => {
       const before = old.items[j]!;
       if (same(row, before)) return;
@@ -177,6 +180,7 @@ function send(v: View): void {
   if (!v.gone) paint(v);
 }
 
+const sameSize = (...tables: (string[][] | undefined)[]) => tables.every((t) => t?.length === tables[0]!.length && t[0]!.length === tables[0]![0]!.length);
 /** `next` with what the user has on top of `base`: what the app changed wins, except in the field they are writing in. */
 function merge(v: View, base: Model, mine: Model, next: Model, mark: boolean): Model {
   const byId = <T extends { id: string }>(list: T[] | undefined) => new Map((list ?? []).map((x) => [x.id, x]));
@@ -195,6 +199,8 @@ function merge(v: View, base: Model, mine: Model, next: Model, mark: boolean): M
       return {
         ...b,
         text: pick(keyOf(b.id), old.text, my.text, b.text),
+        // A table of another size is another table: only one as large keeps what the user wrote.
+        ...(b.rows && { rows: sameSize(b.rows, old.rows, my.rows) ? b.rows.map((row, r) => row.map((x, c) => pick(keyOf(b.id, `${r}:${c}`), old.rows![r]![c]!, my.rows![r]![c]!, x))) : b.rows }),
         items: b.items.map((r) => {
           const o = oldRows.get(r.id), m = myRows.get(r.id);
           return o && m ? { ...r, value: pick(keyOf(b.id, r.id), o.value, m.value, r.value), done: r.done === o.done ? m.done : r.done } : r;
@@ -236,6 +242,7 @@ function changed(v: View, target: EventTarget | null): void {
   const tick = el.type === "checkbox";
   const done = (el as HTMLInputElement).checked;
   const now: Block = item == null ? { ...block, text: el.value }
+    : block.rows ? { ...block, rows: setCell(block.rows, item, el.value) }
     : { ...block, items: block.items.map((r) => (r.id !== item ? r : tick ? { ...r, done } : { ...r, value: el.value })) };
   v.draft.model = { ...v.draft.model, blocks: v.draft.model.blocks.map((b) => (b === block ? now : b)) };
   if (!tick) v.typing = keyOf(id, item);
@@ -311,12 +318,25 @@ const callout = (ctx: Ctx, b: Block) => h("div", { key: "body", class: ctx.part(
 /** The rows of a keyValue block, as text. */
 const value = (ctx: Ctx, r: Row) => r.value || h("span", { class: "aui-custom__unset" }, ctx.label("notSet"));
 
+/** A table; editable, every cell under the header row is a field. */
+function table(v: View, b: Block, i: number): HTMLElement {
+  const { ctx: { part, label, format: { number } }, draft: { model: { blocks } } } = v, rows = b.rows!, above = blocks[i - 1];
+  const name = above?.type === "heading" ? above.text : label("table"), columnOf = (c: number) => (b.header && rows[0]![c]) || label("column", number(c + 1));
+  const row = (cells: string[], r: number, tag: "th" | "td") => h("tr", { key: r }, cells.map((x, c) => h(tag, { key: c, class: part("cell"), ...(tag === "th" && { scope: "col" }) }, b.editable && tag === "td"
+    ? h("input", { ...control("input", "block", b.id, `${r}:${c}`), class: part("input"), type: "text", value: x, "data-block": b.id, "data-item": `${r}:${c}`, autocomplete: "off", "aria-label": label("cell", columnOf(c), number(r + 1)) })
+    : x)));
+  // Many columns scroll in their own box; without a field in it the keyboard needs the box itself.
+  return h("div", { key: "body", class: "aui-custom__tablebox", ...(!b.editable && rows[0]!.length > 6 && { tabindex: 0, role: "region", "aria-label": name }) }, h("table", { class: part("table"), "aria-label": name },
+    b.header && h("thead", {}, row(rows[0]!, 0, "th")), h("tbody", {}, rows.map((x, r) => (b.header && !r ? null : row(x, r, "td"))))));
+}
+
 function body(v: View, b: Block, i: number): Child {
   const { ctx, draft } = v;
   const { part, label } = ctx;
   const id = (row: Row) => `${v.id}-${i}-${row.at}`;
   if (b.type === "heading") return h("h3", { key: "body", class: part("heading") }, b.text);
   if (b.type === "callout") return callout(ctx, b);
+  if (b.rows) return table(v, b, i);
   if (b.type === "text") {
     if (!b.editable) return h("p", { key: "body", class: part("text") }, b.text);
     const above = draft.model.blocks[i - 1];
@@ -351,7 +371,7 @@ function page(v: View): HTMLElement {
   const title = `${v.id}-t`;
   const shared = same(d, base);
   // Nothing in it takes the focus: the keyboard scrolls the canvas itself.
-  const still = !d.blocks.some((b) => b.type === "checklist" ? b.items.length : b.editable && (b.type === "text" || b.type === "keyValue"));
+  const still = !d.blocks.some((b) => b.type === "checklist" ? b.items.length : b.editable && (b.type === "text" || b.type === "keyValue" || b.type === "table"));
   return h("div", { class: part("page") },
     h("div", { class: part("main"), ...(still && { tabindex: 0, role: "region", "aria-labelledby": title }) },
       h("article", {
@@ -429,6 +449,7 @@ function paint(v: View): void {
     const rows = new Map<string, string | Row>();
     for (const b of draft.model.blocks) {
       rows.set(keyOf(b.id), b.text);
+      b.rows?.forEach((row, r) => row.forEach((x, c) => rows.set(keyOf(b.id, `${r}:${c}`), x)));
       for (const r of b.items) rows.set(keyOf(b.id, r.id), r);
     }
     ctx.root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FIELDS).forEach((el) => {
@@ -463,6 +484,10 @@ function describe(ctx: Ctx): Partial<ScreenState> {
     const was = v.given.blocks.find((x) => x.id === b.id);
     if (!was) continue;
     if (b.text !== was.text) edited[b.id] = { from: was.text, to: b.text };
+    b.rows?.forEach((row, r) => row.forEach((x, c) => {
+      const old = was.rows?.[r]?.[c];
+      if (old !== undefined && x !== old) edited[`${b.id}.${r + 1}:${c + 1}`] = { from: old, to: x };
+    }));
     for (const r of b.items) {
       const old = was.items.find((x) => x.id === r.id);
       if (old && r.value !== old.value) edited[`${b.id}.${r.id}`] = { from: old.value, to: r.value };
@@ -486,7 +511,7 @@ const TRACKS: Record<string, TrackDoc> = {
   left: { doc: "The canvas was removed.", ends: true },
 };
 
-const WHEN_TO_USE = "None of the typed canvases fits: a plan, a brief, a runbook or a review shaped together from headings, text, key values, checklists and callouts. Your action's prompt must say what the agent may change.";
+const WHEN_TO_USE = "None of the typed canvases fits: a plan, a brief, a runbook or a review shaped together from headings, text, key values, checklists, callouts and tables. Your action's prompt must say what the agent may change.";
 const WHEN_NOT_TO_USE = "The content is a form, a table, an article, code or a report: use that canvas, whose type tells the agent how to behave. A one-off answer (a chat card).";
 
 /** CustomCanvas.Card: the box for a chat that has none of its own. */

@@ -18,6 +18,7 @@ const ICONS = {
   clock: "M12 6v6l4 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",
   message: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   undo: "M3 7v6h6 M21 17a9 9 0 0 0-15-6.7L3 13",
+  redo: "M21 7v6h-6 M3 17a9 9 0 0 1 15-6.7L21 13",
   expand: "M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7",
   user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8",
@@ -49,6 +50,7 @@ const ICONS = {
   inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z",
   bold: "M6 4h8a4 4 0 0 1 0 8H6z M6 12h9a4 4 0 0 1 0 8H6z",
   italic: "M19 4h-9 M14 20H5 M15 4 9 20",
+  image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21",
   heading: "M6 4v16 M18 4v16 M6 12h12",
   quote: "M3 21c3 0 7-1 7-8V5c0-1.3-.8-2-2-2H4c-1.3 0-2 .7-2 2v6c0 1.3.7 2 2 2h3 M15 21c3 0 7-1 7-8V5c0-1.3-.8-2-2-2h-4c-1.3 0-2 .7-2 2v6c0 1.3.7 2 2 2h3",
   bars: "M12 20V10 M18 20V4 M6 20v-4",
@@ -58,13 +60,14 @@ const ICONS = {
   zap: "M13 2 3 14h9l-1 8 10-12h-9z",
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   upload: "M12 16V4 M7 9l5-5 5 5 M4 20h16",
+  copy: "M9 9h11v11H9z M5 15H4V4h11v1",
   download: "M12 4v12 M7 11l5 5 5-5 M4 20h16",
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
 /** Icons that point along the reading direction: they flip in right-to-left layouts. */
-const DIRECTIONAL = new Set<string>(["chevron", "left", "right", "arrowRight", "arrowLeft", "up", "down", "undo"]);
+const DIRECTIONAL = new Set<string>(["chevron", "left", "right", "arrowRight", "arrowLeft", "up", "down", "undo", "redo"]);
 
 export const ICON_NAMES = /* @__PURE__ */ Object.keys(ICONS) as IconName[];
 

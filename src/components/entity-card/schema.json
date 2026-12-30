@@ -155,6 +155,10 @@
         "wide": {
           "type": "boolean",
           "description": "The whole row of the two-column grid."
+        },
+        "copyable": {
+          "type": "boolean",
+          "description": "A button beside the value copies it (an id, an email, an address): a number without its format."
         }
       },
       "required": [
@@ -205,6 +209,7 @@
         "clock",
         "message",
         "undo",
+        "redo",
         "expand",
         "user",
         "users",
@@ -236,6 +241,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -245,6 +251,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },

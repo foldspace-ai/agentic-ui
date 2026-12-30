@@ -11,6 +11,7 @@ import { uid } from "../../core/ids.ts";
 import { stateBlock } from "../../core/state.ts";
 import { motionOff } from "../../core/theme.ts";
 import type { Component, ComponentDef, RenderContext, ScreenState, TrackDoc } from "../../core/types.ts";
+import { copyButton } from "../../primitives/copy-button.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { check, diffLines, lineAt, toLines, tokenize, type Problem } from "./code.ts";
@@ -592,6 +593,7 @@ function page(v: View): HTMLElement {
         h("h2", { class: part("title") }, d.title),
         d.intro && h("p", { class: part("intro") }, d.intro)),
       h("div", { class: part("actions") },
+        copyButton({ className: part("copy"), control: ["copy"], text: () => v.draft.model.code, onCopy: () => ctx.track("copied"), label: label("copy"), copied: label("copied"), failed: label("copyFailed") }),
         typeof ctx.props.onSave === "function" && h("button", { ...control("commit", "save"), key: "save", class: `aui-btn aui-btn--ghost ${part("save")}`, type: "button", "aria-busy": v.saving === "saving" ? "true" : null, onclick: () => save(v) },
           v.saving === "saving" ? spinner() : v.saving && Icon("check", 14), label(v.saving ?? "save")),
         h("button", {
@@ -697,6 +699,7 @@ const TRACKS: Record<string, TrackDoc> = {
   ran: { doc: "The code ran (onRun resolved).", perAttempt: true },
   run_failed: { doc: "A run failed (onRun threw or rejected).", perAttempt: true },
   saved: { doc: "The code was saved (onSave resolved).", perAttempt: true },
+  copied: { doc: "The user copied the code. The code is never sent.", perAttempt: true },
   save_failed: { doc: "A save failed (onSave threw or rejected).", perAttempt: true },
   left: { doc: "The canvas was removed.", ends: true },
 };

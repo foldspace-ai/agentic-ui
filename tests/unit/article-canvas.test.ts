@@ -145,7 +145,7 @@ describe("ArticleCanvas draws the article", () => {
     const { el, handle } = mount({ data: { title: "", blocks: [] } });
     expect(ids(el)).toEqual(["b1"]);
     expect(block(el, "b1").childNodes).toHaveLength(0);
-    expect(block(el, "b1").getAttribute("data-placeholder")).toBe("Write, or type ## for a heading, - for a list");
+    expect(block(el, "b1").getAttribute("data-placeholder")).toBe("Write, or type / for a heading, a list, an image or a table");
     expect(q(el, ".aui-article__body").hasAttribute("data-blank")).toBe(true);
     expect([field(el, "title").placeholder, field(el, "subtitle").placeholder]).toEqual(["Untitled", "Add a one-line summary"]);
     expect(el.querySelector(".aui-article__publish, .aui-article__outline, .aui-article__tags, .aui-article__breadcrumb, .aui-avatar")).toBeNull();
@@ -339,15 +339,20 @@ describe("the toolbar", () => {
   const select_ = (el: Element) => q<HTMLSelectElement>(el, ".aui-article__type");
   const tools = (el: Element) => [...el.querySelectorAll<HTMLButtonElement>(".aui-article__tool")].map((b) => !b.disabled);
 
-  it("is off until the user is in a block; bold is off in a heading and italic in a quote, which are so already", () => {
+  it("isn't there until the user is in a block, nor in the title; bold is off in a heading and italic in a quote, which are so already", () => {
     const { el } = article({ id: "a", type: "p", text: "One" }, { id: "b", type: "h2", text: "Two" }, { id: "c", type: "quote", text: "Three" });
-    expect([select_(el).disabled, tools(el)]).toEqual([true, [false, false, false]]);
+    const hidden = () => q(el, ".aui-article__toolbar").hasAttribute("data-off"); // the stylesheet hides what is in it, and keeps its room
+    expect(hidden()).toBe(true);
     for (const [id, on] of [["a", [true, true, true]], ["b", [false, true, true]], ["c", [true, false, true]]] as const) {
       select(block(el, id), 1);
+      expect(hidden(), id).toBe(false);
       expect([select_(el).disabled, select_(el).value, tools(el)], id).toEqual([false, { a: "p", b: "h2", c: "quote" }[id], on]);
     }
-    field(el, "title").focus();
-    expect([select_(el).disabled, tools(el)]).toEqual([true, [false, false, false]]);
+    for (const name of ["title", "subtitle"] as const) {
+      select(block(el, "a"), 1);
+      field(el, name).focus();
+      expect(hidden(), name).toBe(true);
+    }
   });
 
   it("the type: the same words as a list and back, the caret where it was", () => {
@@ -387,6 +392,65 @@ describe("the toolbar", () => {
     expect(document.activeElement).toBe(block(el, ids(el)[10]!));
     click(q(el, ".aui-article__add"));
     expect(ids(el)).toHaveLength(11);
+  });
+});
+
+describe("the menu beside the selected words", () => {
+  const menu = (el: Element) => el.querySelector<HTMLElement>(".aui-article__menu");
+  const names = (el: Element) => [...menu(el)!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+  const words = (el: Element, id: string, from: number, to: number) => { select(block(el, id), from, to); document.dispatchEvent(new Event("selectionchange")); };
+
+  it("shows Bold, Italic and Link once words are selected, not with only a caret; a heading has no Bold, a quote no Italic", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" }, { id: "b", type: "h2", text: "Two" }, { id: "c", type: "quote", text: "Three" });
+    words(el, "a", 2, 2);
+    expect(menu(el)).toBeNull();
+    words(el, "a", 0, 3);
+    expect([names(el), menu(el)!.getAttribute("role"), menu(el)!.getAttribute("aria-label")]).toEqual([["Bold", "Italic", "Link"], "toolbar", "Format the selected words"]);
+    expect(menu(el)!.closest(".aui-article__block")!.contains(block(el, "a"))).toBe(true); // Tab goes from the text into it
+    words(el, "b", 0, 2);
+    expect(names(el)).toEqual(["Italic", "Link"]);
+    words(el, "c", 0, 2);
+    expect(names(el)).toEqual(["Bold", "Link"]);
+    expect(el.querySelectorAll(".aui-article__menu")).toHaveLength(1);
+    words(el, "c", 1, 1);
+    expect(menu(el)).toBeNull();
+  });
+
+  it("Escape closes it and keeps the words selected; it is back with other words; the title never has it", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    words(el, "a", 0, 3);
+    expect(press(block(el, "a"), "Escape")).toBe(true);
+    document.dispatchEvent(new Event("selectionchange"));
+    expect([menu(el), caretIn(block(el, "a"))]).toEqual([null, [0, 3]]);
+    words(el, "a", 4, 7);
+    menu(el)!.querySelector("button")!.focus();
+    press(document.activeElement!, "Escape");
+    expect([menu(el), document.activeElement === block(el, "a"), caretIn(block(el, "a"))]).toEqual([null, true, [4, 7]]);
+    words(el, "a", 0, 3);
+    field(el, "title").focus();
+    field(el, "title").select();
+    document.dispatchEvent(new Event("selectionchange"));
+    expect(menu(el)).toBeNull();
+  });
+
+  it("its buttons do what the toolbar's do; Link opens the same box", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    words(el, "a", 0, 3);
+    click(menu(el)!.querySelectorAll("button")[2]!);
+    expect([menu(el), q(el, '[role="dialog"]').getAttribute("aria-label")]).toEqual([null, "Add link"]);
+  });
+
+  it("goes when the focus leaves the article, and waits until the pointer is up", () => {
+    const { el } = article({ id: "a", type: "p", text: "One two" });
+    const out = document.body.appendChild(document.createElement("button"));
+    words(el, "a", 0, 3);
+    out.focus();
+    expect(menu(el)).toBeNull();
+    block(el, "a").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    words(el, "a", 0, 5);
+    expect(menu(el)).toBeNull();
+    document.dispatchEvent(new Event("pointerup"));
+    expect(menu(el)).not.toBeNull();
   });
 });
 
@@ -569,5 +633,189 @@ describe("states, labels, data and flow events", () => {
     handle.destroy();
     expect(seen.map((d) => [d.event, d.step].filter(Boolean).join(" "))).toEqual(["shown", "edited intro", "edited title", "published", "left"]);
     expect(JSON.stringify(seen)).not.toContain("secret");
+  });
+});
+
+// ---------- images, tables and the "/" menu ----------
+
+const wrap = (el: Element, type: string) => q(el, `.aui-article__block[data-type="${type}"]`);
+const cell = (el: Element, r: number, c: number) => q(el, `[data-cell="${r}:${c}"]`);
+const named = (el: Element, name: string) => [...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!;
+const cells = (el: Element) => [...el.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("[data-cell]")].map((x) => x.textContent));
+const lastBlocks = (f: ReturnType<typeof mount>["onDataChange"]) => (vi.advanceTimersByTime(700), last(f).data.blocks);
+
+describe("an image", () => {
+  const image = { id: "i", type: "image", url: "https://a.test/x.png", alt: "The export button" };
+
+  it("shows with its description, which the user can change; an address that isn't safe isn't used", () => {
+    const { el, onDataChange } = article(image, { id: "bad", type: "image", url: "javascript:alert(1)" });
+    const [good, bad] = [...el.querySelectorAll('.aui-article__block[data-type="image"]')];
+    expect([q(good!, "img").getAttribute("src"), q(good!, "img").getAttribute("alt")]).toEqual(["https://a.test/x.png", "The export button"]);
+    expect(bad!.querySelector("img")).toBeNull();
+    const alt = q<HTMLInputElement>(good!, "[data-alt]");
+    expect(alt.labels![0]!.textContent).toBe("Description");
+    alt.focus();
+    alt.value = "Where to export";
+    input(alt);
+    expect(lastBlocks(onDataChange)).toEqual([{ ...image, alt: "Where to export" }, { id: "bad", type: "image", url: "javascript:alert(1)" }]);
+    expect(validate("ArticleCanvas", last(onDataChange).data)).toEqual([]);
+  });
+
+  it("without an address it asks for one: a full one or a path of the app", () => {
+    const { el, onDataChange } = article({ id: "i", type: "image" });
+    expect(el.querySelector(".aui-drop")).toBeNull(); // no onUpload: there is nowhere to send a file
+    const address = q<HTMLInputElement>(el, "[data-image-url]");
+    address.value = "data:text/html,x";
+    click(named(el, "Add"));
+    expect([address.getAttribute("aria-invalid"), el.querySelector("img")]).toEqual(["true", null]);
+    address.value = "/files/a.png";
+    press(address, "Enter");
+    expect(q(el, "img").getAttribute("src")).toBe("/files/a.png");
+    expect(lastBlocks(onDataChange)).toEqual([{ id: "i", type: "image", url: "/files/a.png", alt: "" }]);
+  });
+
+  it("onUpload sends the file and gives its address; one without an address, or a failure, can be tried again", async () => {
+    const answers: ((x: unknown) => void)[] = [], onUpload = vi.fn((_: File, how: { progress(n: number): void; signal: AbortSignal }) => (how.progress(0.5), new Promise((ok) => { answers.push(ok); })));
+    const { el, onDataChange } = mount({ defaultData: { title: "T", blocks: [{ id: "i", type: "image" }] } as ArticleCanvasData, onUpload: onUpload as never, onPublish: () => {} });
+    const choose = q<HTMLInputElement>(el, "input[type=file]");
+    expect(choose.accept).toBe("image/*");
+    Object.defineProperty(choose, "files", { configurable: true, value: [new File(["x"], "a.png", { type: "image/png" })] });
+    choose.dispatchEvent(new Event("change", { bubbles: true }));
+    expect([q(el, "[role=progressbar]").getAttribute("aria-valuenow"), publishButton(el).disabled]).toEqual(["50", true]);
+    answers[0]!({ id: "x" });
+    await settle();
+    expect(q(el, ".aui-drop__note").textContent).toBe("The upload gave no address for the image.");
+    click(named(el, "Try a.png again"));
+    answers[1]!({ url: "https://cdn.test/a.png" });
+    await settle();
+    expect(q(el, "img").getAttribute("src")).toBe("https://cdn.test/a.png");
+    expect([el.querySelector(".aui-drop"), publishButton(el).disabled]).toEqual([null, false]);
+    expect(lastBlocks(onDataChange)).toEqual([{ id: "i", type: "image", url: "https://cdn.test/a.png", alt: "" }]);
+  });
+
+  it("removing it, or the canvas, stops its upload", () => {
+    const signals: AbortSignal[] = [], onUpload = (_: File, how: { signal: AbortSignal }) => (signals.push(how.signal), new Promise<never>(() => {}));
+    const { el, handle } = mount({ defaultData: { title: "T", blocks: [{ id: "i", type: "image" }, { id: "j", type: "image" }] } as ArticleCanvasData, onUpload });
+    for (const choose of el.querySelectorAll("input[type=file]")) {
+      Object.defineProperty(choose, "files", { configurable: true, value: [new File(["x"], "a.png", { type: "image/png" })] });
+      choose.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    click(named(el, "Remove the image"));
+    expect(signals.map((s) => s.aborted)).toEqual([true, false]);
+    handle.destroy();
+    expect(signals.map((s) => s.aborted)).toEqual([true, true]);
+  });
+});
+
+describe("a table", () => {
+  const table = { id: "t", type: "table", rows: [["Plan", "Price"], ["Pro", "**$20**"], ["Team", 40]] };
+
+  it("has a header row and cells with the same formatting as a text", () => {
+    const { el, onDataChange } = article(table);
+    expect(cells(el)).toEqual([["Plan", "Price"], ["Pro", "$20"], ["Team", "40"]]);
+    expect([el.querySelectorAll("th[scope=col]").length, cell(el, 1, 1).querySelector("strong")!.textContent]).toEqual([2, "$20"]);
+    expect([cell(el, 1, 1).getAttribute("role"), cell(el, 1, 1).getAttribute("aria-label")]).toEqual(["textbox", "Price, row 2"]);
+    write(cell(el, 1, 0), "Pro ", tag("b", "plus"));
+    expect(lastBlocks(onDataChange)).toEqual([{ ...table, rows: [["Plan", "Price"], ["Pro **plus**", "**$20**"], ["Team", "40"]] }]);
+    expect(validate("ArticleCanvas", last(onDataChange).data)).toEqual([]);
+  });
+
+  it("rows and columns are added after the cell the user is in and removed where they are; the last ones stay", () => {
+    const { el, onDataChange } = article(table);
+    cell(el, 1, 0).focus();
+    document.dispatchEvent(new Event("selectionchange"));
+    click(named(el, "Add row"));
+    expect(cells(el)).toEqual([["Plan", "Price"], ["Pro", "$20"], ["", ""], ["Team", "40"]]);
+    expect(spoken(el)).toBe("Row 3 added.");
+    click(named(el, "Remove row"));
+    expect(cells(el)).toEqual([["Plan", "Price"], ["Pro", "$20"], ["Team", "40"]]);
+    cell(el, 0, 0).focus();
+    document.dispatchEvent(new Event("selectionchange"));
+    click(named(el, "Add column"));
+    expect(cells(el)[0]).toEqual(["Plan", "", "Price"]);
+    click(named(el, "Remove column"));
+    click(named(el, "Remove column"));
+    expect(cells(el)).toEqual([["Plan"], ["Pro"], ["Team"]]);
+    expect(named(el, "Remove column").disabled).toBe(true);
+    click(named(el, "Header row"));
+    expect([el.querySelectorAll("th").length, named(el, "Header row").getAttribute("aria-pressed")]).toEqual([0, "false"]);
+    expect(lastBlocks(onDataChange)).toEqual([{ id: "t", type: "table", header: false, rows: [["Plan"], ["Pro"], ["Team"]] }]);
+    click(named(el, "Remove the table"));
+    expect(lastBlocks(onDataChange).map((b) => b.type)).toEqual(["p"]);
+  });
+
+  it("Enter goes to the cell below, and makes a row under the last one; backspace doesn't join a text to a table", () => {
+    const { el } = article(table, { id: "p", type: "p", text: "" });
+    select(cell(el, 1, 1), 0);
+    expect(press(cell(el, 1, 1), "Enter")).toBe(true);
+    expect(document.activeElement).toBe(cell(el, 2, 1));
+    press(cell(el, 2, 1), "Enter");
+    expect([cells(el).length, document.activeElement === cell(el, 3, 1)]).toEqual([4, true]);
+    select(block(el, "p"), 0);
+    press(block(el, "p"), "Backspace");
+    expect([el.querySelector('[data-edit="p"]'), document.activeElement === cell(el, 3, 1)]).toEqual([null, true]);
+  });
+
+  it("bad rows are made even; what the app changes elsewhere leaves the cell the user writes in; past 100 rows they stay in the data", () => {
+    const { el } = article({ id: "t", type: "table", rows: [["a"], null, ["b", "c", {}]] });
+    expect(cells(el)).toEqual([["a", "", ""], ["b", "c", ""]]);
+    const long = { id: "t", type: "table", rows: Array.from({ length: 103 }, (_, i) => [`r${i}`]) };
+    const b = article(long);
+    expect(cells(b.el)).toHaveLength(100);
+    write(cell(b.el, 0, 0), "first");
+    const out = lastBlocks(b.onDataChange)[0]! as { rows: string[][] };
+    expect([out.rows.length, out.rows[0], out.rows[102]]).toEqual([103, ["first"], ["r102"]]);
+  });
+});
+
+describe('the "/" menu', () => {
+  const options = (el: Element) => [...el.querySelectorAll("[role=option]")].map((o) => o.textContent);
+  const blank = () => { const m = article({ id: "a", type: "p", text: "One" }, { id: "b", type: "p", text: "" }); write(block(m.el, "b"), "/"); return m; };
+
+  it("opens on an empty line with every kind of block, and what is typed after it narrows it", () => {
+    const { el } = blank(), edit = block(el, "b");
+    expect(options(el)).toEqual(["Text", "Heading", "Subheading", "Bulleted list", "Numbered list", "Quote", "Callout", "Image", "Table"]);
+    const list = q(el, "[role=listbox]");
+    expect([edit.getAttribute("aria-controls"), edit.getAttribute("aria-activedescendant")]).toEqual([list.id, q(el, "[role=option]").id]);
+    write(edit, "/li");
+    expect(options(el)).toEqual(["Bulleted list", "Numbered list"]);
+    press(edit, "ArrowDown");
+    expect(q(el, "[aria-selected=true]").textContent).toBe("Numbered list");
+    press(edit, "Enter");
+    expect([el.querySelector("[role=listbox]"), !!block(el, "b").querySelector("ol"), textOf(block(el, "b"))]).toEqual([null, true, ""]);
+  });
+
+  it("not in a line with words; Escape closes it and leaves what was typed", () => {
+    const { el } = blank();
+    write(block(el, "a"), "One/");
+    expect(el.querySelector("[role=listbox]")).toBeNull();
+    write(block(el, "b"), "");
+    write(block(el, "b"), "/");
+    expect(press(block(el, "b"), "Escape")).toBe(true);
+    write(block(el, "b"), "/x");
+    expect([el.querySelector("[role=listbox]"), textOf(block(el, "b"))]).toEqual([null, "/x"]);
+  });
+
+  it("a table comes with its cells and a line after it to go on; an image asks for its address", () => {
+    const { el, onDataChange } = blank();
+    write(block(el, "b"), "/tab");
+    click(q(el, "[role=option]"));
+    expect(cells(el)).toEqual([["", "", ""], ["", "", ""], ["", "", ""]]);
+    expect(document.activeElement).toBe(cell(el, 0, 0));
+    expect(lastBlocks(onDataChange).map((b) => b.type)).toEqual(["p", "table", "p"]);
+    const other = blank().el;
+    write(block(other, "b"), "/im");
+    press(block(other, "b"), "Enter");
+    expect(document.activeElement).toBe(q(other, "[data-image-url]"));
+    expect(wrap(other, "image")).not.toBeNull();
+  });
+
+  it("nothing found says so, and leaving the line closes it", () => {
+    const { el } = blank();
+    write(block(el, "b"), "/zzz");
+    expect(q(el, ".aui-article__slash").textContent).toBe("No block like that");
+    write(block(el, "b"), "/");
+    field(el, "title").focus();
+    expect(el.querySelector(".aui-article__slash")).toBeNull();
   });
 });

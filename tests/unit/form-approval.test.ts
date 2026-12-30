@@ -605,3 +605,21 @@ describe("FormApproval: what the agent is told", () => {
     expect(mount({ answer: { approved: false } }).handle.screen()).toEqual({ component: "FormApproval", phase: "cancelled", text: 'The user cancelled "New deal".' });
   });
 });
+
+describe("FormApproval: a choice with more than 8 options", () => {
+  const LANDS = ["Austria", "Belgium", "Canada", "Denmark", "Estonia", "Finland", "Germany", "Hungary", "Iceland", "Japan"].map((label) => ({ value: label.slice(0, 2).toLowerCase(), label }));
+  it("is a field to search in; the answer has the option's value", async () => {
+    const onSubmit = vi.fn();
+    const el = document.body.appendChild(document.createElement("div"));
+    FormApproval.mount(el, { data: { title: "T", fields: [{ id: "land", label: "Country", type: "select", required: true, options: LANDS }] }, theme: { motion: "none" }, locale: "en-US", onSubmit });
+    const input = el.querySelector<HTMLInputElement>("[data-field=land] input")!;
+    expect(input.getAttribute("role")).toBe("combobox");
+    input.focus();
+    input.value = "jap";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(onSubmit).not.toHaveBeenCalled(); // Enter took the option, it didn't send the form
+    el.querySelector<HTMLButtonElement>(".aui-form__submit")!.click();
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ land: "ja" });
+  });
+});

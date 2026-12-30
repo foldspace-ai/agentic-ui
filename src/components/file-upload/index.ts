@@ -13,9 +13,11 @@ import { drawReceipt } from "../../primitives/draw-receipt.ts";
 import { FileDrop, type FileRow } from "../../primitives/FileDrop.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { Pages, keepPageHeight, pagesOf } from "../../primitives/Pages.ts";
+import { ProgressBar } from "../../primitives/ProgressBar.ts";
+import { sizes } from "../../primitives/size-text.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
-import { createUploads, uploadHint, uploadRows, type UploadedFile, type Uploads, type UploadWord } from "../../primitives/upload.ts";
+import { createUploads, uploadHint, uploadRows, uploadTotal, type UploadedFile, type Uploads, type UploadWord } from "../../primitives/upload.ts";
 import { schema } from "./schema.gen.ts";
 import { fileUploadLabels, fileUploadParts } from "./labels.ts";
 import type { FileUploadData, FileUploadProps, FileUploadResult } from "./types.ts";
@@ -118,6 +120,7 @@ function paint(v: View): void {
   });
   const ready = usable(v), total = rows.filter((x) => x.status !== "failed").length, unusable = items.length - total;
   const onWay = total - ready.length;
+  const far = onWay > 0 && total > 1 ? uploadTotal(items.filter((x) => !v.refused[x.ref ?? ""])) : null;
   const all = ctx.size === "full";
 
   const submit = () => {
@@ -182,6 +185,11 @@ function paint(v: View): void {
       // How far the files are, on its own line from the start: the two buttons under it never move.
       h("div", { class: part("state") },
         h("span", { class: part("status"), role: "status" }, status),
+        // One file says it on its own row. Not in the status, which would read out every step.
+        far && [
+          h("span", { key: "total", class: `aui-num ${part("total")}` }, label("total", sizes(far.bytes, locale, far.part))),
+          ProgressBar({ className: part("progress"), label: label("totalName"), value: Math.round(far.part * 100), valueText: `${Math.round(far.part * 100)}%` }),
+        ],
         onWay > 1 && !off && h("button", {
           ...control("input", "stop-all"),
           class: `aui-btn aui-btn--link ${part("stop")}`, type: "button",

@@ -11,7 +11,7 @@ test("keyboard: Tab reaches each link and the arrows; Enter turns the page and t
   const data = await example(page);
   await open(page, "Timeline", { size: "compact", data: { ...data, visible: 5 } }, { on: ["onEventClick", "onLinkClick"], returns: false });
   const next = page.locator(".aui-pager__next"), events = page.locator(".aui-timeline__event");
-  for (const target of [page.locator(".aui-timeline__email--open"), page.locator(".aui-timeline__open"), page.locator(".aui-pager__turn").first(), next]) {
+  for (const target of [page.locator(".aui-timeline__filter select"), page.locator(".aui-timeline__email--open"), page.locator(".aui-timeline__open"), page.locator(".aui-pager__turn").first(), next]) {
     await page.keyboard.press(tabKey(browserName));
     await expect(target).toBeFocused();
     expect(await ring(page)).toBe(true);

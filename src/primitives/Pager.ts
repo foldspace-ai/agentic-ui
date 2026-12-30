@@ -23,6 +23,8 @@ export interface PagerProps {
   onPage?(page: number): void;
   /** The next page is loading: no other can be asked for. */
   busy?: boolean;
+  /** Between the range and the arrows: one small control for the list. */
+  middle?: Child;
   locale?: string;
   labels?: Words<typeof PAGER_LABELS>;
   className?: string;
@@ -53,6 +55,7 @@ export function Pager(props: PagerProps): HTMLElement {
     const from = format.number((page - 1) * size + 1), to = format.number(Math.min(total, page * size));
     return [
       h("span", { class: "aui-pager__range aui-num", role: "status" }, total > 0 && word("range", { from, to, total: format.number(total) })),
+      props.middle,
       pages > 1 && h("span", { class: "aui-pager__turns" }, turn(-1, "previous"), turn(1, "next")),
     ];
   };

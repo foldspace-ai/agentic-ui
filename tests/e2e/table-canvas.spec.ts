@@ -18,12 +18,12 @@ test("Tab goes into the table once and out of it; the arrows keep the cell in si
   await open(page, { ...TABLE, props: "{ size: 'full' }" });
   await page.locator("#before").focus();
   const stops: string[] = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await page.keyboard.press(tab);
     stops.push(await page.evaluate(() => { const el = document.activeElement!; return el.closest("table") ? "grid" : el.id || (el.getAttribute("class") ?? "").split("__").pop()!; }));
     if (stops.at(-1) === "after") break;
   }
-  expect(stops).toEqual(["filter", "filter", "grid", "submit", "after"]);
+  expect(stops).toEqual(["input", "filter", "filter", "grid", "submit", "after"]);
   await cell(page, "c1", 1).click();
   for (const key of ["ArrowRight", "ArrowRight", "ArrowRight", "PageDown", "PageDown", "ArrowLeft", "ArrowLeft", "PageUp", "ArrowUp", "ControlOrMeta+End", "ControlOrMeta+Home"]) {
     await page.keyboard.press(key);
@@ -124,6 +124,45 @@ test("partly done: only the failed rows show, one is fixed with the keyboard, an
   await footer.getByRole("button", { name: "Try these 2 again" }).press("Enter");
   await expect(page.locator(".aui-table-canvas__finished h2")).toBeFocused();
   expect(await page.evaluate("calls[1].rows.map((r) => [r.id, r.email])")).toEqual([["c4", "hiro2@pinecrest.example"], ["c8", "priya@meridian.example"]]);
+});
+
+test("search in 5,000 rows is quick; undo and redo from the keyboard go to the cell on its page", async ({ page }) => {
+  const big = "{ title: 'T', columns: Array.from({ length: 7 }, (_, i) => ({ id: 'k' + i, label: 'K' + i })), rows: Array.from({ length: 5000 }, (_, r) => ({ id: 'r' + r, ...Object.fromEntries(Array.from({ length: 7 }, (_, i) => ['k' + i, r + '-' + i])) })) }";
+  await open(page, { name: "TableCanvas", data: big, height: 700 });
+  const slowest = await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>(".aui-table-canvas__search input")!;
+    let most = 0;
+    for (const words of ["4", "49", "499", "4999", "499", "49", "4", ""]) {
+      input.value = words;
+      const from = performance.now();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      most = Math.max(most, performance.now() - from);
+    }
+    return most;
+  });
+  expect(slowest).toBeLessThan(400);
+  const box = page.getByRole("searchbox"), rows = page.locator("tr[data-row]");
+  await box.click();
+  await page.keyboard.type("4321-2");
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator(".aui-table-canvas__found")).toHaveText("1 of 5,000");
+  expect(await issues(page)).toEqual([]);
+  await cell(page, "r4321", 2).click();
+  await page.keyboard.type("changed");
+  await page.keyboard.press("Enter");
+  await expect(cell(page, "r4321", 2)).toHaveText("changed");
+  await box.focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".aui-pager__range")).toHaveText("4,301–4,350 of 5,000");
+  await cell(page, "r4305", 1).click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  await expect(page.locator(".aui-pager__range")).toHaveText("1–50 of 5,000");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(cell(page, "r4321", 2)).toBeFocused();
+  await expect(cell(page, "r4321", 2)).toHaveText("4321-1");
+  expect(await whole(page)).toBe(true);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(cell(page, "r4321", 2)).toHaveText("changed");
 });
 
 test("200 rows of 12 columns: a cell opens and takes what is typed without a wait the user feels", async ({ page }) => {

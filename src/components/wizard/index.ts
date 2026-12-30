@@ -12,7 +12,7 @@ import { renderState } from "../../core/state.ts";
 import type { RenderContext } from "../../core/types.ts";
 import {
   adopt, answers, cleanFields, cleanValue, controlOf, display, editsOf, editWords, errorLine, formField, isBad, onEnter, otherErrors, problem, put, str, syncFields, take,
-  toldValues, toolFields, toolProblems, trackedValue, typedValue,
+  toldValues, toolFields, toolProblems, touched, trackedValue, typedValue,
   type Answers, type Control, type Field, type FieldValue,
 } from "../../primitives/form-fields.ts";
 import { fileField, stopFiles, uploading, type HeldFiles } from "../../primitives/file-field.ts";
@@ -38,6 +38,8 @@ interface View extends Asking<Ctx, WizardResult>, Answers {
   at: number;
   /** The user came from the review to change something: Next goes back there. */
   fromReview: boolean;
+  /** The optional steps the user skipped: nothing in them is checked or sent. A change in one takes it up again. */
+  skipped: Set<string>;
   /** The way the last step came in; undefined before the first move, which has nothing to slide from. */
   back?: boolean;
   /** Read out: how many fields need attention. */
@@ -64,8 +66,8 @@ function clean(raw: unknown) {
   const r = d.receipt && typeof d.receipt === "object" ? d.receipt : {};
   const ids = new Set<string>(), fieldIds = new Set<string>();
   const steps = (Array.isArray(d.steps) ? d.steps : []).slice(0, MAX_STEPS).filter((s) => str(s?.id) && str(s.title) && !ids.has(s.id) && ids.add(s.id)).map((s) => ({
-    id: s.id, title: s.title, description: str(s.description), cut: over(s.fields, MAX_FIELDS),
-    fields: cleanFields(s.fields, TYPES, MAX_FIELDS, fieldIds).map((f) => ({ ...f, given: given(f), mono: f.raw.mono === true })),
+    id: s.id, title: s.title, description: str(s.description), optional: s.optional === true, cut: over(s.fields, MAX_FIELDS),
+    fields: cleanFields(s.fields, TYPES, MAX_FIELDS, fieldIds).map((f) => ({ ...f, given: given(f), mono: f.raw.mono === true, step: s.id })),
   }));
   return {
     title: str(d.title) ?? "",
@@ -116,8 +118,9 @@ function matches(pattern: unknown, value: string): boolean {
   try { return new RegExp(`^(?:${pattern})$`).test(value); } catch { return true; }
 }
 
-function wrong(v: View, f: Field): string | null {
+function wrong(v: View, f: StepField): string | null {
   const { label } = v.ctx;
+  if (v.skipped.has(f.step)) return null;
   const value = now(v, f);
   if (typeof value === "boolean") return null;
   if (typeof value !== "string") return f.required && !value.length ? label("chooseOne") : null;
@@ -132,7 +135,8 @@ const typed = (v: View, f: Field) => { const x = now(v, f); return typeof x === 
 const valuesOf = (v: View, fields: Field[]): WizardValues => Object.fromEntries(fields.map((f) => [f.id, typed(v, f)]));
 const tracked = (values: WizardValues) => Object.fromEntries(Object.entries(values).map(([id, x]) => [id, trackedValue(x)]));
 
-function changed(v: View, f: Field): void {
+function changed(v: View, f: StepField): void {
+  v.skipped.delete(f.step);
   delete v.fields[f.id];
   if (v.shown.has(f.id) && !wrong(v, f)) v.shown.delete(f.id);
   v.said = "";
@@ -176,21 +180,36 @@ function answered(v: View): void {
   paint(v);
 }
 
+/** From a finished or skipped step: to the next one, or back to the review. */
+function onward(v: View, d: Clean): void {
+  const next = v.fromReview ? refused(v, d, v.at + 1) : v.at + 1;
+  go(v, d, next < 0 ? d.steps.length : next);
+}
+
+/** Leaves an optional step out. What the user typed in it stays, for when they come back. */
+function onSkip(v: View, e: MouseEvent): void {
+  if (v.phase !== "idle" || e.detail > 1) return;
+  const d = clean(v.ctx.data), step = d.steps[v.at]!;
+  v.skipped.add(step.id);
+  for (const f of step.fields) { v.shown.delete(f.id); delete v.fields[f.id]; }
+  v.ctx.track("step_skipped", { step: step.id, stepIndex: v.at });
+  onward(v, d);
+}
+
 /** The main button, and Enter in a one-line field. Never a form submission: a sandboxed frame blocks those. */
 function onNext(v: View, e?: MouseEvent): void {
   if (v.phase !== "idle" || (e && e.detail > 1)) return; // a double-click's second click would skip a step, or submit
   const d = clean(v.ctx.data);
   if (v.at < d.steps.length) {
     const step = d.steps[v.at]!, at = v.at;
+    v.skipped.delete(step.id);
     if (!check(v, d, at, true)) return;
     v.ctx.track("step_done", { step: step.id, stepIndex: at, values: tracked(valuesOf(v, step.fields)) });
-    if (!v.fromReview) return go(v, d, at + 1);
-    const next = refused(v, d, at + 1);
-    return go(v, d, next < 0 ? d.steps.length : next);
+    return onward(v, d);
   }
   // The review: every step again, the app may have changed one since.
   for (let i = 0; i < d.steps.length; i++) if (!check(v, d, i)) { v.fromReview = true; return paint(v); }
-  const values = valuesOf(v, d.fields);
+  const values = valuesOf(v, d.fields.filter((f) => !v.skipped.has(f.step)));
   v.saved = values;
   v.ctx.track("submitted", { values: tracked(values) });
   settle(v, "submit", () => answered(v), { approved: true, values } satisfies WizardResult);
@@ -251,7 +270,7 @@ function field(v: View, f: StepField, id: string): HTMLElement {
   if (f.type === "file") return fileField(v, f, { id, part, disabled: v.phase !== "idle", error, told: !own }, () => changed(v, f));
   const onInput = (e: Event) => { take(v, f.id, e.currentTarget as Control); changed(v, f); };
   return formField(f, {
-    id, value: value as string, first: v.first[f.id]!, part, choose: label("choose"), disabled: v.phase !== "idle", error, told: !own, mono: f.mono,
+    id, value: value as string, first: v.first[f.id]!, part, label, pick: (x) => { v.values[f.id] = x; changed(v, f); }, disabled: v.phase !== "idle", error, told: !own, mono: f.mono,
     on: { oninput: onInput, onchange: f.type === "select" ? onInput : null, onkeydown: onEnter(f, () => onNext(v)) ?? null },
   });
 }
@@ -272,12 +291,12 @@ const list = (v: View, fields: Field[]): HTMLElement =>
   }));
 const more = (v: View, count: number): Child => count > 0 && h("p", { class: "aui-more__rest" }, v.ctx.label("notShown", { count: v.ctx.format.number(count) }));
 
-function panel(v: View, i: number, key: string, title: string, text: string | undefined, body: Child): HTMLElement {
+function panel(v: View, i: number, key: string, title: string, text: string | undefined, body: Child, mark?: Child): HTMLElement {
   const { part } = v.ctx;
   const active = i === v.at;
   // The hidden ones keep their place (and what was typed) but nobody can reach them: visibility: hidden in styles.css.
   return h("div", { key, class: part("step"), role: "group", "aria-labelledby": `${v.id}-s${i}`, "data-active": String(active), "aria-hidden": active ? null : "true" },
-    h("h4", { class: part("stepTitle"), id: `${v.id}-s${i}`, tabindex: "-1" }, title),
+    h("h4", { class: part("stepTitle"), id: `${v.id}-s${i}`, tabindex: "-1" }, title), mark,
     text && h("p", { class: part("stepDescription") }, text),
     body);
 }
@@ -301,7 +320,7 @@ function card(v: View, d: Clean): HTMLElement {
       h("span", { class: part("bar") }, Array.from({ length: last + 1 }, (_, i) => h("span", { class: part("seg"), "data-state": i < v.at ? "done" : i === v.at ? "current" : "todo" })))),
     h("div", { class: part("stage"), "data-height": v.ctx.props.stepHeight === "own" ? "own" : null, "data-dir": v.back === undefined ? null : v.back ? "back" : "on" },
       d.steps.map((s, i) => panel(v, i, `s-${s.id}`, s.title, s.description,
-        h("div", { class: part("fields") }, s.fields.map((f, j) => field(v, f, `${v.id}-${i}-${j}-${f.id.replace(/[^\w-]/g, "_")}`)), more(v, s.cut)))),
+        h("div", { class: part("fields") }, s.fields.map((f, j) => field(v, f, `${v.id}-${i}-${j}-${f.id.replace(/[^\w-]/g, "_")}`)), more(v, s.cut)), s.optional && h("span", { class: part("optional") }, label("optional")))),
       panel(v, last, "review", d.reviewTitle ?? label("review"), d.reviewText ?? label("reviewText"),
         h("div", { class: part("review") }, d.steps.map((s, i) => h("section", { key: s.id, class: part("group"), "aria-labelledby": `${v.id}-g${i}` },
           h("div", { class: "aui-wizard__ghead" },
@@ -310,11 +329,12 @@ function card(v: View, d: Clean): HTMLElement {
               ...control("input", "edit", s.id), class: `aui-btn aui-btn--link ${part("edit")}`, type: "button", disabled: !idle, "aria-label": label("editStep", { step: s.title }),
               onclick: () => { v.fromReview = true; go(v, clean(v.ctx.data), i); },
             }, Icon("pencil", 12), label("edit"))),
-          list(v, s.fields))), more(v, d.cut)))),
+          v.skipped.has(s.id) ? h("p", { class: part("skipped") }, label("skipped")) : list(v, s.fields))), more(v, d.cut)))),
     errorBox(v), otherErrors(v.fields, d.fields),
     h("span", { class: `aui-sr ${part("live")}`, "aria-live": "polite" }, v.said),
     h("div", { class: `aui-formbar ${part("actions")}` },
       v.at > 0 && h("button", { ...control("input", "back"), key: "back", class: `aui-btn aui-btn--ghost ${part("back")}`, type: "button", disabled: !idle, onclick: () => go(v, clean(v.ctx.data), v.at - 1) }, Icon("arrowLeft", 16), label("back")),
+      d.steps[v.at]?.optional && h("button", { ...control("input", "skip"), key: "skip", class: `aui-btn aui-btn--ghost ${part("skip")}`, type: "button", disabled: !idle, onclick: (e: MouseEvent) => onSkip(v, e) }, label("skip")),
       h("button", {
         ...(review ? control("commit", "submit") : control("input", "next")), key: review ? "submit" : "next", class: `aui-btn aui-btn--primary ${part(review ? "submit" : "next")}`, type: "button", disabled: !idle || !last, "aria-busy": busy ? "true" : null, onclick: (e: MouseEvent) => onNext(v, e),
       }, busy ? [Spinner(), d.busyLabel ?? label("busy")] : review ? [Icon("check", 16), d.submitLabel ?? label("submit")] : [label(v.fromReview ? "toReview" : "next"), Icon("arrowRight", 16)])));
@@ -328,7 +348,7 @@ function settled(v: View, d: Clean, phase: "done" | "cancelled"): Child {
   const values = raw && typeof raw === "object" ? raw : undefined;
   // A sensitive value never stays in the chat, not even when the app lists its field.
   const open = d.fields.filter((f) => !f.sensitive), shown = d.doneFields ? d.doneFields.flatMap((id) => open.filter((f) => f.id === id)) : open.slice(0, 3);
-  const said = values && shown.map((f) => words(v.ctx, f, values[f.id])).filter(Boolean).join(" · ");
+  const said = values && shown.filter((f) => f.id in values).map((f) => words(v.ctx, f, values[f.id])).filter(Boolean).join(" · ");
   const text = v.message ?? ((d.doneFields && said) || d.doneSubtitle || said || (v.answered ? undefined : label("receiptSubtitle"))); // a saved one may be long ago
   return doneLine(
     h("p", { class: `aui-receipt__title ${part("title")}` }, d.doneTitle ?? label("receiptTitle")),
@@ -360,9 +380,11 @@ function tool(v: View): Tool {
       put(v.ctx.root, v, f, value);
       changed(v, f);
     },
-    send: { wrong: () => toolProblems(d.fields, (f) => wrong(v, f)), press: () => onNext(v) },
+    send: { wrong: () => toolProblems(d.fields, (f) => wrong(v, f as StepField)), press: () => onNext(v) },
     // To the review, or to the first step that still needs the user. The focus stays where it is.
     filled() {
+      // An optional step the agent left alone, and that isn't right as it is, is skipped.
+      for (const s of d.steps) if (s.optional && !s.fields.some((f) => touched(v, f.id)) && s.fields.some((f) => wrong(v, f))) v.skipped.add(s.id);
       const left = d.steps.findIndex((s) => s.fields.some((f) => wrong(v, f))), at = left < 0 ? d.steps.length : left;
       Object.assign(v, { back: at < v.at, at, step: d.steps[at]?.id ?? null, fromReview: left >= 0 });
       paint(v);
@@ -420,6 +442,7 @@ export const Wizard = /* @__PURE__ */ defineComponent<WizardData, WizardResult, 
   tracks: {
     shown: { doc: "The card was first shown with its first step." },
     step_done: { doc: "The user finished a step (Next, with everything in it right). step: its id; values: what it holds, without the fields marked sensitive; of files only how many.", perStep: true },
+    step_skipped: { doc: "The user skipped an optional step. step: its id.", perStep: true },
     submitted: { doc: "The user confirmed the review. values: every answer, without the fields marked sensitive; of files only how many. msSinceShown is the time they took.", perAttempt: true, ends: true },
     failed: { doc: "The save didn't go through (onSubmit threw or was rejected); the review stays open. The reason is never sent.", perAttempt: true },
     unconfirmed: UNCONFIRMED_TRACK,
@@ -449,7 +472,7 @@ export const Wizard = /* @__PURE__ */ defineComponent<WizardData, WizardResult, 
   render(ctx) {
     let v = views.get(ctx.root);
     if (!v) {
-      v = { ...asking(ctx, uid("aui-wizard")), ...answers(), step: undefined, at: 0, fromReview: false, back: undefined, said: "", files: new Map() };
+      v = { ...asking(ctx, uid("aui-wizard")), ...answers(), step: undefined, at: 0, fromReview: false, skipped: new Set(), back: undefined, said: "", files: new Map() };
       v.answered = !!savedPhase(ctx.props.answer);
       views.set(ctx.root, v);
     }

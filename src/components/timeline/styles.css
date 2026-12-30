@@ -73,3 +73,6 @@ aui-timeline { display: block; width: 100%; width: -webkit-fill-available; width
   .aui-timeline__what { flex-basis: 100%; }
   .aui-timeline__time { width: 100%; text-align: start; }
 }
+/* One kind of event: a small choice at the end of the title row. */
+.aui-timeline__filter { flex: none; max-width: 100%; }
+.aui-timeline__filter > select { width: auto; max-width: 100%; }

@@ -11,6 +11,23 @@ export const tableCanvasLabels = {
   rows: "rows",
   /** The name of the filter buttons. */
   show: "Show",
+  /** The search box, beside the title: its name, and what shows while it is empty. {count}, {noun} */
+  search: "Search {count} {noun}",
+  /** Beside the search, and read out: how many rows it left. {found}, {total} */
+  found: "{found} of {total}",
+  /** In place of the rows when none has the text. {noun}, {term} */
+  noMatch: "No {noun} match “{term}”",
+  /** The button that empties the search. */
+  clearSearch: "Clear the search",
+  /** Takes back the user's last change of a cell. */
+  undo: "Undo",
+  /** Makes it again. */
+  redo: "Redo",
+  /** The tooltip of those two. {action}, {keys} */
+  withKeys: "{action} ({keys})",
+  /** Read out after them; the cell itself is read next. {column}, {row} */
+  undone: "Undone: {column}, row {row}",
+  redone: "Redone: {column}, row {row}",
   /** The filter: every row. */
   all: "All",
   /** The filter: rows with a wrong cell. */
@@ -199,7 +216,7 @@ export const tableCanvasLabels = {
 };
 
 export const tableCanvasParts = [
-  "page", "top", "eyebrow", "title", "intro", "toolbar", "filters", "filter", "filterCount", "review", "selection", "exclude", "include", "clear",
+  "page", "top", "eyebrow", "title", "intro", "search", "found", "undo", "redo", "toolbar", "filters", "filter", "filterCount", "review", "selection", "exclude", "include", "clear",
   "cellbar", "revert", "scroll", "grid", "pages", "pager", "sort", "check", "status", "cell", "value", "editor", "tip", "none",
   "footer", "error", "summary", "shared", "meter", "submit", "live",
   "finished", "finishedTitle", "finishedText", "actions", "link", "finish",

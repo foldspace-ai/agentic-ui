@@ -80,6 +80,7 @@
         "clock",
         "message",
         "undo",
+        "redo",
         "expand",
         "user",
         "users",
@@ -111,6 +112,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -120,6 +122,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },

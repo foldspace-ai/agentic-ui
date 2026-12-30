@@ -83,6 +83,7 @@
         "clock",
         "message",
         "undo",
+        "redo",
         "expand",
         "user",
         "users",
@@ -114,6 +115,7 @@
         "inbox",
         "bold",
         "italic",
+        "image",
         "heading",
         "quote",
         "bars",
@@ -123,6 +125,7 @@
         "zap",
         "eye",
         "upload",
+        "copy",
         "download"
       ]
     },
@@ -135,11 +138,11 @@
         },
         "type": {
           "$ref": "#/definitions/ArticleCanvasBlockType",
-          "description": "p (paragraph), h2 (heading), h3 (subheading), ul or ol (lists), quote or callout."
+          "description": "p (paragraph), h2 (heading), h3 (subheading), ul or ol (lists), quote, callout, image or table."
         },
         "text": {
           "type": "string",
-          "description": "The text of every type but lists. Inline markdown: **bold**, *italic*, `code`, [label](https://…)."
+          "description": "The text of every type but lists, images and tables. Inline markdown: **bold**, *italic*, `code`, [label](https://…)."
         },
         "items": {
           "type": "array",
@@ -148,13 +151,36 @@
           },
           "description": "ul and ol: the items, each with the same inline markdown, up to 100; more are not shown.",
           "maxItems": 100
+        },
+        "url": {
+          "type": "string",
+          "description": "image: its address, https://… or a path in your app (/…). Missing: the canvas asks the user for the image."
+        },
+        "alt": {
+          "type": "string",
+          "description": "image: what it shows, for people who can't see it."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "table: its rows, each a list of cells with the same inline markdown, up to 100 rows; more are not shown (and stay in the data).",
+          "maxItems": 100
+        },
+        "header": {
+          "type": "boolean",
+          "description": "table: the first row names the columns. Default true."
         }
       },
       "required": [
         "id",
         "type"
       ],
-      "description": "One piece of the article: a paragraph, a heading, a list, a quote or a callout."
+      "description": "One piece of the article: a paragraph, a heading, a list, a quote, a callout, an image or a table."
     },
     "ArticleCanvasBlockType": {
       "type": "string",
@@ -165,7 +191,9 @@
         "ul",
         "ol",
         "quote",
-        "callout"
+        "callout",
+        "image",
+        "table"
       ]
     }
   }

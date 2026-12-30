@@ -4,10 +4,24 @@ aui-table-canvas, aui-table-canvas-card { display: block; width: 100%; width: -w
 aui-table-canvas { height: 100%; }
 .aui-table-canvas:not([data-size="compact"]) { --row: max(40px, var(--k-target)); --small: max(28px, calc(var(--k-target) * 2 - 44px)); height: 100%; display: flex; flex-direction: column; }
 .aui-table-canvas__page { flex: 1; min-height: 440px; display: flex; flex-direction: column; background: var(--k-paper); }
-.aui-table-canvas__top { flex: none; padding: 14px 20px 10px; }
+.aui-table-canvas__top { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; padding: 14px 20px 10px; }
+.aui-table-canvas__heading, .aui-table-canvas__state > .aui-table-canvas__top { min-width: 0; }
+.aui-table-canvas__heading { flex: 1 1 280px; }
+.aui-table-canvas__state > .aui-table-canvas__top { display: block; }
 .aui-table-canvas__eyebrow { gap: 4px; background: var(--k-tint); color: var(--k-primary-text); }
-.aui-table-canvas__top > .aui-table-canvas__title { margin: 8px 0 2px; font-size: 1.25em; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.aui-table-canvas__top .aui-table-canvas__title { margin: 8px 0 2px; font-size: 1.25em; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
 .aui-table-canvas__intro { margin: 0; color: var(--k-text-2); font-size: .93em; max-width: 64ch; overflow-wrap: anywhere; }
+
+/* Beside the title, or under it where there is no room: the search, Undo and Redo */
+.aui-table-canvas__tools { flex: 0 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.aui-table-canvas__search { flex: 0 1 240px; min-width: 120px; }
+.aui-table-canvas__found { flex: none; margin-inline-end: 4px; font-size: .86em; color: var(--k-text-2); }
+:is(.aui-table-canvas__undo, .aui-table-canvas__redo) {
+  appearance: none; flex: none; display: grid; place-items: center; width: max(32px, var(--k-target)); height: max(32px, var(--k-target)); padding: 0; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
+  background: var(--k-paper); color: var(--k-text); cursor: pointer;
+}
+:is(.aui-table-canvas__undo, .aui-table-canvas__redo):hover:not(:disabled) { background: var(--k-hover); }
+:is(.aui-table-canvas__undo, .aui-table-canvas__redo):disabled { opacity: .45; cursor: default; }
 
 /* Toolbar: the filters, the agent's edits, the selection */
 .aui-table-canvas__toolbar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 0 20px 10px; min-height: 42px; }

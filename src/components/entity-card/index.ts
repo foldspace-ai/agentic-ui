@@ -7,6 +7,7 @@ import { renderState } from "../../core/state.ts";
 import type { RenderContext, ScreenState } from "../../core/types.ts";
 import { Badge } from "../../primitives/Badge.ts";
 import { Card } from "../../primitives/Card.ts";
+import { copyButton } from "../../primitives/copy-button.ts";
 import { Icon } from "../../primitives/Icon.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { schema } from "./schema.gen.ts";
@@ -50,6 +51,10 @@ function field(ctx: Ctx, f: Partial<EntityField>, wide: boolean, at: number): HT
     h("dt", { class: part("label") }, str(f.icon) && Icon(f.icon!, 13), label),
     h("dd", { class: part("value") },
       h("span", { class: "aui-num" }, href ? h("a", { ...control("leave", "field", at, "link"), href, ...linkTarget(href), onclick: onClick(ctx, { label, href }) }, value) : value),
+      f.copyable === true && copyButton({
+        className: part("copy"), control: ["field", at, "copy"], text: () => String(f.value), onCopy: () => ctx.track("copied"),
+        label: ctx.label("copy", { field: label }), copied: ctx.label("copied"), failed: ctx.label("copyFailed"),
+      }),
       str(f.hint) && h("span", { class: part("hint") }, f.hint),
       pct !== undefined && h("span", {
         class: part("meter"), role: "meter", "data-tone": toneOf(f.tone, "primary"),
@@ -129,6 +134,7 @@ export const EntityCard = /* @__PURE__ */ defineComponent<EntityCardData, never,
   tracks: {
     shown: { doc: "The record was first shown." },
     link_clicked: { doc: "The user clicked a footer link or a field's link (also when your onLinkClick handles it)." },
+    copied: { doc: "The user copied a value. Which one is never sent." },
   },
   reports: [{ from: "onReady", means: "displayed", result: "The record was shown; the agent has nothing to wait for." }],
   describe,

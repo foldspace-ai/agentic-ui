@@ -14,6 +14,8 @@ aui-file-upload { display: block; width: 100%; width: -webkit-fill-available; wi
 /* One row, always: Cancel and the main button. What the files are doing is on the line above. */
 .aui-file-upload__actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-block-start: 8px; }
 .aui-file-upload__state { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: max(24px, var(--k-target) - 12px); margin-block-start: 10px; }
+.aui-file-upload__total { flex: none; font-size: .96em; color: var(--k-text-2); }
+.aui-file-upload__progress { flex: 1 1 40px; max-width: 96px; height: 4px; }
 .aui-file-upload__status { flex: 1 1 auto; min-width: 0; font-size: .96em; color: var(--k-text-2); font-variant-numeric: tabular-nums; }
 .aui-file-upload__stop { flex: none; }
 .aui-file-upload__files .aui-pager { padding-inline: 0; }

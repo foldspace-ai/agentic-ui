@@ -60,9 +60,10 @@ aui-comparison { display: block; width: 100%; width: -webkit-fill-available; wid
 .aui-compare__note { margin: 0; font-size: .96em; line-height: 1.45; color: var(--k-text-2); overflow-wrap: anywhere; }
 .aui-compare__note b { font-weight: 600; color: var(--k-text); }
 .aui-compare__tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+.aui-pages__pager .aui-compare__tools { flex-wrap: nowrap; min-width: 0; line-height: 1.25; }
 .aui-compare__switch {
   appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: max(28px, var(--k-target) * 3 - 88px); margin: 0; margin-inline-start: -2px; padding: 0 3px 0 1px;
-  border: 1px solid transparent; border-radius: var(--k-r); background: none; font: inherit; font-weight: 500; color: var(--k-text); cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--k-r); background: none; font: inherit; font-weight: 500; color: var(--k-text); text-align: start; cursor: pointer;
 }
 .aui-compare__track {
   position: relative; flex: none; width: 30px; height: 18px; border: 1px solid transparent; border-radius: calc(var(--k-r) * 100);

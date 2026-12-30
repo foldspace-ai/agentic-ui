@@ -555,3 +555,20 @@ describe("states, labels, bad data, flow events", () => {
     expect(JSON.stringify(seen)).not.toContain("secret");
   });
 });
+
+describe("copying the code", () => {
+  it("the button copies what is in the editor now, also what the user just typed, and says so for a moment", async () => {
+    const written: string[] = [];
+    const kept = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { written.push(t); } } });
+    const { el } = mount();
+    type(el, "SELECT 1");
+    q<HTMLButtonElement>(el, ".aui-code__copy button").click();
+    await settle();
+    expect(written).toEqual(["SELECT 1"]);
+    expect(text(el, ".aui-code__copy [role=status]")).toBe("Copied");
+    vi.advanceTimersByTime(3000);
+    expect(text(el, ".aui-code__copy [role=status]")).toBe("");
+    if (kept) Object.defineProperty(navigator, "clipboard", kept); else delete (navigator as { clipboard?: unknown }).clipboard;
+  });
+});

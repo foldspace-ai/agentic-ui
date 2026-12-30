@@ -4,6 +4,7 @@
 import { control } from "../../core/control.ts";
 import { defineComponent, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT } from "../../core/define.ts";
 import { h, patch, safeUrl, type Child } from "../../core/dom.ts";
+import { focusIn, focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
 import { countUp } from "../../core/motion.ts";
 import { stateBlock } from "../../core/state.ts";
@@ -11,14 +12,17 @@ import { motionOff } from "../../core/theme.ts";
 import type { Component, ComponentDef, EventDoc, RenderContext, ScreenState, TrackDoc } from "../../core/types.ts";
 import { cardScreen, drawCard, drawNarrow, narrowScreen, OPEN_EVENT } from "../../primitives/CanvasCard.ts";
 import { Icon, type IconName } from "../../primitives/Icon.ts";
+import { DownloadButton, toCsv } from "../../primitives/DownloadButton.ts";
+import { sortOrder, type Dir } from "../../primitives/sort.ts";
+import { Spinner } from "../../primitives/Spinner.ts";
 import { bone } from "../../primitives/Skeleton.ts";
 import { Sparkline } from "../../primitives/Sparkline.ts";
 import { cleanLabels, cleanSeries, deltaPill, plot, saidDelta, type Plot } from "../../primitives/plot.ts";
 import { reportLabels, reportParts } from "./labels.ts";
 import { schema } from "./schema.gen.ts";
-import type { ReportCanvasCardProps, ReportCanvasData, ReportCanvasProps, ReportChart, ReportColumn, ReportInsight, ReportKpi, ReportRow, ReportTable } from "./types.ts";
+import type { ReportCanvasCardProps, ReportCanvasData, ReportCanvasProps, ReportChart, ReportColumn, ReportCsv, ReportInsight, ReportKpi, ReportPeriod, ReportRow, ReportTable } from "./types.ts";
 
-export type { ReportCanvasCardProps, ReportCanvasData, ReportCanvasLabel, ReportCanvasPart, ReportCanvasProps, ReportChart, ReportColumn, ReportInsight, ReportKpi, ReportRow, ReportSeries, ReportTable } from "./types.ts";
+export type { ReportCanvasCardProps, ReportCanvasData, ReportCanvasLabel, ReportCanvasPart, ReportCanvasProps, ReportChart, ReportColumn, ReportCsv, ReportInsight, ReportKpi, ReportPeriod, ReportRow, ReportSeries, ReportTable } from "./types.ts";
 
 type Ctx = RenderContext<ReportCanvasData, never, ReportCanvasProps>;
 type Key = "overview" | "chart" | "breakdown" | "insights";
@@ -30,6 +34,14 @@ interface View {
   at?: Key;
   /** The page is scrolled under the tabs: they get an edge. */
   stuck: boolean;
+  /** The table's column the user sorted by, by its place in the data (-1: the rows' names) and its name: other data may have another one there. */
+  sort?: { at: number; name: string; dir: Dir };
+  /** What a screen reader hears after sorting. */
+  say?: string;
+  /** The period the user asked for, and the data at that time: other data is the answer. */
+  asked?: { id: string; data: unknown; loading?: boolean };
+  /** Whether the table scrolls sideways, looked at again. */
+  fit?: () => void;
 }
 const views = new WeakMap<HTMLElement, View>();
 /** Headline numbers already shown (by element), so a redraw doesn't count up again. */
@@ -44,17 +56,24 @@ const record = <T>(v: unknown): Partial<T> | undefined => (v && typeof v === "ob
 /** The most numbers and the most findings on the page. */
 const MAX = 8;
 
+function viewOf({ root }: Ctx): View {
+  let v = views.get(root);
+  if (!v) views.set(root, (v = { id: uid("aui-report"), stuck: false }));
+  return v;
+}
+
 /** The data with everything wrong dropped, and how many things there are past each maximum. */
 function clean(raw: unknown) {
   const d = record<ReportCanvasData>(raw) ?? {};
   const c = record<ReportChart>(d.chart), t = record<ReportTable>(d.table);
   const labels = c && cleanLabels(c.labels);
   const columns = t && (Array.isArray(t.columns) ? t.columns : []).map((col: Partial<ReportColumn>, at) => ({ col, at })).filter(({ col }) => str(col?.label));
-  const every = t && list<ReportRow>(t.rows).filter((r) => str(r.label)), rows = every && every.slice(0, 50).map((r) => ({ label: r.label!, values: Array.isArray(r.values) ? r.values : [] }));
+  const every = t && list<ReportRow>(t.rows).filter((r) => str(r.label)), rows = every && every.map((r) => ({ label: r.label!, values: Array.isArray(r.values) ? r.values : [] }));
+  const periods = (list<ReportPeriod>(d.periods).filter((p) => str(p.id) && str(p.label)) as ReportPeriod[]).slice(0, 6);
   const href = str(d.link?.href), url = href && str(d.link!.label) ? safeUrl(href) : null;
   const kpis = list<ReportKpi>(d.kpis).filter((k) => str(k.label) && value(k.value)) as ReportKpi[], found = list<ReportInsight>(d.insights).filter((x) => str(x.title));
   return {
-    title: str(d.title) ?? "", eyebrow: str(d.eyebrow), summary: str(d.summary), period: str(d.period), updated: str(d.updated),
+    title: str(d.title) ?? "", eyebrow: str(d.eyebrow), summary: str(d.summary), period: str(d.period), periods: periods.length > 1 ? periods : [], periodId: str(d.periodId), updated: str(d.updated),
     kpis: kpis.slice(0, MAX), moreKpis: kpis.length - MAX,
     chart: c && labels && {
       type: c.type === "bar" ? "bar" as const : "line" as const, title: str(c.title) ?? "", labels, format: c.format,
@@ -62,8 +81,9 @@ function clean(raw: unknown) {
       more: Array.isArray(c.series) ? c.series.length - 3 : 0,
     },
     table: t && columns!.length > 0 && rows!.length > 0 ? {
-      title: str(t.title) ?? "", rowLabel: str(t.rowLabel) ?? "", columns: columns!.slice(0, 6), moreColumns: columns!.length - 6, rows: rows!, total: every!.length,
-      limit: finite(t.limit) && t.limit >= 1 ? Math.floor(t.limit) : 6,
+      title: str(t.title) ?? "", rowLabel: str(t.rowLabel) ?? "", columns: columns!.slice(0, 6), moreColumns: columns!.length - 6, rows: rows!, all: columns!,
+      csv: record<ReportCsv>(t.csv),
+      limit: finite(t.limit) && t.limit >= 1 ? Math.min(50, Math.floor(t.limit)) : 6,
     } : undefined,
     moreInsights: found.length - MAX,
     insights: found.slice(0, MAX).map((x) => ({
@@ -128,20 +148,59 @@ function cell(ctx: Ctx, v: unknown, col: Partial<ReportColumn>, max: number): HT
     : text);
 }
 
-function table(ctx: Ctx, t: NonNullable<Report["table"]>, id: string, more: Child): HTMLElement {
+type Table = NonNullable<Report["table"]>;
+const numeric = (t: Table, at: number) => at >= 0 && t.rows.some((r) => finite(r.values[at]));
+const orderWord = (number: boolean, dir: Dir) => (number ? (dir === "desc" ? "highToLow" : "lowToHigh") : dir === "asc" ? "aToZ" : "zToA");
+
+/** The user's sort, while its column is there, and the rows in its order. */
+function order(ctx: Ctx, t: Table, v: View | undefined) {
+  const s = v?.sort, on = s && (s.at < 0 ? t.rowLabel === s.name : t.columns.some(({ col, at }) => at === s.at && col.label === s.name)) ? s : undefined;
+  if (!on) return { rows: t.rows };
+  const number = numeric(t, on.at);
+  const keys = t.rows.map((r) => (on.at < 0 ? r.label : value(r.values[on.at]) ? r.values[on.at] : undefined)).map((k) => (number && !finite(k) ? undefined : k));
+  return { on, rows: sortOrder(keys, on.dir, ctx.locale).map((i) => t.rows[i]!) };
+}
+
+/** What is in the table's panel. A sort draws it again by itself: the rest of the page stays as it is. */
+function table(ctx: Ctx, t: Table, view: View, more: Child): Child[] {
   const { part, label, format } = ctx;
-  const rest = t.total - Math.min(t.limit, t.rows.length);
+  const { on, rows } = order(ctx, t, view);
+  const rest = t.rows.length - Math.min(t.limit, t.rows.length);
+  /** Numbers from the highest and texts from A first, then the other way, then the data's order. */
+  const press = (e: Event, at: number, name: string) => {
+    const number = numeric(t, at), start: Dir = number ? "desc" : "asc", back: Dir = number ? "asc" : "desc";
+    const dir = on?.at !== at ? start : on.dir === start ? back : undefined;
+    view.sort = dir && { at, name, dir };
+    view.say = dir ? label("sorted", { column: name, order: label(orderWord(number, dir)) }) : label("unsorted");
+    patch((e.currentTarget as Element).closest(".aui-report__panel")!, ...table(ctx, t, view, more));
+    view.fit?.();
+  };
+  const head = (at: number, name: string) => {
+    const mine = on?.at === at;
+    return h("th", { scope: "col", "aria-sort": mine ? (on.dir === "asc" ? "ascending" : "descending") : null }, t.rows.length < 2 ? name
+      : h("button", { ...control("input", "sort", at < 0 ? "row" : String(at)), class: part("sort"), type: "button", onclick: (e: Event) => press(e, at, name) },
+        name, h("span", { class: "aui-report__arrow", "data-dir": mine ? on.dir : null }, Icon(mine ? "chevron" : "sort", 11))));
+  };
   const max = t.columns.map(({ at }) => Math.max(0, ...t.rows.map((r) => (finite(r.values[at]) ? r.values[at] as number : 0))));
-  return h("div", { class: "aui-report__panel" },
+  return [
     // Wider than the page, it scrolls: then live() makes it a stop for the keys.
-    h("div", { class: "aui-report__scroll", role: "group", "aria-labelledby": `${id}-breakdown` },
+    h("div", { class: "aui-report__scroll", role: "group", "aria-labelledby": `${view.id}-breakdown` },
       h("table", { class: part("table") },
         h("caption", { class: "aui-sr" }, t.title),
-        h("thead", {}, h("tr", {}, t.rowLabel ? h("th", { scope: "col" }, t.rowLabel) : h("td", {}), t.columns.map(({ col }) => h("th", { scope: "col" }, col.label)))),
-        h("tbody", {}, t.rows.slice(0, t.limit).map((r, i) => h("tr", { key: i, class: part("row") },
+        h("thead", {}, h("tr", {}, t.rowLabel ? head(-1, t.rowLabel) : h("td", {}), t.columns.map(({ col, at }) => head(at, col.label!)))),
+        h("tbody", {}, rows.slice(0, t.limit).map((r, i) => h("tr", { key: i, class: part("row") },
           h("th", { scope: "row" }, h("span", { class: "aui-report__rank aui-num", "aria-hidden": "true" }, format.number(i + 1)), r.label),
           t.columns.map(({ col, at }, c) => cell(ctx, r.values[at], col, max[c]!))))))),
-    rest > 0 && h("div", { class: part("more") }, h("span", {}, label(rest === 1 ? "moreRow" : "moreRows", { n: format.number(rest) })), more));
+    h("span", { class: "aui-sr", role: "status" }, view.say),
+    (rest > 0 || t.csv) && h("div", { class: part("more") }, h("span", {}, rest > 0 && label(rest === 1 ? "moreRow" : "moreRows", { n: format.number(rest) })),
+      t.csv && DownloadButton({
+        className: part("csv"), label: str(t.csv.label) ?? label("csv"), filename: `${(str(t.csv.filename) ?? (t.title || "report")).replace(/\.csv$/i, "")}.csv`, variant: "link",
+        labels: { done: (p) => label("csvDone", p), failed: () => label("csvFailed") },
+        onDownload: () => ctx.track("downloaded"),
+        content: () => toCsv(order(ctx, t, view).rows.map((r) => ({ row: r.label, ...Object.fromEntries(r.values.map((x, i) => [`c${i}`, x])) })),
+          [{ key: "row", label: t.rowLabel }, ...t.all.map(({ col, at }) => ({ key: `c${at}`, label: col.label }))]),
+      }),
+      rest > 0 && more)];
 }
 
 function link(ctx: Ctx, name: string, href: string, cls: string, ...children: Child[]): HTMLElement {
@@ -156,9 +215,28 @@ function link(ctx: Ctx, name: string, href: string, cls: string, ...children: Ch
 
 const eyebrow = (ctx: Ctx, d: Report) => h("span", { class: `aui-badge ${ctx.part("eyebrow")}` }, Icon("chart", 12), d.eyebrow ?? ctx.label("eyebrow"));
 
-const meta = (ctx: Ctx, d: Report): Child => (d.period || d.updated) && h("p", { class: ctx.part("meta") },
-  d.period && h("span", { class: ctx.part("period") }, d.period),
-  d.updated && h("span", { class: ctx.part("updated") }, ctx.label("updated", { when: d.updated })));
+const meta = (ctx: Ctx, d: Report): Child => [
+  (d.period || d.updated) && h("p", { class: ctx.part("meta") },
+    d.period && h("span", { class: ctx.part("period") }, d.period),
+    d.updated && h("span", { class: ctx.part("updated") }, ctx.label("updated", { when: d.updated }))),
+  d.periods.length > 0 && h("div", { key: "periods", class: ctx.part("periods"), role: "group", "aria-label": ctx.label("periods") }, periodButtons(ctx, d)),
+];
+
+/** The one that was asked for is busy until its numbers are here: the page still shows the other one's. */
+function periodButtons(ctx: Ctx, d: Report): Child[] {
+  const view = viewOf(ctx), asked = view.asked;
+  return d.periods.map((p) => h("button", {
+    ...control("input", "period", p.id), key: p.id, class: "aui-report__periodBtn", type: "button", "aria-pressed": String(p.id === d.periodId), "aria-busy": p.id === asked?.id && "true",
+    onclick: (e: Event) => {
+      if (p.id === (view.asked?.id ?? d.periodId)) return;
+      const group = (e.currentTarget as Element).parentElement!;
+      view.asked = p.id === d.periodId ? undefined : { id: p.id, data: ctx.data };
+      patch(group, ...periodButtons(ctx, d));
+      ctx.track("period_changed");
+      ctx.emit("periodChange", { id: p.id });
+    },
+  }, p.id === asked?.id && Spinner(), p.label));
+}
 
 /** "and 3 more", where something is past its maximum. */
 const past = (ctx: Ctx, n: number, word: "notShown" | "moreSeries" | "moreColumns" = "notShown") => n > 0 && h("p", { class: "aui-report__rest" }, ctx.label(word, { count: ctx.format.number(n) }));
@@ -166,9 +244,7 @@ const past = (ctx: Ctx, n: number, word: "notShown" | "moreSeries" | "moreColumn
 /** Draws the page. Returns the cleanup of what follows it: the chart's fit, the section the user is at, the table's width. */
 function page(ctx: Ctx, d: Report): () => void {
   const { part, label, root } = ctx;
-  let v = views.get(root);
-  if (!v) views.set(root, (v = { id: uid("aui-report"), stuck: false }));
-  const view = v;
+  const view = viewOf(ctx);
   let chart: Plot | undefined;
   const sections: { key: Key; title: string; tab: string; body: Child }[] = [];
   const add = (key: Key, title: string, body: Child, tab = title) => sections.push({ key, title, tab, body });
@@ -182,7 +258,7 @@ function page(ctx: Ctx, d: Report): () => void {
       h("div", { class: "aui-report__chartHead" }, d.chart.title && h("h4", { class: part("chartTitle") }, d.chart.title), chart.legend),
       chart.box, chart.table), past(ctx, d.chart.more, "moreSeries")]);
   }
-  if (d.table) add("breakdown", d.table.title || label("breakdown"), [table(ctx, d.table, view.id, d.link && link(ctx, "see-all", d.link.href, "aui-btn aui-btn--link", label("seeAll"), Icon("chevron", 14))), past(ctx, d.table.moreColumns, "moreColumns")], label("breakdown"));
+  if (d.table) add("breakdown", d.table.title || label("breakdown"), [h("div", { class: "aui-report__panel" }, table(ctx, d.table, view, d.link && link(ctx, "see-all", d.link.href, "aui-btn aui-btn--link", label("seeAll"), Icon("chevron", 14)))), past(ctx, d.table.moreColumns, "moreColumns")], label("breakdown"));
   if (d.insights.length) add("insights", label("insights"), [insights(ctx, d), past(ctx, d.moreInsights)]);
 
   const at = sections.some((s) => s.key === view.at) ? view.at : sections[0]?.key;
@@ -223,6 +299,7 @@ function page(ctx: Ctx, d: Report): () => void {
   const scroll = root.querySelector<HTMLElement>(".aui-report__scroll");
   if (scroll) {
     const fit = () => (scroll.scrollWidth > scroll.clientWidth + 1 ? scroll.setAttribute("tabindex", "0") : scroll.removeAttribute("tabindex"));
+    view.fit = fit;
     if (typeof ResizeObserver === "undefined") fit();
     else { // it calls at once, before the browser paints
       const sizes = new ResizeObserver(fit);
@@ -270,10 +347,11 @@ function describe(ctx: Ctx): Partial<ScreenState> {
   if (ctx.size === "compact") return narrowScreen(d.title);
   const numbers = d.kpis.map((k) => `${k.label} ${textOf(ctx, k)}${finite(k.delta?.value) ? ` (${saidDelta(ctx, k.delta.value)})` : ""}`);
   const says = numbers.length ? ` It shows ${numbers.join(", ")}.` : "";
+  const rows = d.table && order(ctx, d.table, views.get(ctx.root));
   const at = ctx.root.querySelector('.aui-report__tab[aria-current="true"]')?.textContent ?? undefined;
   return {
     text: `${is} is on the screen${at ? `, at ${at}` : ""}.${says}`,
-    shown: { section: at, numbers: d.kpis.map((k) => k.label), chart: d.chart?.title, rows: d.table?.rows.slice(0, d.table.limit).map((r) => r.label), findings: d.insights.map((x) => x.title) },
+    shown: { section: at, period: d.periods.find((p) => p.id === d.periodId)?.label ?? d.period, sortedBy: rows?.on?.name, numbers: d.kpis.map((k) => k.label), chart: d.chart?.title, rows: rows?.rows.slice(0, d.table!.limit).map((r) => r.label), findings: d.insights.map((x) => x.title) },
   };
 }
 
@@ -313,8 +391,12 @@ function pageState(ctx: Ctx, d: Report): void {
 const TRACKS: Record<string, TrackDoc> = {
   shown: { doc: "The report was first shown with its data." },
   link_clicked: { doc: "The user clicked the link to the full report (also when your onLinkClick handles it)." },
+  period_changed: { doc: "The user picked another period (data.periods). Which one is never sent." },
+  downloaded: { doc: "The user downloaded the CSV file (table.csv). What is in it is never sent." },
 };
 const LINK_CLICK: EventDoc = { detail: "{ href: string }", cancelable: true, doc: "The link to the full report was clicked (in the header, or under the table). Prevent it (return false) to open it yourself." };
+
+const PERIOD_CHANGE: EventDoc = { detail: "{ id: string }", doc: "The user picked another of data.periods. Load it and pass the new data with its periodId; the button is busy until then." };
 
 // Module-level values here are plain literals (no spread, no property read): anything else keeps this component in
 // every bundle, even one that imports only applyTheme.
@@ -349,7 +431,7 @@ export const ReportCanvas = /* @__PURE__ */ defineComponent<ReportCanvasData, ne
   meta: { title: "Report", whenToUse: WHEN_TO_USE, whenNotToUse: WHEN_NOT_TO_USE, mobile: "desktop-only" },
   parts: reportParts,
   labels: reportLabels,
-  events: { ready: READY_EVENT, retry: RETRY_EVENT, linkClick: LINK_CLICK, screenChange: SCREEN_EVENT, track: TRACK_EVENT },
+  events: { ready: READY_EVENT, retry: RETRY_EVENT, linkClick: LINK_CLICK, periodChange: PERIOD_CHANGE, screenChange: SCREEN_EVENT, track: TRACK_EVENT },
   tracks: TRACKS,
   reports: [{ from: "onReady", means: "displayed", result: "The report was shown; the agent has nothing to wait for, and answers from the same data." }],
   canvas: { role: "report", editable: false },
@@ -357,7 +439,14 @@ export const ReportCanvas = /* @__PURE__ */ defineComponent<ReportCanvasData, ne
   render(ctx) {
     const d = clean(ctx.data);
     if (ctx.size === "compact") return drawNarrow(ctx, d.title);
-    return ctx.view === "ready" ? page(ctx, d) : pageState(ctx, d);
+    const view = viewOf(ctx), asked = view.asked, had = focusIn(ctx.root)?.closest<HTMLElement>(".aui-report__periodBtn")?.dataset.fsControl;
+    // Other data, or the end of the loading: the answer to the period that was asked for.
+    if (asked && (ctx.data !== asked.data || (asked.loading && ctx.view !== "loading"))) view.asked = undefined;
+    else if (asked) asked.loading ||= ctx.view === "loading";
+    const off = ctx.view === "ready" ? page(ctx, d) : pageState(ctx, d);
+    // The page and its loading are two drawings: the focus goes along.
+    if (had && !focusIn(ctx.root)) focusOn([...ctx.root.querySelectorAll<HTMLElement>(".aui-report__periodBtn")].find((b) => b.dataset.fsControl === had));
+    return off;
   },
   card: cardDef,
 }, schema) as Omit<Component<ReportCanvasProps>, "Card"> & { readonly Card: Component<ReportCanvasCardProps> };

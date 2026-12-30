@@ -7,6 +7,10 @@ export const timelineLabels = {
   notShown: "and {count} more",
   /** No events. */
   none: "Nothing has happened here yet.",
+  /** With more than one kind of event: the name of the choice between them, everything, and one kind. {count}, {kind} */
+  show: "Show",
+  allKinds: "All events ({count})",
+  oneKind: "{kind} ({count})",
   /** What kind of event it is, read out before it. */
   created: "Created",
   updated: "Updated",
@@ -25,6 +29,6 @@ export const timelineLabels = {
 };
 
 export const timelineParts = [
-  "header", "icon", "title", "subtitle", "day", "dayTitle", "event", "avatar", "what", "actor", "time", "changes", "quote", "email",
+  "header", "icon", "title", "subtitle", "filter", "day", "dayTitle", "event", "avatar", "what", "actor", "time", "changes", "quote", "email",
   "note", "open", "none", "footer", "footnote", "link",
 ] as const;

@@ -54,6 +54,17 @@ aui-custom-canvas, .aui-custom:has(> .aui-custom__page), .aui-ssr:has(> .aui-cus
 .aui-custom__unset { color: var(--k-text-2); font-weight: 400; font-style: italic; }
 .aui-custom__hint { display: block; font-weight: 400; color: var(--k-text-2); font-size: .86em; }
 
+/* Tables */
+.aui-custom__tablebox { overflow-x: auto; border: 1px solid var(--k-border); border-radius: var(--k-r-lg); }
+.aui-custom__table { width: 100%; border-collapse: collapse; }
+.aui-custom__cell { min-width: 64px; padding: 9px 14px; text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; white-space: pre-line; }
+.aui-custom__cell:has(> .aui-custom__input) { padding: 0; }
+.aui-custom__cell > .aui-custom__input { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 9px 14px; border-color: transparent; border-radius: 0; font-weight: 400; }
+.aui-custom__cell > .aui-custom__input:not(:focus, :hover) { background: none; }
+.aui-custom__cell > .aui-custom__input:focus { outline: 2px solid var(--k-primary-text); outline-offset: -2px; box-shadow: none; }
+th.aui-custom__cell { background: var(--k-sunken); color: var(--k-text-2); font-size: .93em; font-weight: 600; }
+.aui-custom__table tr + tr, .aui-custom__table thead + tbody > tr { border-block-start: 1px solid var(--k-divider); }
+
 /* Checklists */
 .aui-custom__head { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: .86em; color: var(--k-text-2); }
 .aui-custom__head .aui-progress { flex: 1; max-width: 160px; height: 5px; }

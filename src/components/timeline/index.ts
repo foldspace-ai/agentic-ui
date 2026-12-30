@@ -135,20 +135,28 @@ const skeleton = (): Child => [
     bone("40px", "8px", { i }))),
 ];
 
+/** The kind of event the user picked. It stays when the data or the size changes. */
+const picked = new WeakMap<HTMLElement, TimelineKind>();
+
 /** What the card shows now: drawn by render, said by describe. */
 function read(ctx: Ctx) {
   const d = obj<TimelineData>(ctx.data);
-  const all = itemsOf(d.events), items = all.slice(0, MAX_EVENTS);
+  const all = itemsOf(d.events), every = all.slice(0, MAX_EVENTS);
   // data.visible is the events on a page in a chat; a page has room for all.
   const size = pageRows(num(d.visible) ?? FIRST), whole = ctx.size === "full", state = pageState(ctx.root);
+  // A choice between the kinds is worth its place once they aren't all in sight in a chat.
+  const kinds = (Object.keys(KINDS) as TimelineKind[]).map((id) => ({ id, count: every.filter((x) => x.kind === id).length })).filter((k) => k.count);
+  const filters = kinds.length > 1 && pagesOf(every.length, size) > 1;
+  const kind = filters ? kinds.find((k) => k.id === picked.get(ctx.root))?.id : undefined;
+  const items = kind ? every.filter((x) => x.kind === kind) : every;
   const pages = whole ? 1 : pagesOf(items.length, size), page = Math.min(state.page, pages);
   const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(items.length, page * size) : items.length;
-  return { d, items, notShown: all.length - items.length, size, whole, state, page, from, to };
+  return { d, every, items, kinds, filters, kind, notShown: all.length - every.length, size, whole, state, page, from, to };
 }
 
 function render(ctx: Ctx): void {
   const { label, part, format } = ctx;
-  const { d, items, notShown, size, whole, state, page, from, to } = read(ctx);
+  const { d, every, items, kinds, filters, kind, notShown, size, whole, state, page, from, to } = read(ctx);
   const title = str(d.title) ?? "", subtitle = str(d.subtitle), icon = (str(d.icon) ?? "clock") as IconName;
   if (ctx.view !== "ready") return renderState(ctx, { title, subtitle, skeleton });
 
@@ -170,8 +178,22 @@ function render(ctx: Ctx): void {
       h("ol", { class: "aui-timeline__list" }, group.map((x) => eventRow(ctx, x, false))));
   }));
 
+  const filter = filters && h("span", { class: ["aui-select", part("filter")] },
+    h("select", {
+      ...control("input", "kind"), class: "aui-input aui-select__control", "aria-label": label("show"),
+      onchange: (e: Event) => {
+        const to = (e.currentTarget as HTMLSelectElement).value as TimelineKind | "";
+        if (to) picked.set(ctx.root, to); else picked.delete(ctx.root);
+        state.page = 1;
+        render(ctx);
+      },
+    },
+    h("option", { value: "", selected: !kind }, label("allKinds", { count: format.number(every.length) })),
+    kinds.map((k) => h("option", { key: k.id, value: k.id, selected: k.id === kind }, label("oneKind", { kind: label(k.id), count: format.number(k.count) })))),
+    Icon("chevron", 14));
+
   patch(ctx.root, Card({
-    header: recordHead(ctx, { title, subtitle, icon }),
+    header: recordHead(ctx, { title, subtitle, icon, end: filter }),
     className: `aui-rec ${part("card")}`,
     attrs: { "aria-label": title || null },
     body: items.length ? Pages({
@@ -196,13 +218,13 @@ function render(ctx: Ctx): void {
 /** For the agent: the events that show. */
 function describe(ctx: Ctx): Partial<ScreenState> {
   if (ctx.view !== "ready") return {};
-  const { d, items, from, to } = read(ctx);
+  const { d, items, kind, from, to } = read(ctx);
   const name = str(d.title) ? `"${d.title}"` : "a timeline";
   if (!items.length) return { text: `The user sees ${name} with no events in it.` };
   const { e } = items[0]!;
   return {
-    text: `The user sees ${to - from} of ${items.length} events in ${name}, newest first; the newest: ${str(e.actor) ? `${e.actor} ` : ""}${e.action}.`,
-    shown: { events: items.slice(from, to).map((x) => str(x.e.id) ?? x.key) },
+    text: `The user sees ${to - from} of ${items.length} events in ${name}, ${kind ? `only the kind "${kind}", ` : ""}newest first; the newest: ${str(e.actor) ? `${e.actor} ` : ""}${e.action}.`,
+    shown: { events: items.slice(from, to).map((x) => str(x.e.id) ?? x.key), ...(kind && { kind }) },
   };
 }
 

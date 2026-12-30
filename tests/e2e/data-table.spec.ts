@@ -13,11 +13,11 @@ const wide = (page: Page, n: number, rows = 8, more: object = {}) => page.evalua
   (window as any).handle.update({ data: { title: "Invoices", columns, rows: Array.from({ length: rows }, (_, i) => ({ ...row, c4: 1200 - i })), ...more } });
 }, { TYPES, n, rows, more });
 
-test("keyboard: Tab goes headers, pager, link; Enter sorts, and Next keeps the focus up to the last page", async ({ page, browserName }) => {
+test("keyboard: Tab goes search, headers, pager, link; Enter sorts, and Next keeps the focus up to the last page", async ({ page, browserName }) => {
   await open(page, "DataTable", { size: "full" });
   await page.evaluate((link) => { const h = (window as any).handle; h.update({ data: { ...h.props.data, link } }); }, LINK);
   const sorts = page.locator("thead button"), next = page.getByRole("button", { name: "Next page" });
-  for (const target of [sorts.nth(0), sorts.nth(1), sorts.nth(2), sorts.nth(3), page.getByRole("button", { name: "Previous page" }), next, page.locator(".aui-table__link")]) {
+  for (const target of [page.getByRole("searchbox"), sorts.nth(0), sorts.nth(1), sorts.nth(2), sorts.nth(3), page.getByRole("button", { name: "Previous page" }), next, page.locator(".aui-table__link")]) {
     await page.keyboard.press(tabKey(browserName));
     await expect(target).toBeFocused();
     expect(await ring(page)).toBe(true);
@@ -73,6 +73,32 @@ test("a chat: 12 columns and 200 rows are all there to reach, a page at a time, 
   const seventh = (await page.locator("thead th").nth(6).boundingBox())!;
   expect(seventh.x).toBeGreaterThanOrEqual(name.x + name.width - 1);
   expect(seventh.x + seventh.width).toBeLessThanOrEqual(box.x + box.width + 1);
+});
+
+test("search in a chat: the card keeps its height with many rows, few and none; Escape and the button empty it", async ({ page }) => {
+  await page.setViewportSize({ width: 460, height: 740 });
+  await open(page, "DataTable", { size: "compact" });
+  await cutOff(page, 412);
+  const card = page.locator(".aui-table__card"), box = page.getByRole("searchbox"), height = async () => Math.round((await card.boundingBox())!.height);
+  const before = await height();
+  expect(before).toBeLessThanOrEqual(450);
+  await box.click();
+  for (const words of ["overdue", "northwind", "zzz"]) {
+    await box.fill(words);
+    await expect(box).toBeFocused();
+    expect(Math.abs(await height() - before), words).toBeLessThanOrEqual(words === "zzz" ? 60 : 30);
+    expect(await height(), words).toBeLessThanOrEqual(450);
+    expect(await innerScroll(page)).toEqual([]);
+    expect(await axe(page), words).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Clear the search" }).last().click();
+  await expect(box).toBeFocused();
+  await expect(page.locator(".aui-table__footer [role=status]")).toHaveText("1–5 of 23");
+  await box.fill("northwind");
+  await expect(page.locator("tbody tr:not([aria-hidden])")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveValue("");
+  await expect(page.locator("tbody tr:not([aria-hidden])")).toHaveCount(5);
 });
 
 test("a chat: a long text stops after two lines with its whole text on hover, so a wider font doesn't make the card too high", async ({ page }) => {

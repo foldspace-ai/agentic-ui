@@ -161,6 +161,55 @@ test("the donut: the pointer on a slice of the ring shows it in the middle, a cl
   await expect(page.locator(".aui-chart__center")).toHaveText("13%Enterprise");
 });
 
+/** The series that are full while one is pointed at, by their place. */
+const full = (page: Page) => page.locator(".aui-plot__series").evaluateAll((all) => all.flatMap((g, i) => (Number(getComputedStyle(g).opacity) > 0.9 ? [i] : [])));
+
+test("the pointer on a bar, a part of a stack or a line's point: that series stays full, the others fade", async ({ page }) => {
+  const centre = (sel: string, n: number) => page.locator(sel).nth(n).evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; });
+  for (const data of [BARS, BARS.replace("stacked: true, ", "")]) {
+    await open(page, `data: ${data}`);
+    for (const s of [0, 1, 2]) {
+      await page.mouse.move(...await centre(".aui-plot__bar", s * 4 + 1));
+      await expect(at(page)).toHaveText("Nov 3");
+      expect(await full(page)).toEqual([s]);
+      await expect(page.locator(".aui-plot__row--on .aui-plot__name")).toHaveText(["Organic", "Paid", "Referral"][s]!);
+    }
+    await page.mouse.move(2, 2);
+    await expect(tip(page)).toHaveCount(0);
+    expect(await full(page)).toEqual([0, 1, 2]);
+  }
+  await open(page, `data: ${LINE}`);
+  const end = await centre(".aui-plot__end", 0);
+  await page.mouse.move(end[0] - 2, end[1]);
+  await expect(page.locator(".aui-plot__row--on")).toContainText("2026");
+  expect((await full(page)).length).toBe(1);
+});
+
+test("the donut's readout: beside the slice under the pointer or in focus, inside the card; Escape puts it away", async ({ page }) => {
+  for (const width of [290, 560]) {
+    await open(page, `data: ${DONUT}`, `style="width:${width}px"`);
+    const card = (await page.locator(".aui-chart__donut").boundingBox())!;
+    for (let i = 0; i < 4; i++) {
+      await page.locator(".aui-chart__slice").nth(i).focus();
+      await expect(tip(page)).toBeVisible();
+      const t = (await tip(page).boundingBox())!;
+      expect(t.x, `${width}px`).toBeGreaterThanOrEqual(card.x - 1);
+      expect(t.x + t.width, `${width}px`).toBeLessThanOrEqual(card.x + card.width + 1);
+      const middle = (await page.locator(".aui-chart__center b").boundingBox())!;
+      expect(t.y + t.height <= middle.y || t.y >= middle.y + middle.height || t.x >= middle.x + middle.width || t.x + t.width <= middle.x, `slice ${i} at ${width}px: the middle can be read`).toBe(true);
+    }
+    await expect(at(page)).toHaveText("Enterprise");
+    await expect(tip(page)).toContainText("312");
+    await page.keyboard.press("Escape");
+    await expect(tip(page)).toHaveCount(0);
+  }
+  const ring = (await page.locator(".aui-chart__ring").boundingBox())!;
+  await page.mouse.move(ring.x + ring.width * 0.92, ring.y + ring.height / 2);
+  await expect(at(page)).toHaveText("Pro");
+  await page.mouse.move(2, 2);
+  await expect(tip(page)).toHaveCount(0);
+});
+
 test("destroyed: no listener or observer draws again", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -181,7 +230,14 @@ test.describe("a phone", () => {
       const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".aui-chart :is(a, button)")]
         .map((el) => [el.textContent, el.getBoundingClientRect().height] as const).filter(([, h]) => h < 44));
       expect(small).toEqual([]);
-      if (data === DONUT) continue;
+      if (data === DONUT) {
+        const ring = (await page.locator(".aui-chart__ring").boundingBox())!;
+        await page.touchscreen.tap(ring.x + ring.width * 0.92, ring.y + ring.height / 2);
+        await expect(at(page)).toHaveText("Pro");
+        await page.touchscreen.tap(20, 780);
+        await expect(tip(page)).toHaveCount(0);
+        continue;
+      }
       const box = (await page.locator(".aui-plot").boundingBox())!;
       await page.touchscreen.tap(box.x + box.width - 12, box.y + 60);
       await expect(tip(page)).toBeVisible();

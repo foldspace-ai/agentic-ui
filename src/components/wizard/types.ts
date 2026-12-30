@@ -60,6 +60,8 @@ export interface WizardStep {
   title: string;
   /** One line under the heading. */
   description?: string;
+  /** The user can skip it: a Skip button beside Next. A skipped step's fields aren't in the submitted values. */
+  optional?: boolean;
   /**
    * The step's fields, in order.
    * @maxItems 12

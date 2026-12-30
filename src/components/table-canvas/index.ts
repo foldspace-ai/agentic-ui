@@ -17,6 +17,7 @@ import { cleanFields, otherErrors, problem, str, type Field } from "../../primit
 import { Icon, type IconName } from "../../primitives/Icon.ts";
 import { outcomeBox, unsettledPhase, unsure } from "../../primitives/outcome-box.ts";
 import { bone } from "../../primitives/Skeleton.ts";
+import { SearchField } from "../../primitives/SearchField.ts";
 import { Spinner } from "../../primitives/Spinner.ts";
 import { schema } from "./schema.gen.ts";
 import { tableCanvasLabels, tableCanvasParts } from "./labels.ts";
@@ -77,6 +78,16 @@ interface Editing {
   keyed: boolean;
 }
 
+/** One cell the user changed (or put back), to undo and to do again. */
+interface Step {
+  row: string;
+  col: string;
+  from: string;
+  to: string;
+  /** What was there before the agent's change, when the cell was marked as the agent's: undo marks it again. */
+  mark?: string;
+}
+
 /** The table's own state: kept across redraws, update() and changes of size. One per mounted root. */
 interface View extends Asking<Ctx, TableCanvasResult> {
   /** The first rows are the start; what differs after them is the agent's change. */
@@ -85,6 +96,15 @@ interface View extends Asking<Ctx, TableCanvasResult> {
   known: string[];
   filter: Filter;
   sort: { col: string; dir: 1 | -1 } | null;
+  /** What is in the search box, as typed. */
+  find: string;
+  /** The row the user was in before the search, until they go to one it found. */
+  before: string | null;
+  /** The search was just emptied: the page with the user's row shows. */
+  seek: boolean;
+  /** The user's steps, the last one at the end; and the ones they took back. */
+  done: Step[];
+  undone: Step[];
   /** The rows shown, in order. A row that was just fixed stays until the filter changes. */
   list: string[];
   /** What `list` was made from. */
@@ -115,7 +135,7 @@ interface View extends Asking<Ctx, TableCanvasResult> {
 }
 const views = new WeakMap<HTMLElement, View>();
 const fresh = () => ({
-  started: false, cells: new Map<string, Cell>(), known: [] as string[], filter: "all" as Filter, sort: null, list: [] as string[], shape: "", page: 0, index: new Map<string, number>(), at: { row: null, col: 1 } as Place,
+  started: false, cells: new Map<string, Cell>(), known: [] as string[], filter: "all" as Filter, sort: null, find: "", before: null, seek: false, done: [] as Step[], undone: [] as Step[], list: [] as string[], shape: "", page: 0, index: new Map<string, number>(), at: { row: null, col: 1 } as Place,
   editing: null, count: 0, blocked: false, said: "", dirty: false, receipt: null,
 });
 
@@ -224,17 +244,27 @@ function follow(v: View, d: Clean): void {
   const { label } = v.ctx;
   const ids = new Set(d.rows.map((r) => r.id)), before = new Set(v.known);
   let changed = 0;
+  const theirs = new Set<string>();
   const added = v.started ? d.rows.filter((r) => !before.has(r.id)).length : 0;
   const removed = v.known.filter((id) => !ids.has(id)).length;
   if (removed) for (const k of [...v.cells.keys()]) if (!ids.has(k.slice(0, k.indexOf("\u0000")))) v.cells.delete(k);
   for (const { id, raw } of d.rows) {
-    for (const c of d.columns) if (adopt(v, id, c.id, text(raw[c.id]), true)) changed++;
+    for (const c of d.columns) if (adopt(v, id, c.id, text(raw[c.id]), true)) {
+      changed++;
+      theirs.add(key(id, c.id));
+    }
     adopt(v, id, SELECTED, d.selected.has(id) ? "1" : "", false);
     adopt(v, id, SKIPPED, d.skipped.has(id) ? "1" : "", false);
   }
   v.known = d.rows.map((r) => r.id);
   v.index = new Map(v.known.map((id, i) => [id, i]));
   v.d = d;
+  // A step on a cell the agent changed since, or that is gone, can't be taken back: it would undo the agent's change.
+  if (v.done.length || v.undone.length) {
+    const still = (s: Step) => ids.has(s.row) && !theirs.has(key(s.row, s.col)) && d.columns.some((c) => c.id === s.col);
+    v.done = v.done.filter(still);
+    v.undone = v.undone.filter(still);
+  }
   if (d.rows.length) v.started = true;
   if (!changed && !added && !removed) return;
   if (d.submitted || !before.size) return;
@@ -353,16 +383,19 @@ const counted = (v: View, n: number) => ({ count: v.ctx.format.number(n), noun: 
 
 const edited = (v: View, row: string) => v.d.columns.some((c) => cellOf(v, row, c.id)?.prev !== undefined);
 
-/** Makes the list again when the filter, the order, the rows or the columns changed; not when a cell did. */
+const term = (v: View) => v.find.trim().toLowerCase();
+
+/** Makes the list again when the filter, the search, the order, the rows or the columns changed; not when a cell did. */
 function relist(v: View, focused: boolean): void {
   const { columns, rows } = v.d;
   if (v.sort && !columns.some((c) => c.id === v.sort!.col)) v.sort = null;
-  const how = JSON.stringify([v.filter, v.sort]), what = JSON.stringify([columns.map((c) => c.id), rows.map((r) => r.id)]);
+  const looked = term(v), how = JSON.stringify([v.filter, v.sort, looked]), what = JSON.stringify([columns.map((c) => c.id), rows.map((r) => r.id)]);
   if (v.shape === how + what) return;
   // Only the rows or columns changed: what is in sight stays in sight.
   const keep = new Set(v.shape.startsWith(how) ? v.list : []);
   v.shape = how + what;
-  const ids = rows.map((r) => r.id).filter((id) => v.filter === "all" || keep.has(id) || (v.filter === "fix" ? needsFix(v, id) : edited(v, id)));
+  const ids = rows.map((r) => r.id).filter((id) => keep.has(id) || ((v.filter === "all" || (v.filter === "fix" ? needsFix(v, id) : edited(v, id)))
+    && (!looked || columns.some((c) => valueOf(v, id, c.id).toLowerCase().includes(looked)))));
   if (v.sort) {
     const { col, dir } = v.sort;
     const number = columns.find((c) => c.id === col)!.type === "number";
@@ -376,7 +409,8 @@ function relist(v: View, focused: boolean): void {
   v.list = ids;
   const { row, col } = v.at;
   // Another filter or order starts at its first page; new rows from the app leave the user on theirs.
-  if (!keep.size) v.page = 0;
+  if (!keep.size) v.page = v.seek ? Math.floor(Math.max(0, ids.indexOf(row!)) / PAGE) : 0;
+  v.seek = false;
   v.page = Math.max(0, Math.min(v.page, pagesOf(v) - 1));
   if (row == null ? !focused : !shown(v).includes(row)) v.at.row = shown(v)[0] ?? null;
   v.at.col = Math.min(col, columns.length);
@@ -402,6 +436,7 @@ const cellAt = (v: View, { row, col }: Place): HTMLElement | null =>
 /** Moves the grid's one tab stop, and the focus with it. Only the two cells and the bar change: no redraw. */
 function goTo(v: View, row: string | null, col: number, scroll = true): void {
   v.at = { row, col: Math.max(0, Math.min(v.d.columns.length, col)) };
+  if (row != null) v.before = null;
   const { root } = v.ctx;
   // A row of another page: that page is drawn first.
   const page = row == null ? v.page : Math.floor(v.list.indexOf(row) / PAGE);
@@ -460,6 +495,25 @@ function select(v: View, row: string): void {
   changed(v, saySelected(v));
 }
 
+/** The search box: the rows with that text in any column. Emptied, the user is back at their row: one they went to, or the one before the search. */
+function search(v: View, find: string): void {
+  rearrange(v, () => {
+    if (!term(v)) v.before = v.at.row;
+    v.find = find;
+    v.said = ""; // the box reads out how many it found
+    if (term(v)) return;
+    v.seek = true;
+    v.at.row = v.before ?? v.at.row;
+    v.before = null;
+  });
+}
+
+/** Every row again: one the user has to see is hidden by the filter or the search. */
+function showAll(v: View): void {
+  v.filter = "all";
+  v.find = "";
+}
+
 /** Every row shown, or none when they all are already. */
 function selectShown(v: View, on = !v.list.every((id) => isOn(v, id, SELECTED))): void {
   if (v.phase !== "idle") return;
@@ -488,17 +542,53 @@ function toggleSort(v: View, col: string): void {
 
 /** Review: the next cell the agent changed, after the one the user is in. */
 function review(v: View): void {
-  if (v.d.rows.some((r) => edited(v, r.id) && !v.list.includes(r.id))) rearrange(v, () => { v.filter = "all"; });
+  if (v.d.rows.some((r) => edited(v, r.id) && !v.list.includes(r.id))) rearrange(v, () => showAll(v));
   const all = v.list.flatMap((id, i) => v.d.columns.flatMap((c, j) => (cellOf(v, id, c.id)?.prev === undefined ? [] : [{ id, i, col: j + 1 }])));
   const here = v.at.row == null ? -1 : v.list.indexOf(v.at.row);
   const next = all.find((x) => x.i > here || (x.i === here && x.col > v.at.col)) ?? all[0];
   if (next) goTo(v, next.id, next.col);
 }
 
+/** The user puts another value in a cell: a step they can undo. */
+function put(v: View, row: string, col: string, to: string): boolean {
+  const { value: from = "", prev: mark } = cellOf(v, row, col) ?? {};
+  if (!setCell(v, row, col, to)) return false;
+  v.done.push({ row, col, from, to, ...(mark !== undefined && { mark }) });
+  v.undone = [];
+  return true;
+}
+
+/** The step Undo or Redo takes: the last one in a row that can still be changed. */
+const nextStep = (v: View, steps: Step[]): Step | undefined => steps.filter((s) => canEdit(v, s.row)).pop();
+
+function takeStep(v: View, again: boolean): void {
+  const [from, to] = again ? [v.undone, v.done] : [v.done, v.undone], s = nextStep(v, from);
+  if (!s) return;
+  from.splice(from.indexOf(s), 1);
+  to.push(s);
+  setCell(v, s.row, s.col, again ? s.to : s.from);
+  if (!again && s.mark !== undefined) cellOf(v, s.row, s.col)!.prev = s.mark;
+  if (!v.list.includes(s.row)) showAll(v);
+  const col = v.d.columns.findIndex((c) => c.id === s.col);
+  changed(v, v.ctx.label(again ? "redone" : "undone", { column: v.d.columns[col]!.label, row: numberOf(v, s.row) }));
+  goTo(v, s.row, col + 1);
+}
+
+/** Undo and Redo, anywhere in the canvas but in a text field: that has its own. */
+function onPageKey(v: View, ev: KeyboardEvent): void {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.isComposing || (ev.target as Element).closest("input:not([type=checkbox]), select")) return;
+  // On a keyboard of another alphabet the key is known by its place.
+  const k = ev.key > "\u007f" && ev.key.length === 1 ? ev.code.slice(3).toLowerCase() : ev.key.toLowerCase();
+  if (k !== "z" && k !== "y") return;
+  ev.preventDefault();
+  ev.stopPropagation(); // the app's own undo isn't meant
+  takeStep(v, k === "y" || ev.shiftKey);
+}
+
 function revert(v: View, row: string, col: string): void {
   const prev = cellOf(v, row, col)?.prev;
   if (prev === undefined || !canEdit(v, row)) return;
-  setCell(v, row, col, prev);
+  put(v, row, col, prev);
   changed(v, v.ctx.label("reverted"));
   goTo(v, row, v.d.columns.findIndex((c) => c.id === col) + 1);
 }
@@ -521,7 +611,7 @@ function edit(v: View, typed?: string): void {
 function keep(v: View): void {
   const e = v.editing;
   v.editing = null;
-  if (e && e.text !== e.from && setCell(v, e.row, e.col, e.text)) later(v);
+  if (e && e.text !== e.from && put(v, e.row, e.col, e.text)) later(v);
 }
 
 function closeEditor(v: View, save: boolean, rows = 0, cols = 0): void {
@@ -571,7 +661,7 @@ function onKey(v: View, ev: KeyboardEvent): void {
   } else if ((k === " " && (!c || ev.shiftKey)) || (k === "Enter" && !c)) select(v, row);
   else if (!c) return;
   else if (k === "Enter" || k === "F2") edit(v);
-  else if (k === "Delete" || k === "Backspace") { if (canEdit(v, row) && setCell(v, row, c.id, "")) changed(v); }
+  else if (k === "Delete" || k === "Backspace") { if (canEdit(v, row) && put(v, row, c.id, "")) changed(v); }
   else if (k.length === 1 && !mod && !ev.altKey && c.type !== "select") edit(v, k);
   else return;
   ev.preventDefault();
@@ -606,7 +696,7 @@ function submit(v: View): void {
   if (v.issues.size) {
     v.blocked = true;
     v.error = null;
-    rearrange(v, () => { v.filter = "fix"; v.shape = ""; });
+    rearrange(v, () => { v.filter = "fix"; v.find = ""; v.shape = ""; });
     const row = v.list[0]!;
     return goTo(v, row, v.d.columns.findIndex((c) => v.issues.get(row)?.has(c.id)) + 1);
   }
@@ -626,7 +716,7 @@ function answered(v: View): void {
   if (v.phase !== "partial") return paint(v);
   const first = v.d.columns[0]!.id;
   v.partial!.failed = v.partial!.failed.map((f) => ({ ...f, label: f.label ?? (valueOf(v, f.id, first) || undefined) }));
-  rearrange(v, () => { v.filter = v.d.rows.some((r) => failed(v, r.id)) ? "fix" : v.filter; v.shape = ""; });
+  rearrange(v, () => { v.filter = v.d.rows.some((r) => failed(v, r.id)) ? "fix" : v.filter; v.find = ""; v.shape = ""; });
 }
 
 /** "Partly done" and "not confirmed", in the footer. The second try sends the failed rows as they are now, and waits until they are right. */
@@ -804,7 +894,7 @@ function row(v: View, id: string, i: number): HTMLElement {
 function grid(v: View): HTMLElement {
   const { part, label } = v.ctx;
   const { columns } = v.d;
-  const none = v.filter === "fix" ? label("noneToFix", { noun: noun(v, 0) }) : v.filter === "agent" ? label("noneEdited") : label("noRows", { noun: noun(v, 0) });
+  const none = term(v) ? label("noMatch", { noun: noun(v, 0), term: v.find.trim() }) : v.filter === "fix" ? label("noneToFix", { noun: noun(v, 0) }) : v.filter === "agent" ? label("noneEdited") : label("noRows", { noun: noun(v, 0) });
   // Widths as attributes, not styles: the server's first frame has them, and a strict CSP allows them.
   return h("table", {
     class: part("grid"), role: "grid", "aria-labelledby": `${v.id}-title`, "aria-multiselectable": "true", "aria-rowcount": v.list.length + 1, "aria-colcount": columns.length + 1,
@@ -814,7 +904,7 @@ function grid(v: View): HTMLElement {
   h("colgroup", {}, h("col", { width: headWidth(v) }), columns.map((c) => h("col", { key: c.id, width: c.width }))),
   h("thead", {}, head(v)),
   h("tbody", {}, v.list.length ? shown(v).map((id, i) => row(v, id, v.page * PAGE + i))
-    : h("tr", { role: "row" }, h("td", { role: "gridcell", class: part("none"), colspan: columns.length + 1 }, h("span", {}, v.filter !== "all" && Icon("check", 16), none)))));
+    : h("tr", { role: "row" }, h("td", { role: "gridcell", class: part("none"), colspan: columns.length + 1 }, h("span", {}, v.filter !== "all" && !term(v) && Icon("check", 16), none)))));
 }
 
 function footer(v: View, n: Count): HTMLElement {
@@ -839,7 +929,28 @@ function footer(v: View, n: Count): HTMLElement {
         busy ? [Spinner(), label("busy")] : [h("span", {}, own ?? label("submit", counted(v, go))), Icon("arrowRight", 15)])));
 }
 
-const top = (v: View, d: Clean) => h("header", { class: v.ctx.part("top") }, badge(v.ctx, d.eyebrow), h("h2", { class: v.ctx.part("title"), id: `${v.id}-title` }, d.title), d.intro && h("p", { class: v.ctx.part("intro") }, d.intro), cut(v, d));
+const top = (v: View, d: Clean) => h("header", { class: v.ctx.part("top") },
+  h("div", { class: "aui-table-canvas__heading" }, badge(v.ctx, d.eyebrow), h("h2", { class: v.ctx.part("title"), id: `${v.id}-title` }, d.title), d.intro && h("p", { class: v.ctx.part("intro") }, d.intro), cut(v, d)),
+  d.columns.length > 0 && tools(v));
+
+/** Beside the title: the search, Undo and Redo. */
+function tools(v: View): HTMLElement {
+  const { part, label, format } = v.ctx;
+  const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
+  const step = (name: "undo" | "redo", steps: Step[], keys: string, shortcut: string) => h("button", {
+    ...control("input", name), key: name, class: part(name), type: "button", "aria-label": label(name), title: label("withKeys", { action: label(name), keys }), "aria-keyshortcuts": shortcut,
+    disabled: !nextStep(v, steps), onclick: () => takeStep(v, name === "redo"),
+  }, Icon(name, 15));
+  const total = v.d.rows.length, found = term(v) ? v.list.length : undefined;
+  const of = { found: format.number(found ?? 0), total: format.number(total) };
+  return h("div", { class: "aui-table-canvas__tools" },
+    found != null && h("span", { key: "found", class: `aui-num ${part("found")}`, "aria-hidden": "true" }, label("found", of)),
+    SearchField({
+      className: part("search"), label: label("search", counted(v, total)), value: v.find, disabled: !open(v), found, total, onInput: (x) => search(v, x),
+      labels: { clear: () => label("clearSearch"), found: () => label("found", of) },
+    }),
+    step("undo", v.done, mac ? "⌘Z" : "Ctrl+Z", "Control+Z Meta+Z"), step("redo", v.undone, mac ? "⇧⌘Z" : "Ctrl+Shift+Z", "Control+Shift+Z Meta+Shift+Z Control+Y"));
+}
 /** Columns past the maximum: they aren't sent, so the user has to know. */
 const cut = (v: View, d: Clean): Child => {
   const { label, format } = v.ctx;
@@ -869,7 +980,7 @@ function drawTable(v: View): void {
     return patch(root, h("div", { class: part("page") }, top(v, d), h("div", { class: "aui-table-canvas__center" }, EmptyState({ title: label("noColumns"), icon: "table" }))));
   }
   const n = count(v);
-  patch(root, h("div", { class: part("page") },
+  patch(root, h("div", { class: part("page"), onkeydown: (ev: KeyboardEvent) => onPageKey(v, ev) },
     top(v, d),
     toolbar(v, n),
     h("div", { class: part("cellbar"), "data-cellbar": "" }, cellbar(v)),
@@ -985,7 +1096,7 @@ function describe(ctx: Ctx, asCard?: boolean): Partial<ScreenState> {
   const selected = rowsOn(v, SELECTED), n = count(v);
   const opens = asCard && canOpen(ctx.props as TableCanvasCardProps), toFix = d.rows.filter((r) => needsFix(v, r.id)).map((r) => r.id).slice(0, 200);
   // The rows on the page that shows, and at most 200 of the rows to fix: a long table doesn't fill the agent's state.
-  const inSight = !asCard ? { filter: v.filter, rows: shown(v), page: v.page + 1, pages: Math.max(1, pagesOf(v)), toFix } : opens ? { open: false, toFix } : undefined;
+  const inSight = !asCard ? { filter: v.filter, rows: shown(v), page: v.page + 1, pages: Math.max(1, pagesOf(v)), ...(term(v) && { found: v.list.length }), toFix } : opens ? { open: false, toFix } : undefined;
   if (v.phase !== "idle" || v.error) return { shown: inSight, selected, edited };
   return {
     text: [

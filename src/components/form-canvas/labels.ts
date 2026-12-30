@@ -12,6 +12,16 @@ export const formCanvasLabels = {
   agentFilled: "The agent filled in {fields}.",
   /** The name of the section buttons. */
   sections: "Form sections",
+  /** In a form with more than 8 fields: the search in their names ({count}), its button, and what is read out ({found}, {total}). */
+  find: "Find one of {count} fields",
+  clearFind: "Clear the search",
+  found: "{found} of {total}",
+  /** The switch beside it: only the required fields that are empty, and what is wrong. */
+  onlyMissing: "Only what is missing",
+  /** When no field is left: by the search ({term}), by the switch, and the button back. */
+  noField: "No field is called “{term}”.",
+  nothingMissing: "Nothing is missing.",
+  everyField: "Show every field",
   /** A section's required fields that are filled in. */
   countRequired: "{done} of {total} required",
   /** The same, shorter (in the navigation and the footer). */
@@ -36,6 +46,10 @@ export const formCanvasLabels = {
   editedTitle: "The agent suggested: {value}",
   /** The empty choice of a select without a placeholder. */
   choose: "Choose…",
+  /** In a choice with more than 8 options, which the user can search: nothing matches {query}, more than it draws {count}, and read out {count}. */
+  optionNone: "Nothing matches “{query}”.",
+  optionMore: "{count} more. Type to find them.",
+  optionCount: ({ count }: { count: number }) => (count === 1 ? "1 option" : `${count} options`),
   /** A required field is empty. */
   required: "{field} is required",
   /** An email field holds something else. */
@@ -126,7 +140,7 @@ export const formCanvasLabels = {
 };
 
 export const formCanvasParts = [
-  "page", "eyebrow", "title", "intro", "note", "review", "layout", "nav", "navItem", "ring", "navTitle", "navMeta", "main",
+  "page", "eyebrow", "title", "intro", "note", "review", "layout", "find", "search", "onlyMissing", "noMatch", "nav", "navItem", "ring", "navTitle", "navMeta", "main",
   "section", "sectionHead", "sectionIcon", "sectionTitle", "sectionDescription", "count", "fields", "field", "label", "mark", "input", "fieldHint", "fieldError",
   "footer", "error", "progressText", "attention", "shared", "progress", "submit", "live",
   "finished", "finishedTitle", "finishedText", "receipt", "actions", "link", "finish",

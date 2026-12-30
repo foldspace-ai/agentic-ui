@@ -79,6 +79,10 @@ export const codeLabels = {
   saving: "Saving…",
   saved: "Saved",
   saveFailed: "Couldn't save. Your code is kept.",
+  /** The button that copies the code, and what it says afterwards. */
+  copy: "Copy the code",
+  copied: "Copied",
+  copyFailed: "Couldn't copy",
   /** The result. */
   preview: "Preview",
   stale: "The code changed since this run",
@@ -113,6 +117,6 @@ export const codeLabels = {
 };
 
 export const codeParts = [
-  "page", "top", "eyebrow", "language", "title", "intro", "actions", "save", "run", "editor", "note", "code", "gutter", "field",
+  "page", "top", "eyebrow", "language", "title", "intro", "actions", "copy", "save", "run", "editor", "note", "code", "gutter", "field",
   "diff", "status", "position", "keys", "problem", "share", "results", "resultsMeta", "stale", "table", "output", "failure",
 ] as const;

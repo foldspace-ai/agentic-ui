@@ -46,6 +46,12 @@ button.aui-table__sort:hover, .aui-table__headCell[aria-sort] { color: var(--k-t
 .aui-table__none { color: var(--k-text-2); }
 .aui-table__status { font-size: .88em; font-weight: 600; vertical-align: middle; }
 
+/* The search, over the rows: how many it left stands beside it, so the card doesn't get taller. */
+.aui-table__search { display: flex; align-items: center; gap: 10px; margin-block-end: 8px; }
+.aui-table__search > .aui-search { flex: 1; }
+.aui-table__found { flex: none; font-size: .96em; color: var(--k-text-2); }
+.aui-table__noMatch { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; white-space: normal; overflow-wrap: anywhere; color: var(--k-text-2); }
+
 .aui-table__rest { margin-inline-start: 8px; }
 .aui-table__rest:first-child { margin-inline-start: 0; }
 .aui-table__pager { flex: 1 1 auto; }

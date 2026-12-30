@@ -232,3 +232,31 @@ describe("EntityCard: bad data", () => {
     expect(validate("EntityCard", data())).toEqual([]);
   });
 });
+
+describe("EntityCard: a value to copy", () => {
+  const d = (): EntityCardData => ({ name: "Acme", fields: [{ label: "Account ID", value: "acc_10482", copyable: true }, { label: "ARR", value: 184000, format: { style: "currency", currency: "USD" }, copyable: true }, { label: "Plan", value: "Scale" }] });
+  const copies = (el: Element) => [...el.querySelectorAll<HTMLButtonElement>(".aui-entity__copy button")];
+
+  it("only the fields that say so have the button, named by the field; it copies the value as the data has it, not as it shows", async () => {
+    const written: string[] = [];
+    const kept = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { written.push(t); } } });
+    const { el } = mount({ data: d() });
+    expect(copies(el).map((b) => b.getAttribute("aria-label"))).toEqual(["Copy Account ID", "Copy ARR"]);
+    for (const b of copies(el)) click(b);
+    await tick();
+    expect(written).toEqual(["acc_10482", "184000"]);
+    expect(text(el, ".aui-entity__copy [role=status]")).toEqual(["Copied", "Copied"]);
+    if (kept) Object.defineProperty(navigator, "clipboard", kept); else delete (navigator as { clipboard?: unknown }).clipboard;
+  });
+
+  it("says so when the browser refuses", async () => {
+    const kept = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("no"); } } });
+    const { el } = mount({ data: d() });
+    click(copies(el)[0]!);
+    await tick();
+    expect(text(el, ".aui-entity__copy [role=status]")[0]).toBe("Couldn't copy");
+    if (kept) Object.defineProperty(navigator, "clipboard", kept); else delete (navigator as { clipboard?: unknown }).clipboard;
+  });
+});

@@ -3,6 +3,7 @@ import { control } from "../../core/control.ts";
 import { asking, cancelButton, checkAnswer, drawAnswer, drawOutcome, errorBox, isCancelled, settle, unsettled, type Asking } from "../../core/settle.ts";
 import { CHECK_EVENT, defineComponent, PARTIAL_TRACK, READY_EVENT, RETRY_EVENT, SCREEN_EVENT, TRACK_EVENT, UNCONFIRMED_TRACK } from "../../core/define.ts";
 import { h, patch, type Child } from "../../core/dom.ts";
+import { focusIn, focusOn } from "../../core/focus.ts";
 import { uid } from "../../core/ids.ts";
 import { hrefOf, linkTarget, list, num, obj, str } from "../../core/records.ts";
 import { renderState } from "../../core/state.ts";
@@ -135,13 +136,14 @@ function read(v: View) {
   const lines = linesOf(every.slice(0, MAX_ROWS), items);
   const same = lines.filter((l) => l.alike).length;
   const onlyDiff = v.onlyDiff ?? d.onlyDifferences === true;
-  // A chat answers "which one?": the rows that differ come first, a page at a time, and the tools of a page stay out.
+  // A chat answers "which one?": the rows that differ come first, a page at a time. With more than one page the switch
+  // leaves only those.
   const chat = ctx.size !== "full", differ = lines.filter((l) => !l.alike);
   const visible = onlyDiff ? differ : chat ? [...differ, ...lines.filter((l) => l.alike)] : lines;
   const size = items.length === MAX_ITEMS ? FIRST - 1 : FIRST, state = pageState(ctx.root);
   const pages = chat ? pagesOf(visible.length, size) : 1, page = Math.min(state.page, pages);
   const from = pages > 1 ? (page - 1) * size : 0, to = pages > 1 ? Math.min(visible.length, page * size) : visible.length;
-  const brief = chat && pages > 1;
+  const brief = chat && pagesOf(lines.length, size) > 1;
   const recommended = obj<NonNullable<ComparisonData["recommended"]>>(d.recommended);
   const rec = items.find((i) => i.id === recommended.id);
   const selectable = d.selectable === true;
@@ -249,15 +251,23 @@ function paint(v: View): void {
 
   const footnote = str(d.footnote), best = !brief && visible.some((l) => l.top.size);
   const counts = { count: format.number(lines.length - same), total: format.number(lines.length), hidden: format.number(same) };
+  const tools = same > 0 && (!chat || brief) && h("div", { class: "aui-compare__tools" },
+    h("button", {
+      ...control("input", "only-differences"), class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
+      onclick: () => {
+        const had = !!focusIn(root);
+        v.onlyDiff = !onlyDiff;
+        state.page = 1;
+        redraw();
+        // With one page left it stands where the arrows were: the focus stays on it.
+        if (had && !focusIn(root)) focusOn(root.querySelector<HTMLElement>("[role=switch]"));
+      },
+    }, h("span", { class: "aui-compare__track", "aria-hidden": "true" }), h("span", {}, label("onlyDifferences"))),
+    h("span", { class: [part("count"), chat && "aui-sr"], "aria-live": "polite" }, label(onlyDiff ? "differHidden" : "differ", counts)));
   const notes = [
     // With pages the card has no room for it: the agent says why in its message (see data.recommended).
     reason && !brief && h("p", { class: part("note"), id: noteId }, h("b", {}, `${rec!.name}: `), reason),
-    same > 0 && !chat && h("div", { class: "aui-compare__tools" },
-      h("button", {
-        ...control("input", "only-differences"), class: part("switch"), type: "button", role: "switch", "aria-checked": String(onlyDiff),
-        onclick: () => { v.onlyDiff = !onlyDiff; redraw(); },
-      }, h("span", { class: "aui-compare__track", "aria-hidden": "true" }), label("onlyDifferences")),
-      h("span", { class: part("count"), "aria-live": "polite" }, label(onlyDiff ? "differHidden" : "differ", counts))),
+    !chat && tools,
     (best || footnote || moreItems > 0) && h("p", { class: "aui-rec__text" },
       best && h("span", { class: part("legend") }, Icon("star", 11), label("bestInRow")),
       best && footnote && " \u00b7 ", footnote && h("span", { class: part("footnote") }, footnote),
@@ -274,7 +284,7 @@ function paint(v: View): void {
     body: [
       n > 0 && Pages({
         className: "aui-rec__edge aui-compare__rows", label: title || label("attribute"), total: visible.length, size, all: ctx.size === "full", page, hold: state.hold, locale: ctx.locale,
-        onPage: (to) => { state.page = to; redraw(); }, notShown: moreRows, labels: pageWords(ctx),
+        onPage: (to) => { state.page = to; redraw(); }, notShown: moreRows, foot: chat && tools, labels: pageWords(ctx),
         rows: (from, to) => table(visible.slice(from, to)),
       }),
       notes.length > 0 && h("div", { class: "aui-rec__edge aui-compare__notes" }, notes),

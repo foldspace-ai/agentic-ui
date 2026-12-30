@@ -75,7 +75,7 @@ test("the keys of an editor: Enter keeps the indent, Tab and Shift+Tab move line
 test("keyboard: Tab reaches every control with a visible focus and gets out again; once the user writes Tab indents, and Esc gives it back", async ({ page, browserName }) => {
   await open(page, "CodeCanvas", {}, { answers: { onRun: RESULT, onSave: null } });
   const { stops, unseen, out } = await tabThrough(page, browserName);
-  expect(stops).toEqual(["button aui-code__save", "button aui-code__run", "textarea aui-code__field"]);
+  expect(stops).toEqual(["button aui-copy__button", "button aui-code__save", "button aui-code__run", "textarea aui-code__field"]);
   expect([unseen, out]).toEqual([[], true]);
   await caretAfter(page, "LIMIT 100");
   await page.keyboard.type("0");

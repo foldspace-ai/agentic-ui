@@ -59,7 +59,7 @@ export function stopFiles(v: Pick<FilesView, "files">, gone?: boolean): void {
 const name = (key: string) => `file${key[0]!.toUpperCase()}${key.slice(1)}`;
 
 /** The field. changed: as in uploadsOf; the rest as for formField. */
-export function fileField(v: FilesView, f: Field, d: Omit<FieldDrawing, "value" | "first" | "choose" | "on" | "mono">, changed: () => void): HTMLElement {
+export function fileField(v: FilesView, f: Field, d: Omit<FieldDrawing, "value" | "first" | "label" | "pick" | "on" | "mono">, changed: () => void): HTMLElement {
   const held = uploadsOf(v, f, changed), { up } = held, { locale, label } = v.ctx, rule = rules(f);
   const word = (key: string, values?: unknown) => label(name(key), values);
   const own = d.told ? null : d.error;

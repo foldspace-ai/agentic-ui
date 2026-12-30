@@ -184,10 +184,10 @@ export function Combobox(props: ComboboxProps): HTMLElement {
   }
   const back = (input: HTMLInputElement) => { input.value = nameOf(input.dataset.value); close(input); };
   /** Leaving the field: a whole name counts, also a text of their own; half a name doesn't, it would be a guess. */
-  const leave = (input: HTMLInputElement) => {
+  const leave = (input: HTMLInputElement, script?: boolean) => {
     const typed = mine()?.typed;
     if (typed == null) return close(input);
-    const whole = exact(typed);
+    const whole = (script && options.find((o) => !o.disabled && o.value === typed)) || exact(typed);
     if (whole) pick(input, whole.value, false);
     else if (!typed.trim()) pick(input, null, false);
     else if (other) pick(input, typed.trim(), true);
@@ -241,10 +241,13 @@ export function Combobox(props: ComboboxProps): HTMLElement {
         live!.at = typed.trim() ? stops(live!)[0] ?? NONE : NONE;
         paint(input);
       },
+      // A script (startTesting) gives it a whole value, or the option's name, and doesn't leave the field.
+      onchange: (e: Event) => { if (!e.isTrusted) leave(e.currentTarget as HTMLInputElement, true); },
       onblur: (e: Event) => {
         const input = e.currentTarget as HTMLInputElement;
         // The window lost the focus, not the field: the user comes back to it.
         if ((input.getRootNode() as Document | ShadowRoot).activeElement !== input && mine()) leave(input);
+        (attrs?.onblur as ((e: Event) => void) | undefined)?.(e);
       },
     }),
     Icon("chevron", 14),

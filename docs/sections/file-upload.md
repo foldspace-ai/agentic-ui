@@ -3,7 +3,9 @@ The files go to your server, and only references reach the agent: `{ id, url?, n
 - **FileUpload** is a card that asks for files and nothing else.
 - **A field of `type: "file"`** is for a file among other answers, in FormApproval, Wizard and FormCanvas: `{ id: "contract", label: "Contract", type: "file", accept: ".pdf", maxFiles: 1 }`. Its value in `onSubmit` is a list of the same references.
 
-Both need the same callback, `onUpload(file, { progress, signal, field })`. It runs once per file, as soon as the user adds it:
+ArticleCanvas has an `onUpload` too, for the images the user adds to the article. There it returns `{ url }`: the address readers load the image from. Without it the user gives an address.
+
+The two above need the same callback, `onUpload(file, { progress, signal, field })`. It runs once per file, as soon as the user adds it:
 
 - **`progress(part)`**: how much is sent, from 0 to 1. Leave it out, and the file shows as uploading with no percent.
 - **`signal`**: aborted when the user takes the file away or cancels. Stop your request then.

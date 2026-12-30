@@ -27,6 +27,8 @@
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--k-border); border-radius: var(--k-r-md);
   background: var(--k-sunken); color: var(--k-text-2); font-size: .73em; font-weight: 600; letter-spacing: .03em;
 }
+.aui-drop__kind { position: relative; overflow: hidden; }
+.aui-drop__kind > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--k-sunken); }
 .aui-drop__file:focus-visible { outline-offset: -1px; border-radius: var(--k-r-md); }
 .aui-drop__what { flex: 1; min-width: 0; }
 .aui-drop__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
